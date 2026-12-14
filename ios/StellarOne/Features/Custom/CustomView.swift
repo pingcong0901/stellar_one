@@ -24,6 +24,7 @@ struct CustomView: View {
             .scrollDismissesKeyboard(.interactively)
             .pageBackground()
             .navigationTitle(Text(key: app.currentRole == .admin ? "custom.inbox" : "tab.custom"))
+            .toolbarTitleDisplayMode(.inlineLarge)
         }
     }
 }
@@ -52,11 +53,6 @@ private struct RequestForm: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("custom.headline").font(.title2.weight(.bold))
-                Text("custom.sub").font(.subheadline).foregroundStyle(.secondary)
-            }
-
             field("custom.type") {
                 LazyVGrid(columns: columns, spacing: 12) {
                     ForEach(ServiceType.allCases) { item in

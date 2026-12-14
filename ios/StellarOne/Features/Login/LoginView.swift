@@ -15,13 +15,8 @@ struct LoginView: View {
                 BrandMark(size: 64)
                     .padding(.top, 48)
 
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("login.title")
-                        .font(.largeTitle.weight(.bold))
-                    Text("login.subtitle")
-                        .font(.body)
-                        .foregroundStyle(.secondary)
-                }
+                Text("login.title")
+                    .font(.largeTitle.weight(.bold))
 
                 VStack(spacing: 12) {
                     TextField("login.email", text: $email)

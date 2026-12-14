@@ -2,6 +2,7 @@ package com.stellartechstudio.stellarone.data
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ContactPage
+import androidx.compose.material.icons.rounded.PhoneIphone
 import androidx.compose.material.icons.rounded.PointOfSale
 import androidx.compose.material.icons.rounded.Print
 import androidx.compose.material.icons.rounded.Support
@@ -15,6 +16,15 @@ import java.time.LocalDate
 object MockData {
     private fun day(offset: Long): LocalDate = LocalDate.now().plusDays(offset)
     private fun minutesAgo(m: Long): Instant = Instant.now().minusSeconds(m * 60)
+
+    val ads = listOf(
+        AdBanner("ad-pos", R.string.ad_pos_title, R.string.ad_pos_badge, Icons.Rounded.PointOfSale,
+            listOf(0xFF020B1F, 0xFF0A2A6B, 0xFF1547A8), AdTarget.ProductPage("pos")),
+        AdBanner("ad-custom", R.string.ad_custom_title, R.string.ad_custom_badge, Icons.Rounded.PhoneIphone,
+            listOf(0xFF05060F, 0xFF1B1446, 0xFF3A2A8C), AdTarget.Tab(AppTab.CUSTOM)),
+        AdBanner("ad-care", R.string.ad_care_title, R.string.ad_care_badge, Icons.Rounded.Support,
+            listOf(0xFF02120F, 0xFF063B3A, 0xFF0E6B5E), AdTarget.ProductPage("care")),
+    )
 
     val products = listOf(
         Product("pos", "Stellar POS", ProductCategory.SOFTWARE, 2999.0, 0.15, 999, Icons.Rounded.PointOfSale, R.string.product_pos_desc),

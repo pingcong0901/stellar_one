@@ -36,8 +36,6 @@ struct ProjectDetailView: View {
                 .frame(width: 96, height: 96)
             VStack(alignment: .leading, spacing: 8) {
                 StatusBadge(titleKey: project.status.titleKey, color: project.status.color)
-                Text(verbatim: project.name)
-                    .font(.title2.weight(.bold))
                 Text(verbatim: L("projects.due", Format.date(project.due)))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)

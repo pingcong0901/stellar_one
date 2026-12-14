@@ -6,6 +6,15 @@ enum MockData {
         Calendar.current.date(byAdding: .day, value: offset, to: .now) ?? .now
     }
 
+    static let ads: [AdBanner] = [
+        AdBanner(id: "ad-pos", titleKey: "ad.pos.title", badgeKey: "ad.pos.badge", symbol: "creditcard.and.123",
+                 colors: [0x020B1F, 0x0A2A6B, 0x1547A8], target: .product("pos")),
+        AdBanner(id: "ad-custom", titleKey: "ad.custom.title", badgeKey: "ad.custom.badge", symbol: "iphone.gen3",
+                 colors: [0x05060F, 0x1B1446, 0x3A2A8C], target: .tab(.custom)),
+        AdBanner(id: "ad-care", titleKey: "ad.care.title", badgeKey: "ad.care.badge", symbol: "lifepreserver",
+                 colors: [0x02120F, 0x063B3A, 0x0E6B5E], target: .product("care")),
+    ]
+
     static let products: [Product] = [
         Product(id: "pos", name: "Stellar POS", category: .software, price: 2999, commissionRate: 0.15, stock: 999, symbol: "creditcard.and.123", descriptionKey: "product.pos.desc"),
         Product(id: "crm", name: "Stellar CRM", category: .software, price: 1899, commissionRate: 0.15, stock: 999, symbol: "person.text.rectangle", descriptionKey: "product.crm.desc"),

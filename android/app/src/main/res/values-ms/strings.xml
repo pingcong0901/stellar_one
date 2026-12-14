@@ -11,17 +11,12 @@
     <string name="role_agent">Ejen</string>
     <string name="role_customer">Pelanggan</string>
     <string name="login_title">Selamat datang ke Stellar One</string>
-    <string name="login_subtitle">Log masuk untuk teruskan</string>
     <string name="login_email">E-mel</string>
     <string name="login_password">Kata laluan</string>
     <string name="login_role">Log masuk sebagai</string>
     <string name="login_signin">Log Masuk</string>
     <string name="login_demo_hint">Mod demo — pilih peranan untuk pratonton halaman</string>
     <string name="home_greeting">Hai, %1$s</string>
-    <string name="home_hero_title">Bina masa depan anda</string>
-    <string name="home_hero_subtitle">Aplikasi, laman web dan sistem untuk perniagaan anda.</string>
-    <string name="home_hero_cta">Mulakan Projek</string>
-    <string name="home_quick">Tindakan pantas</string>
     <string name="home_featured">Pilihan</string>
     <string name="home_see_all">Lihat semua</string>
     <string name="home_my_project">Projek semasa</string>
@@ -43,7 +38,6 @@
     <string name="home_add_product">Tambah Produk</string>
     <string name="home_manage_users">Pengguna</string>
     <string name="home_reports">Laporan</string>
-    <string name="home_this_month">Bulan ini</string>
     <string name="approval_agent">Permohonan ejen</string>
     <string name="approval_refund">Permintaan bayaran balik</string>
     <string name="approval_quote">Kelulusan sebut harga</string>
@@ -55,15 +49,10 @@
     <string name="lead_warm">Suam</string>
     <string name="common_approve">Lulus</string>
     <string name="common_reject">Tolak</string>
-    <string name="common_view">Lihat</string>
     <string name="common_cancel">Batal</string>
     <string name="common_done">Selesai</string>
     <string name="common_save">Simpan</string>
-    <string name="common_search">Cari</string>
     <string name="common_all">Semua</string>
-    <string name="common_submit">Hantar</string>
-    <string name="common_share">Kongsi</string>
-    <string name="common_edit">Sunting</string>
     <string name="common_close">Tutup</string>
     <string name="shop_search_prompt">Cari produk</string>
     <string name="shop_cat_software">Perisian</string>
@@ -78,7 +67,6 @@
     <string name="shop_total">Jumlah</string>
     <string name="shop_commission">Komisen %1$s</string>
     <string name="shop_stock">Stok %1$d</string>
-    <string name="shop_manage">Urus produk</string>
     <string name="shop_details">Butiran</string>
     <string name="shop_added">Ditambah ke troli</string>
     <string name="shop_share_with_client">Kongsi dengan Pelanggan</string>
@@ -89,7 +77,6 @@
     <string name="product_printer_desc">Pencetak resit terma 80 mm, Wi-Fi dan Bluetooth.</string>
     <string name="product_template_desc">Templat laman web responsif premium dengan CMS dan SEO.</string>
     <string name="product_care_desc">Penyelenggaraan 12 bulan, kemas kini dan sokongan keutamaan.</string>
-    <string name="custom_headline">Beritahu kami keperluan anda</string>
     <string name="custom_sub">Pasukan kami akan membalas dengan sebut harga dalam 24 jam.</string>
     <string name="custom_type">Jenis perkhidmatan</string>
     <string name="custom_type_app">Aplikasi Mudah Alih</string>
@@ -109,7 +96,6 @@
     <string name="custom_my_requests">Permintaan saya</string>
     <string name="custom_client_requests">Permintaan pelanggan</string>
     <string name="custom_inbox">Peti permintaan</string>
-    <string name="custom_new_request">Permintaan Baharu</string>
     <string name="custom_quote">Hantar Sebut Harga</string>
     <string name="status_new">Baharu</string>
     <string name="status_quoting">Sebut harga</string>
@@ -120,7 +106,6 @@
     <string name="status_completed">Selesai</string>
     <string name="status_pending">Belum selesai</string>
     <string name="status_paid">Dibayar</string>
-    <string name="projects_progress">Kemajuan</string>
     <string name="projects_milestones">Pencapaian</string>
     <string name="projects_due">Tamat %1$s</string>
     <string name="projects_client">Pelanggan</string>
@@ -158,7 +143,6 @@
     <string name="me_workspace">Ruang kerja</string>
     <string name="me_account">Akaun</string>
     <string name="me_help">Bantuan &amp; sokongan</string>
-    <string name="me_language_hint">Bahasa mengikut sistem. Anda boleh memilih untuk aplikasi ini di bawah.</string>
     <string name="lang_system">Lalai sistem</string>
     <string name="common_coming_soon">Akan datang</string>
     <string name="common_coming_soon_desc">Bahagian ini akan disambungkan ke pelayan Stellar One.</string>
@@ -170,4 +154,13 @@
     <string name="shop_empty">Tiada produk ditemui</string>
     <string name="custom_empty">Tiada permintaan lagi</string>
     <string name="home_revenue_trend">Hasil, 6 bulan lalu</string>
+    <string name="me_appearance_light">Cerah</string>
+    <string name="me_appearance_dark">Gelap</string>
+    <string name="ad_pos_title">Tawaran Akhir Tahun Stellar POS</string>
+    <string name="ad_pos_badge">Diskaun 20% · Masa terhad</string>
+    <string name="ad_custom_title">Aplikasi khas untuk anda</string>
+    <string name="ad_custom_badge">Sebut harga dalam 24 jam</string>
+    <string name="ad_care_title">Pelan Stellar Care</string>
+    <string name="ad_care_badge">Bebas risau sepanjang tahun</string>
+    <string name="ad_cta">Lihat Sekarang</string>
 </resources>

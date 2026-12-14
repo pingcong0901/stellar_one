@@ -96,7 +96,6 @@ private fun Header(project: Project) {
         ProgressRing(project.progress)
         Column(Modifier.padding(start = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             StatusBadge(stringResource(project.status.title), project.status.color())
-            Text(project.name, style = MaterialTheme.typography.headlineSmall)
             Text(stringResource(R.string.projects_due, Format.date(project.due)), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }

@@ -12,17 +12,12 @@
     <string name="role_agent">Agent</string>
     <string name="role_customer">Customer</string>
     <string name="login_title">Welcome to Stellar One</string>
-    <string name="login_subtitle">Sign in to continue</string>
     <string name="login_email">Email</string>
     <string name="login_password">Password</string>
     <string name="login_role">Sign in as</string>
     <string name="login_signin">Sign In</string>
     <string name="login_demo_hint">Demo mode — choose a role to preview its pages</string>
     <string name="home_greeting">Hi, %1$s</string>
-    <string name="home_hero_title">Build what\'s next</string>
-    <string name="home_hero_subtitle">Apps, websites and systems crafted for your business.</string>
-    <string name="home_hero_cta">Start a Project</string>
-    <string name="home_quick">Quick actions</string>
     <string name="home_featured">Featured</string>
     <string name="home_see_all">See all</string>
     <string name="home_my_project">Current project</string>
@@ -44,7 +39,6 @@
     <string name="home_add_product">Add Product</string>
     <string name="home_manage_users">Users</string>
     <string name="home_reports">Reports</string>
-    <string name="home_this_month">This month</string>
     <string name="approval_agent">Agent application</string>
     <string name="approval_refund">Refund request</string>
     <string name="approval_quote">Quote approval</string>
@@ -56,15 +50,10 @@
     <string name="lead_warm">Warm</string>
     <string name="common_approve">Approve</string>
     <string name="common_reject">Reject</string>
-    <string name="common_view">View</string>
     <string name="common_cancel">Cancel</string>
     <string name="common_done">Done</string>
     <string name="common_save">Save</string>
-    <string name="common_search">Search</string>
     <string name="common_all">All</string>
-    <string name="common_submit">Submit</string>
-    <string name="common_share">Share</string>
-    <string name="common_edit">Edit</string>
     <string name="common_close">Close</string>
     <string name="shop_search_prompt">Search products</string>
     <string name="shop_cat_software">Software</string>
@@ -79,7 +68,6 @@
     <string name="shop_total">Total</string>
     <string name="shop_commission">Commission %1$s</string>
     <string name="shop_stock">Stock %1$d</string>
-    <string name="shop_manage">Manage products</string>
     <string name="shop_details">Details</string>
     <string name="shop_added">Added to cart</string>
     <string name="shop_share_with_client">Share with Client</string>
@@ -90,7 +78,6 @@
     <string name="product_printer_desc">80 mm thermal receipt printer, Wi-Fi and Bluetooth.</string>
     <string name="product_template_desc">Premium responsive website template with CMS and SEO setup.</string>
     <string name="product_care_desc">12-month maintenance, updates and priority support.</string>
-    <string name="custom_headline">Tell us what you need</string>
     <string name="custom_sub">Our team replies with a quote within 24 hours.</string>
     <string name="custom_type">Service type</string>
     <string name="custom_type_app">Mobile App</string>
@@ -110,7 +97,6 @@
     <string name="custom_my_requests">My requests</string>
     <string name="custom_client_requests">Client requests</string>
     <string name="custom_inbox">Request inbox</string>
-    <string name="custom_new_request">New Request</string>
     <string name="custom_quote">Send Quote</string>
     <string name="status_new">New</string>
     <string name="status_quoting">Quoting</string>
@@ -121,7 +107,6 @@
     <string name="status_completed">Completed</string>
     <string name="status_pending">Pending</string>
     <string name="status_paid">Paid</string>
-    <string name="projects_progress">Progress</string>
     <string name="projects_milestones">Milestones</string>
     <string name="projects_due">Due %1$s</string>
     <string name="projects_client">Client</string>
@@ -159,7 +144,6 @@
     <string name="me_workspace">Workspace</string>
     <string name="me_account">Account</string>
     <string name="me_help">Help &amp; support</string>
-    <string name="me_language_hint">Language follows your system. You can choose one for this app below.</string>
     <string name="lang_system">System default</string>
     <string name="common_coming_soon">Coming soon</string>
     <string name="common_coming_soon_desc">This section will connect to the Stellar One backend.</string>
@@ -171,4 +155,13 @@
     <string name="shop_empty">No products found</string>
     <string name="custom_empty">No requests yet</string>
     <string name="home_revenue_trend">Revenue, last 6 months</string>
+    <string name="me_appearance_light">Light</string>
+    <string name="me_appearance_dark">Dark</string>
+    <string name="ad_pos_title">Stellar POS Year-End Deal</string>
+    <string name="ad_pos_badge">20% off · Limited time</string>
+    <string name="ad_custom_title">An app built just for you</string>
+    <string name="ad_custom_badge">Quote within 24 hours</string>
+    <string name="ad_care_title">Stellar Care Plan</string>
+    <string name="ad_care_badge">Worry-free all year</string>
+    <string name="ad_cta">Learn More</string>
 </resources>

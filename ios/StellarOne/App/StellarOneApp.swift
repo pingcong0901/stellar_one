@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 @main
 struct StellarOneApp: App {
@@ -14,6 +15,7 @@ struct StellarOneApp: App {
 
 struct RootView: View {
     @Environment(AppState.self) private var app
+    @AppStorage(AppearanceMode.storageKey) private var appearance = AppearanceMode.system.rawValue
 
     var body: some View {
         ZStack {
@@ -26,5 +28,22 @@ struct RootView: View {
             }
         }
         .animation(.smooth, value: app.role)
+        .onAppear { applyAppearance() }
+        .onChange(of: appearance) { applyAppearance() }
+    }
+
+    /// Native override on every window, so sheets and alerts follow too.
+    private func applyAppearance() {
+        let style: UIUserInterfaceStyle = switch AppearanceMode(rawValue: appearance) ?? .system {
+        case .system: .unspecified
+        case .light: .light
+        case .dark: .dark
+        }
+        for scene in UIApplication.shared.connectedScenes {
+            guard let windowScene = scene as? UIWindowScene else { continue }
+            for window in windowScene.windows {
+                window.overrideUserInterfaceStyle = style
+            }
+        }
     }
 }

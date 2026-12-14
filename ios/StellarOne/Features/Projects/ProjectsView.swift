@@ -46,6 +46,7 @@ struct ProjectsView: View {
             }
             .pageBackground()
             .navigationTitle(Text("tab.projects"))
+            .toolbarTitleDisplayMode(.inlineLarge)
             .appDestinations()
         }
     }

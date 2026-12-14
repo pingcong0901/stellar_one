@@ -53,6 +53,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.stellartechstudio.stellarone.R
+import com.stellartechstudio.stellarone.data.AdTarget
 import com.stellartechstudio.stellarone.data.AppTab
 import com.stellartechstudio.stellarone.data.AppViewModel
 import com.stellartechstudio.stellarone.data.MockData
@@ -98,6 +99,14 @@ fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
             ),
             verticalArrangement = Arrangement.spacedBy(Dimens.sectionSpacing),
         ) {
+            item {
+                AdCarousel(MockData.ads) { ad ->
+                    when (val target = ad.target) {
+                        is AdTarget.ProductPage -> nav.navigate(Routes.product(target.productId))
+                        is AdTarget.Tab -> vm.selectedTab = target.tab
+                    }
+                }
+            }
             when (vm.currentRole) {
                 Role.CUSTOMER -> customerHome(vm, nav)
                 Role.AGENT -> agentHome(vm)
@@ -110,7 +119,6 @@ fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
 // ---------------- Customer ----------------
 
 private fun androidx.compose.foundation.lazy.LazyListScope.customerHome(vm: AppViewModel, nav: NavHostController) {
-    item { HeroCard { vm.selectedTab = AppTab.CUSTOM } }
     item {
         Row(Modifier.fillMaxWidth()) {
             QuickAction(stringResource(R.string.tab_shop), Icons.Rounded.ShoppingBag, { vm.selectedTab = AppTab.SHOP }, Modifier.weight(1f))
@@ -135,36 +143,6 @@ private fun androidx.compose.foundation.lazy.LazyListScope.customerHome(vm: AppV
                     ProductCard(product, vm.currentRole, Modifier.width(180.dp)) { nav.navigate(Routes.product(product.id)) }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun HeroCard(onClick: () -> Unit) {
-    val scheme = MaterialTheme.colorScheme
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(28.dp))
-            .background(scheme.primary)
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp),
-    ) {
-        Icon(Icons.Rounded.AutoAwesome, null, tint = scheme.onPrimary)
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(stringResource(R.string.home_hero_title), style = MaterialTheme.typography.headlineMedium, color = scheme.onPrimary)
-            Text(stringResource(R.string.home_hero_subtitle), style = MaterialTheme.typography.bodyMedium, color = scheme.onPrimary.copy(alpha = 0.7f))
-        }
-        Button(
-            onClick = onClick,
-            shape = CircleShape,
-            colors = ButtonDefaults.buttonColors(containerColor = scheme.background, contentColor = scheme.onBackground),
-            contentPadding = PaddingValues(horizontal = 20.dp),
-            modifier = Modifier.height(44.dp),
-        ) {
-            Text(stringResource(R.string.home_hero_cta), style = MaterialTheme.typography.labelLarge)
-            Spacer(Modifier.width(6.dp))
-            Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, Modifier.padding(0.dp))
         }
     }
 }

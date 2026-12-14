@@ -11,17 +11,12 @@
     <string name="role_agent">代理</string>
     <string name="role_customer">客户</string>
     <string name="login_title">欢迎来到 Stellar One</string>
-    <string name="login_subtitle">登录以继续</string>
     <string name="login_email">邮箱</string>
     <string name="login_password">密码</string>
     <string name="login_role">登录身份</string>
     <string name="login_signin">登录</string>
     <string name="login_demo_hint">演示模式 — 选择角色预览对应页面</string>
     <string name="home_greeting">你好，%1$s</string>
-    <string name="home_hero_title">打造下一个精彩</string>
-    <string name="home_hero_subtitle">为您的业务量身打造应用、网站与系统。</string>
-    <string name="home_hero_cta">开始项目</string>
-    <string name="home_quick">快捷入口</string>
     <string name="home_featured">精选推荐</string>
     <string name="home_see_all">查看全部</string>
     <string name="home_my_project">当前项目</string>
@@ -43,7 +38,6 @@
     <string name="home_add_product">添加商品</string>
     <string name="home_manage_users">用户</string>
     <string name="home_reports">报表</string>
-    <string name="home_this_month">本月</string>
     <string name="approval_agent">代理申请</string>
     <string name="approval_refund">退款申请</string>
     <string name="approval_quote">报价审批</string>
@@ -55,15 +49,10 @@
     <string name="lead_warm">跟进中</string>
     <string name="common_approve">批准</string>
     <string name="common_reject">拒绝</string>
-    <string name="common_view">查看</string>
     <string name="common_cancel">取消</string>
     <string name="common_done">完成</string>
     <string name="common_save">保存</string>
-    <string name="common_search">搜索</string>
     <string name="common_all">全部</string>
-    <string name="common_submit">提交</string>
-    <string name="common_share">分享</string>
-    <string name="common_edit">编辑</string>
     <string name="common_close">关闭</string>
     <string name="shop_search_prompt">搜索商品</string>
     <string name="shop_cat_software">软件</string>
@@ -78,7 +67,6 @@
     <string name="shop_total">合计</string>
     <string name="shop_commission">佣金 %1$s</string>
     <string name="shop_stock">库存 %1$d</string>
-    <string name="shop_manage">管理商品</string>
     <string name="shop_details">商品详情</string>
     <string name="shop_added">已加入购物车</string>
     <string name="shop_share_with_client">分享给客户</string>
@@ -89,7 +77,6 @@
     <string name="product_printer_desc">80 毫米热敏小票打印机，支持 Wi-Fi 与蓝牙。</string>
     <string name="product_template_desc">高端响应式网站模板，含 CMS 与 SEO 配置。</string>
     <string name="product_care_desc">12 个月维护、更新与优先技术支持。</string>
-    <string name="custom_headline">告诉我们您的需求</string>
     <string name="custom_sub">我们的团队将在 24 小时内回复报价。</string>
     <string name="custom_type">服务类型</string>
     <string name="custom_type_app">移动应用</string>
@@ -109,7 +96,6 @@
     <string name="custom_my_requests">我的需求</string>
     <string name="custom_client_requests">客户需求</string>
     <string name="custom_inbox">需求收件箱</string>
-    <string name="custom_new_request">新需求</string>
     <string name="custom_quote">发送报价</string>
     <string name="status_new">新</string>
     <string name="status_quoting">报价中</string>
@@ -120,7 +106,6 @@
     <string name="status_completed">已完成</string>
     <string name="status_pending">待处理</string>
     <string name="status_paid">已结算</string>
-    <string name="projects_progress">进度</string>
     <string name="projects_milestones">里程碑</string>
     <string name="projects_due">截止 %1$s</string>
     <string name="projects_client">客户</string>
@@ -158,7 +143,6 @@
     <string name="me_workspace">工作台</string>
     <string name="me_account">账户</string>
     <string name="me_help">帮助与客服</string>
-    <string name="me_language_hint">语言默认跟随系统，也可在下方为本应用单独选择。</string>
     <string name="lang_system">跟随系统</string>
     <string name="common_coming_soon">即将上线</string>
     <string name="common_coming_soon_desc">该模块将接入 Stellar One 后端。</string>
@@ -170,4 +154,13 @@
     <string name="shop_empty">未找到商品</string>
     <string name="custom_empty">暂无需求</string>
     <string name="home_revenue_trend">近 6 个月营收</string>
+    <string name="me_appearance_light">浅色</string>
+    <string name="me_appearance_dark">深色</string>
+    <string name="ad_pos_title">Stellar POS 年终特惠</string>
+    <string name="ad_pos_badge">限时 8 折</string>
+    <string name="ad_custom_title">定制你的专属 App</string>
+    <string name="ad_custom_badge">24 小时内报价</string>
+    <string name="ad_care_title">Stellar Care 维护计划</string>
+    <string name="ad_care_badge">全年无忧</string>
+    <string name="ad_cta">立即查看</string>
 </resources>

@@ -71,6 +71,7 @@ import androidx.navigation.NavHostController
 import com.stellartechstudio.stellarone.BuildConfig
 import com.stellartechstudio.stellarone.R
 import com.stellartechstudio.stellarone.data.AppViewModel
+import com.stellartechstudio.stellarone.data.AppearanceMode
 import com.stellartechstudio.stellarone.data.MockData
 import com.stellartechstudio.stellarone.data.Role
 import com.stellartechstudio.stellarone.ui.Routes
@@ -95,6 +96,7 @@ private val languages = listOf(
 fun MeScreen(vm: AppViewModel, nav: NavHostController) {
     var showLanguage by remember { mutableStateOf(false) }
     var showRole by remember { mutableStateOf(false) }
+    var showAppearance by remember { mutableStateOf(false) }
     val context = LocalContext.current
 
     val workspace = when (vm.currentRole) {
@@ -146,10 +148,10 @@ fun MeScreen(vm: AppViewModel, nav: NavHostController) {
             }
 
             item {
-                Group(stringResource(R.string.me_settings), footer = stringResource(R.string.me_language_hint)) {
+                Group(stringResource(R.string.me_settings)) {
                     MenuRow(stringResource(R.string.me_language), Icons.Rounded.Language, value = currentLanguageName(), onClick = { showLanguage = true })
                     Divider()
-                    MenuRow(stringResource(R.string.me_appearance), Icons.Rounded.Contrast, value = stringResource(R.string.me_appearance_system))
+                    MenuRow(stringResource(R.string.me_appearance), Icons.Rounded.Contrast, value = stringResource(vm.appearance.title), onClick = { showAppearance = true })
                     Divider()
                     MenuRow(stringResource(R.string.me_notifications), Icons.Rounded.Notifications, onClick = { vm.notificationsEnabled = !vm.notificationsEnabled }) {
                         Switch(
@@ -202,6 +204,15 @@ fun MeScreen(vm: AppViewModel, nav: NavHostController) {
     }
 
     if (showLanguage) LanguageDialog(onDismiss = { showLanguage = false })
+    if (showAppearance) {
+        ChoiceDialog(
+            title = stringResource(R.string.me_appearance),
+            options = AppearanceMode.entries.map { stringResource(it.title) },
+            selectedIndex = vm.appearance.ordinal,
+            onSelect = { vm.changeAppearance(AppearanceMode.entries[it]); showAppearance = false },
+            onDismiss = { showAppearance = false },
+        )
+    }
     if (showRole) {
         ChoiceDialog(
             title = stringResource(R.string.me_switch_role),

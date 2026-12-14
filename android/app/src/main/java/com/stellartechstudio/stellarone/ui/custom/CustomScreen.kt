@@ -133,11 +133,6 @@ private fun RequestForm(vm: AppViewModel, forAgent: Boolean) {
     val canSubmit = details.isNotBlank() && (!forAgent || client.isNotBlank())
 
     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(stringResource(R.string.custom_headline), style = MaterialTheme.typography.headlineSmall)
-            Text(stringResource(R.string.custom_sub), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-
         Field(stringResource(R.string.custom_type)) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 ServiceType.entries.chunked(2).forEach { row ->

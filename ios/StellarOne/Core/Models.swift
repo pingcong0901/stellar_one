@@ -214,3 +214,46 @@ struct RevenuePoint: Identifiable {
     let amount: Double
     var id: Date { month }
 }
+
+// MARK: - Appearance
+
+enum AppearanceMode: String, CaseIterable, Identifiable {
+    case system, light, dark
+    var id: String { rawValue }
+
+    static let storageKey = "stellar.appearance"
+
+    var titleKey: String {
+        switch self {
+        case .system: "me.appearance.system"
+        case .light: "me.appearance.light"
+        case .dark: "me.appearance.dark"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .system: "circle.lefthalf.filled"
+        case .light: "sun.max"
+        case .dark: "moon"
+        }
+    }
+}
+
+// MARK: - Home ad banners
+
+enum AdTarget: Hashable {
+    case product(String)
+    case tab(AppTab)
+}
+
+struct AdBanner: Identifiable, Hashable {
+    let id: String
+    var titleKey: String
+    var badgeKey: String
+    var symbol: String
+    /// Gradient stops (hex). Replaced by `imageURL` once ads come from the backend.
+    var colors: [UInt32]
+    var imageURL: URL? = nil
+    var target: AdTarget
+}

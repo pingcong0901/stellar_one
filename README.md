@@ -5,8 +5,10 @@ Stellar Tech Studio 官方商业 App · iOS + Android 原生双端
 | | iOS | Android |
 |---|---|---|
 | 技术栈 | SwiftUI · Observation · Swift Charts（iOS 17+） | Jetpack Compose · Material 3（Android 8.0+ / API 26） |
+| 标题 | 所有页面标题固定在最顶部，无副标题 | 同左 |
 | 风格 | iOS 高级简约：白/黑单色、胶囊按钮、圆形图标按钮；iOS 26 起圆形按钮使用 Liquid Glass | 高级简约：同一套单色设计语言，胶囊按钮、圆形图标按钮、胶囊导航指示器 |
-| 深浅色 | 跟随系统：浅色 = 纯白，深色 = 纯黑 | 同左 |
+| 深浅色 | 默认跟随系统（浅色 = 纯白，深色 = 纯黑），可在「我 › 外观」改为浅色 / 深色 | 同左（原生 AppCompat 夜间模式） |
+| 图标 / 启动页 | 原生 Launch Screen：白/黑底 + 居中图标 | 原生 SplashScreen API：白/黑底 + 居中图标 |
 | 语言 | 中文 / English / Bahasa Melayu，使用系统原生「App 语言」（设置 › Stellar One › 语言） | 同三语，App 内切换，使用原生 per-app language（`AppCompatDelegate.setApplicationLocales`，Android 13+ 亦可在系统设置中切换） |
 
 ## 角色与页面
@@ -15,13 +17,13 @@ Stellar Tech Studio 官方商业 App · iOS + Android 原生双端
 
 | 页面 | 客户 Customer | 代理 Agent | 管理员 Admin |
 |---|---|---|---|
-| 首页 | 品牌主视觉、快捷入口、当前项目、精选推荐 | 本月佣金/客户/线索/转化率、分享目录、最新线索 | 营收/订单/项目/代理 KPI、6 个月营收图、待审批（批准/拒绝）、最近动态 |
+| 首页 | 广告位（自动轮播）、快捷入口、当前项目、精选推荐 | 广告位、本月佣金/客户/线索/转化率、分享目录、最新线索 | 广告位、营收/订单/项目/代理 KPI、6 个月营收图、待审批（批准/拒绝）、最近动态 |
 | 商城 | 搜索、分类、商品详情、收藏、购物车与结算 | 每件商品显示佣金、一键分享给客户 | 显示库存、新增 / 编辑商品 |
 | 定制 | 提交定制需求（类型、预算、工期、描述）+ 我的需求 | 代客户提交需求 + 客户需求列表 | 需求收件箱：按状态筛选、发送报价、批准 / 拒绝 |
 | 项目 | 我的项目进度、里程碑、联系项目经理 | 客户项目 + 佣金结算状态 | 全部项目、合同总额 |
 | 我 | 订单、收藏、地址、发票 | 我的客户、佣金钱包、业绩、推荐码分享 | 用户、代理、商品管理、数据报表 |
 
-「我」页面另有：语言、外观（跟随系统）、通知、帮助、切换角色（演示）、退出登录。
+「我」页面另有：语言、外观（跟随系统 / 浅色 / 深色）、通知、帮助、切换角色（演示）、退出登录。
 
 > 目前数据为演示数据（`MockData`），尚未接入后端；`AppState`（iOS）/ `AppViewModel`（Android）是将来接入 API 的位置。
 
@@ -49,6 +51,10 @@ cd ios && xcodegen
 ```bash
 cd android && ./gradlew assembleDebug
 ```
+
+## TestFlight
+
+推送 `ios/` 下的改动会自动编译、签名并上传 TestFlight（`.github/workflows/ios-testflight.yml`，使用 `ASC_KEY_ID` / `ASC_ISSUER_ID` / `ASC_KEY_P8` 三个 Secret）。
 
 ## 修改文案
 

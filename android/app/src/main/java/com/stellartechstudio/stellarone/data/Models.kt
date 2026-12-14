@@ -150,3 +150,29 @@ enum class ActivityKind(@StringRes val title: Int, val icon: ImageVector) {
 data class Activity(val id: String, val kind: ActivityKind, val argument: String, val time: Instant)
 
 data class RevenuePoint(val month: LocalDate, val amount: Double)
+
+// ---- Appearance ----
+
+enum class AppearanceMode(@StringRes val title: Int, val nightMode: Int) {
+    SYSTEM(R.string.me_appearance_system, androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM),
+    LIGHT(R.string.me_appearance_light, androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO),
+    DARK(R.string.me_appearance_dark, androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES),
+}
+
+// ---- Home ad banners ----
+
+sealed interface AdTarget {
+    data class ProductPage(val productId: String) : AdTarget
+    data class Tab(val tab: AppTab) : AdTarget
+}
+
+data class AdBanner(
+    val id: String,
+    @StringRes val title: Int,
+    @StringRes val badge: Int,
+    val icon: ImageVector,
+    /** Gradient stops (ARGB). Replaced by [imageUrl] once ads come from the backend. */
+    val colors: List<Long>,
+    val target: AdTarget,
+    val imageUrl: String? = null,
+)

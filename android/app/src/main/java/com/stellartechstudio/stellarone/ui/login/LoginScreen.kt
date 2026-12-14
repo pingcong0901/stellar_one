@@ -64,10 +64,7 @@ fun LoginScreen(vm: AppViewModel) {
         Spacer(Modifier.height(32.dp))
         BrandMark(64.dp)
 
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.login_title), style = MaterialTheme.typography.headlineLarge)
-            Text(stringResource(R.string.login_subtitle), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+        Text(stringResource(R.string.login_title), style = MaterialTheme.typography.headlineLarge)
 
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             CapsuleField(

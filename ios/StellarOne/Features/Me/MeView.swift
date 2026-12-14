@@ -4,6 +4,7 @@ import UIKit
 struct MeView: View {
     @Environment(AppState.self) private var app
     @Environment(\.openURL) private var openURL
+    @AppStorage(AppearanceMode.storageKey) private var appearance = AppearanceMode.system.rawValue
 
     var body: some View {
         @Bindable var app = app
@@ -45,11 +46,15 @@ struct MeView: View {
                         }
                     }
                     .tint(Palette.ink)
-                    HStack {
+                    Picker(selection: $appearance) {
+                        ForEach(AppearanceMode.allCases) { mode in
+                            Label(LocalizedStringKey(mode.titleKey), systemImage: mode.symbol).tag(mode.rawValue)
+                        }
+                    } label: {
                         MenuRow(titleKey: "me.appearance", symbol: "circle.lefthalf.filled")
-                        Spacer()
-                        Text("me.appearance.system").foregroundStyle(.secondary)
                     }
+                    .pickerStyle(.menu)
+                    .tint(.secondary)
                     Toggle(isOn: $app.notificationsEnabled) {
                         MenuRow(titleKey: "me.notifications", symbol: "bell")
                     }
@@ -61,8 +66,6 @@ struct MeView: View {
                     }
                 } header: {
                     Text("me.settings")
-                } footer: {
-                    Text("me.language_hint")
                 }
                 .listRowBackground(Palette.surface)
 
@@ -107,6 +110,7 @@ struct MeView: View {
             }
             .monochromeList()
             .navigationTitle(Text("tab.me"))
+            .toolbarTitleDisplayMode(.inlineLarge)
         }
     }
 

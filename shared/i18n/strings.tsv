@@ -10,17 +10,12 @@ role.admin	Admin	管理员	Pentadbir
 role.agent	Agent	代理	Ejen
 role.customer	Customer	客户	Pelanggan
 login.title	Welcome to Stellar One	欢迎来到 Stellar One	Selamat datang ke Stellar One
-login.subtitle	Sign in to continue	登录以继续	Log masuk untuk teruskan
 login.email	Email	邮箱	E-mel
 login.password	Password	密码	Kata laluan
 login.role	Sign in as	登录身份	Log masuk sebagai
 login.signin	Sign In	登录	Log Masuk
 login.demo_hint	Demo mode — choose a role to preview its pages	演示模式 — 选择角色预览对应页面	Mod demo — pilih peranan untuk pratonton halaman
 home.greeting	Hi, %1$s	你好，%1$s	Hai, %1$s
-home.hero.title	Build what's next	打造下一个精彩	Bina masa depan anda
-home.hero.subtitle	Apps, websites and systems crafted for your business.	为您的业务量身打造应用、网站与系统。	Aplikasi, laman web dan sistem untuk perniagaan anda.
-home.hero.cta	Start a Project	开始项目	Mulakan Projek
-home.quick	Quick actions	快捷入口	Tindakan pantas
 home.featured	Featured	精选推荐	Pilihan
 home.see_all	See all	查看全部	Lihat semua
 home.my_project	Current project	当前项目	Projek semasa
@@ -42,7 +37,6 @@ home.create_quote	Create Quote	创建报价	Buat Sebut Harga
 home.add_product	Add Product	添加商品	Tambah Produk
 home.manage_users	Users	用户	Pengguna
 home.reports	Reports	报表	Laporan
-home.this_month	This month	本月	Bulan ini
 approval.agent	Agent application	代理申请	Permohonan ejen
 approval.refund	Refund request	退款申请	Permintaan bayaran balik
 approval.quote	Quote approval	报价审批	Kelulusan sebut harga
@@ -54,15 +48,10 @@ lead.hot	Hot	高意向	Panas
 lead.warm	Warm	跟进中	Suam
 common.approve	Approve	批准	Lulus
 common.reject	Reject	拒绝	Tolak
-common.view	View	查看	Lihat
 common.cancel	Cancel	取消	Batal
 common.done	Done	完成	Selesai
 common.save	Save	保存	Simpan
-common.search	Search	搜索	Cari
 common.all	All	全部	Semua
-common.submit	Submit	提交	Hantar
-common.share	Share	分享	Kongsi
-common.edit	Edit	编辑	Sunting
 common.close	Close	关闭	Tutup
 shop.search_prompt	Search products	搜索商品	Cari produk
 shop.cat.software	Software	软件	Perisian
@@ -77,7 +66,6 @@ shop.checkout	Checkout	去结算	Bayar
 shop.total	Total	合计	Jumlah
 shop.commission	Commission %1$s	佣金 %1$s	Komisen %1$s
 shop.stock	Stock %1$d	库存 %1$d	Stok %1$d
-shop.manage	Manage products	管理商品	Urus produk
 shop.details	Details	商品详情	Butiran
 shop.added	Added to cart	已加入购物车	Ditambah ke troli
 shop.share_with_client	Share with Client	分享给客户	Kongsi dengan Pelanggan
@@ -88,7 +76,6 @@ product.kiosk.desc	21.5" self-service ordering kiosk with card and e-wallet paym
 product.printer.desc	80 mm thermal receipt printer, Wi-Fi and Bluetooth.	80 毫米热敏小票打印机，支持 Wi-Fi 与蓝牙。	Pencetak resit terma 80 mm, Wi-Fi dan Bluetooth.
 product.template.desc	Premium responsive website template with CMS and SEO setup.	高端响应式网站模板，含 CMS 与 SEO 配置。	Templat laman web responsif premium dengan CMS dan SEO.
 product.care.desc	12-month maintenance, updates and priority support.	12 个月维护、更新与优先技术支持。	Penyelenggaraan 12 bulan, kemas kini dan sokongan keutamaan.
-custom.headline	Tell us what you need	告诉我们您的需求	Beritahu kami keperluan anda
 custom.sub	Our team replies with a quote within 24 hours.	我们的团队将在 24 小时内回复报价。	Pasukan kami akan membalas dengan sebut harga dalam 24 jam.
 custom.type	Service type	服务类型	Jenis perkhidmatan
 custom.type.app	Mobile App	移动应用	Aplikasi Mudah Alih
@@ -108,7 +95,6 @@ custom.submitted	Request submitted	需求已提交	Permintaan dihantar
 custom.my_requests	My requests	我的需求	Permintaan saya
 custom.client_requests	Client requests	客户需求	Permintaan pelanggan
 custom.inbox	Request inbox	需求收件箱	Peti permintaan
-custom.new_request	New Request	新需求	Permintaan Baharu
 custom.quote	Send Quote	发送报价	Hantar Sebut Harga
 status.new	New	新	Baharu
 status.quoting	Quoting	报价中	Sebut harga
@@ -119,7 +105,6 @@ status.review	In review	验收中	Dalam semakan
 status.completed	Completed	已完成	Selesai
 status.pending	Pending	待处理	Belum selesai
 status.paid	Paid	已结算	Dibayar
-projects.progress	Progress	进度	Kemajuan
 projects.milestones	Milestones	里程碑	Pencapaian
 projects.due	Due %1$s	截止 %1$s	Tamat %1$s
 projects.client	Client	客户	Pelanggan
@@ -157,7 +142,6 @@ me.logout	Log Out	退出登录	Log Keluar
 me.workspace	Workspace	工作台	Ruang kerja
 me.account	Account	账户	Akaun
 me.help	Help & support	帮助与客服	Bantuan & sokongan
-me.language_hint	Language follows your system. You can choose one for this app below.	语言默认跟随系统，也可在下方为本应用单独选择。	Bahasa mengikut sistem. Anda boleh memilih untuk aplikasi ini di bawah.
 lang.system	System default	跟随系统	Lalai sistem
 common.coming_soon	Coming soon	即将上线	Akan datang
 common.coming_soon_desc	This section will connect to the Stellar One backend.	该模块将接入 Stellar One 后端。	Bahagian ini akan disambungkan ke pelayan Stellar One.
@@ -169,3 +153,12 @@ shop.category	Category	分类	Kategori
 shop.empty	No products found	未找到商品	Tiada produk ditemui
 custom.empty	No requests yet	暂无需求	Tiada permintaan lagi
 home.revenue_trend	Revenue, last 6 months	近 6 个月营收	Hasil, 6 bulan lalu
+me.appearance.light	Light	浅色	Cerah
+me.appearance.dark	Dark	深色	Gelap
+ad.pos.title	Stellar POS Year-End Deal	Stellar POS 年终特惠	Tawaran Akhir Tahun Stellar POS
+ad.pos.badge	20% off · Limited time	限时 8 折	Diskaun 20% · Masa terhad
+ad.custom.title	An app built just for you	定制你的专属 App	Aplikasi khas untuk anda
+ad.custom.badge	Quote within 24 hours	24 小时内报价	Sebut harga dalam 24 jam
+ad.care.title	Stellar Care Plan	Stellar Care 维护计划	Pelan Stellar Care
+ad.care.badge	Worry-free all year	全年无忧	Bebas risau sepanjang tahun
+ad.cta	Learn More	立即查看	Lihat Sekarang

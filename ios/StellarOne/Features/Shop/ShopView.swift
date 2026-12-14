@@ -51,6 +51,7 @@ struct ShopView: View {
             }
             .pageBackground()
             .navigationTitle(Text("tab.shop"))
+            .toolbarTitleDisplayMode(.inlineLarge)
             .searchable(text: $query, prompt: Text("shop.search_prompt"))
             .toolbar { toolbar }
             .sheet(isPresented: $showCart) { CartView() }

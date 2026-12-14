@@ -4,6 +4,8 @@ import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import com.stellartechstudio.stellarone.data.Appearance
 import com.stellartechstudio.stellarone.ui.StellarApp
 import com.stellartechstudio.stellarone.ui.theme.StellarTheme
 
@@ -13,6 +15,8 @@ import com.stellartechstudio.stellarone.ui.theme.StellarTheme
  */
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
+        Appearance.apply(Appearance.load(this))
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContent {

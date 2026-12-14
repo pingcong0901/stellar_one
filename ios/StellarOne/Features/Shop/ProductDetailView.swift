@@ -30,10 +30,8 @@ struct ProductDetailView: View {
 
                 VStack(alignment: .leading, spacing: 8) {
                     StatusBadge(titleKey: product.category.titleKey)
-                    Text(verbatim: product.name)
-                        .font(.largeTitle.weight(.bold))
                     Text(verbatim: Format.money(product.price))
-                        .font(.title2.monospacedDigit())
+                        .font(.title.weight(.bold).monospacedDigit())
                     if app.currentRole == .agent {
                         Text(verbatim: L("shop.commission", Format.money(product.commission)))
                             .font(.subheadline.weight(.semibold))
@@ -56,6 +54,7 @@ struct ProductDetailView: View {
             .padding(.bottom, 24)
         }
         .pageBackground()
+        .navigationTitle(Text(verbatim: product.name))
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) {
             actions(product)

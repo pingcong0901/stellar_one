@@ -19,6 +19,7 @@ struct HomeView: View {
             }
             .pageBackground()
             .navigationTitle(L("home.greeting", app.currentRole == .admin ? L("role.admin") : app.firstName))
+            .toolbarTitleDisplayMode(.inlineLarge)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -48,9 +49,7 @@ private struct CustomerHome: View {
     @Environment(AppState.self) private var app
 
     var body: some View {
-        HeroCard {
-            app.selectedTab = .custom
-        }
+        AdCarousel(ads: MockData.ads)
 
         HStack(spacing: 8) {
             QuickAction(titleKey: "tab.shop", symbol: "bag") { app.selectedTab = .shop }
@@ -91,43 +90,6 @@ private struct CustomerHome: View {
     }
 }
 
-private struct HeroCard: View {
-    let action: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            Image(systemName: "sparkle")
-                .font(.title2.weight(.semibold))
-            VStack(alignment: .leading, spacing: 6) {
-                Text("home.hero.title")
-                    .font(.title.weight(.bold))
-                Text("home.hero.subtitle")
-                    .font(.subheadline)
-                    .opacity(0.7)
-            }
-            Button(action: action) {
-                HStack(spacing: 6) {
-                    Text("home.hero.cta")
-                    Image(systemName: "arrow.right")
-                }
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Palette.ink)
-                .padding(.horizontal, 20)
-                .frame(height: 44)
-                .background(Capsule().fill(Palette.background))
-            }
-            .buttonStyle(.plain)
-        }
-        .foregroundStyle(Palette.inkContrast)
-        .padding(24)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .fill(Palette.ink)
-        )
-    }
-}
-
 // MARK: - Agent
 
 private struct AgentHome: View {
@@ -136,6 +98,8 @@ private struct AgentHome: View {
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
     var body: some View {
+        AdCarousel(ads: MockData.ads)
+
         LazyVGrid(columns: columns, spacing: 12) {
             StatTile(titleKey: "home.commission_month", value: Format.money(8420), symbol: "banknote")
             StatTile(titleKey: "home.active_clients", value: "12", symbol: "person.2")
@@ -207,6 +171,8 @@ private struct AdminHome: View {
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
     var body: some View {
+        AdCarousel(ads: MockData.ads)
+
         LazyVGrid(columns: columns, spacing: 12) {
             StatTile(titleKey: "home.revenue", value: Format.compactMoney(186_400), symbol: "chart.bar")
             StatTile(titleKey: "home.orders", value: "342", symbol: "bag")

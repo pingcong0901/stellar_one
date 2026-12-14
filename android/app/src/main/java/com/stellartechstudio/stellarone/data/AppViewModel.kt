@@ -22,6 +22,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var selectedTab by mutableStateOf(AppTab.HOME)
     var notificationsEnabled by mutableStateOf(true)
 
+    var appearance by mutableStateOf(Appearance.load(application))
+        private set
+
+    fun changeAppearance(mode: AppearanceMode) {
+        appearance = mode
+        Appearance.save(getApplication(), mode)
+    }
+
     val products = mutableStateListOf<Product>().apply { addAll(MockData.products) }
     val projects = mutableStateListOf<Project>().apply { addAll(MockData.projects) }
     val requests = mutableStateListOf<CustomRequest>().apply { addAll(MockData.requests) }

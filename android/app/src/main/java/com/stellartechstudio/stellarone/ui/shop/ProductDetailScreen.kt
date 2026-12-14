@@ -131,8 +131,7 @@ fun ProductDetailScreen(vm: AppViewModel, productId: String, nav: NavHostControl
             ProductArtwork(product.icon, height = 280.dp, radius = 28.dp, container = MaterialTheme.colorScheme.surfaceContainer)
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatusBadge(stringResource(product.category.title))
-                Text(product.name, style = MaterialTheme.typography.headlineLarge)
-                Text(Format.money(product.price), style = MaterialTheme.typography.titleLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Normal))
+                Text(Format.money(product.price), style = MaterialTheme.typography.headlineMedium)
                 if (vm.currentRole == Role.AGENT) {
                     Text(stringResource(R.string.shop_commission, Format.money(product.commission)), style = MaterialTheme.typography.titleSmall, color = status.green)
                 }
