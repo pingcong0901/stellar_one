@@ -20,10 +20,13 @@ jobs:
     env:
       PROJECT: ios/StellarOne.xcodeproj
       SCHEME: StellarOne
-      ARCHIVE: ${{ runner.temp }}/StellarOne.xcarchive
-      KEY_PATH: ${{ runner.temp }}/AuthKey.p8
     steps:
       - uses: actions/checkout@v4
+
+      - name: Set paths
+        run: |
+          echo "ARCHIVE=$RUNNER_TEMP/StellarOne.xcarchive" >> "$GITHUB_ENV"
+          echo "KEY_PATH=$RUNNER_TEMP/AuthKey.p8" >> "$GITHUB_ENV"
 
       - name: Select latest Xcode
         uses: maxim-lobanov/setup-xcode@v1
