@@ -37,7 +37,10 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.ShoppingBag
 import androidx.compose.material.icons.rounded.SupportAgent
 import androidx.compose.material.icons.rounded.TrackChanges
-import androidx.compose.material3.Button
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.FloatingActionButton
+import com.stellartechstudio.stellarone.ui.projects.ProjectProgressCard
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -85,8 +88,21 @@ fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
             if (vm.currentRole == Role.ADMIN) stringResource(R.string.role_admin) else vm.firstName,
         ),
         actions = {
-            IconButton(onClick = { vm.selectedTab = AppTab.ME }) {
-                Icon(Icons.Rounded.Notifications, stringResource(R.string.me_notifications))
+            IconButton(onClick = { nav.navigate(Routes.NOTIFICATIONS) }) {
+                BadgedBox(badge = { if (vm.unreadCount > 0) Badge { Text("${vm.unreadCount}") } }) {
+                    Icon(Icons.Rounded.Notifications, stringResource(R.string.me_notifications))
+                }
+            }
+        },
+        // Customer service: floating circle at the top-right edge of the bottom bar.
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = { nav.navigate(Routes.comingSoon(R.string.home_support)) },
+                shape = CircleShape,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+            ) {
+                Icon(Icons.Rounded.SupportAgent, stringResource(R.string.home_support))
             }
         },
     ) { padding ->
@@ -95,7 +111,7 @@ fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
                 start = Dimens.screenPadding,
                 end = Dimens.screenPadding,
                 top = padding.calculateTopPadding(),
-                bottom = 32.dp,
+                bottom = 96.dp,
             ),
             verticalArrangement = Arrangement.spacedBy(Dimens.sectionSpacing),
         ) {
@@ -119,19 +135,11 @@ fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
 // ---------------- Customer ----------------
 
 private fun androidx.compose.foundation.lazy.LazyListScope.customerHome(vm: AppViewModel, nav: NavHostController) {
-    item {
-        Row(Modifier.fillMaxWidth()) {
-            QuickAction(stringResource(R.string.tab_shop), Icons.Rounded.ShoppingBag, { vm.selectedTab = AppTab.SHOP }, Modifier.weight(1f))
-            QuickAction(stringResource(R.string.tab_custom), Icons.Rounded.AutoAwesome, { vm.selectedTab = AppTab.CUSTOM }, Modifier.weight(1f))
-            QuickAction(stringResource(R.string.tab_projects), Icons.Rounded.Layers, { vm.selectedTab = AppTab.PROJECTS }, Modifier.weight(1f))
-            QuickAction(stringResource(R.string.home_support), Icons.Rounded.SupportAgent, { vm.selectedTab = AppTab.ME }, Modifier.weight(1f))
-        }
-    }
     vm.visibleProjects.firstOrNull { it.status != ProjectStatus.COMPLETED }?.let { project ->
         item {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 SectionHeader(stringResource(R.string.home_my_project))
-                ProjectSummaryCard(project, vm.currentRole) { nav.navigate(Routes.project(project.id)) }
+                ProjectProgressCard(project) { nav.navigate(Routes.project(project.id)) }
             }
         }
     }
@@ -300,45 +308,6 @@ private fun StatGrid(items: List<Triple<Int, String, androidx.compose.ui.graphic
                 row.forEach { (title, value, icon) ->
                     StatTile(stringResource(title), value, icon, Modifier.weight(1f))
                 }
-            }
-        }
-    }
-}
-
-// ---------------- Shared ----------------
-
-@Composable
-fun ProjectSummaryCard(project: Project, role: Role, onClick: () -> Unit) {
-    val status = LocalStatusColors.current
-    AppCard(onClick = onClick) {
-        Row(verticalAlignment = Alignment.Top) {
-            Column(Modifier.weight(1f)) {
-                Text(project.name, style = MaterialTheme.typography.titleMedium)
-                Text(
-                    if (role == Role.CUSTOMER) project.manager else project.client,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            StatusBadge(stringResource(project.status.title), project.status.color())
-        }
-        Spacer(Modifier.height(14.dp))
-        ProgressBar(project.progress)
-        Spacer(Modifier.height(10.dp))
-        Row {
-            Text(stringResource(project.stage.title), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-            Text(stringResource(R.string.projects_due, Format.date(project.due)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        if (role == Role.AGENT) {
-            HorizontalDivider(Modifier.padding(vertical = 12.dp), color = MaterialTheme.colorScheme.outlineVariant)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.projects_commission), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                Text(Format.money(project.commission), style = MaterialTheme.typography.titleSmall)
-                Spacer(Modifier.width(8.dp))
-                StatusBadge(
-                    stringResource(if (project.commissionPaid) R.string.status_paid else R.string.status_pending),
-                    if (project.commissionPaid) status.green else status.orange,
-                )
             }
         }
     }

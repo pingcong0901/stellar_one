@@ -31,7 +31,6 @@ import com.stellartechstudio.stellarone.ui.components.AppCard
 import com.stellartechstudio.stellarone.ui.components.Chip
 import com.stellartechstudio.stellarone.ui.components.Format
 import com.stellartechstudio.stellarone.ui.components.TabScaffold
-import com.stellartechstudio.stellarone.ui.home.ProjectSummaryCard
 import com.stellartechstudio.stellarone.ui.theme.Dimens
 
 @Composable
@@ -79,8 +78,8 @@ fun ProjectsScreen(vm: AppViewModel, nav: NavHostController) {
                 }
             }
             items(items, key = { it.id }) { project ->
-                Box(Modifier.padding(horizontal = Dimens.screenPadding)) {
-                    ProjectSummaryCard(project, vm.currentRole) { nav.navigate(Routes.project(project.id)) }
+                ProjectProgressCard(project, Modifier.padding(horizontal = Dimens.screenPadding)) {
+                    nav.navigate(Routes.project(project.id))
                 }
             }
         }

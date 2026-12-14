@@ -35,6 +35,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.foundation.Image
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
@@ -219,7 +222,7 @@ fun StatusBadge(text: String, color: Color = MaterialTheme.colorScheme.onSurface
 }
 
 @Composable
-fun Avatar(name: String, size: Dp = 44.dp) {
+fun Avatar(name: String, size: Dp = 44.dp, image: ImageBitmap? = null) {
     Box(
         Modifier
             .size(size)
@@ -227,6 +230,10 @@ fun Avatar(name: String, size: Dp = 44.dp) {
             .background(MaterialTheme.colorScheme.surfaceContainerHighest),
         contentAlignment = Alignment.Center,
     ) {
+        if (image != null) {
+            Image(image, null, Modifier.matchParentSize(), contentScale = ContentScale.Crop)
+            return@Box
+        }
         Text(
             Format.initials(name),
             style = MaterialTheme.typography.titleSmall.copy(fontSize = MaterialTheme.typography.titleSmall.fontSize * (size.value / 44f)),

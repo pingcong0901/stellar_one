@@ -10,10 +10,8 @@ struct CustomView: View {
                     switch app.currentRole {
                     case .customer:
                         RequestForm(forAgent: false)
-                        RequestList(titleKey: "custom.my_requests")
                     case .agent:
                         RequestForm(forAgent: true)
-                        RequestList(titleKey: "custom.client_requests")
                     case .admin:
                         AdminInbox()
                     }
@@ -24,8 +22,24 @@ struct CustomView: View {
             .scrollDismissesKeyboard(.interactively)
             .pageBackground()
             .navigationTitle(Text(key: app.currentRole == .admin ? "custom.inbox" : "tab.custom"))
-            .toolbarTitleDisplayMode(.inlineLarge)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                if app.currentRole != .admin {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        NavigationLink {
+                            RequestList(titleKey: listTitleKey)
+                        } label: {
+                            Image(systemName: "tray.full")
+                        }
+                        .accessibilityLabel(Text(key: listTitleKey))
+                    }
+                }
+            }
         }
+    }
+
+    private var listTitleKey: String {
+        app.currentRole == .agent ? "custom.client_requests" : "custom.my_requests"
     }
 }
 
@@ -174,19 +188,24 @@ private struct RequestList: View {
     let titleKey: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            SectionHeader(titleKey: titleKey)
+        Group {
             if app.visibleRequests.isEmpty {
-                Text("custom.empty")
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity)
-                    .card()
+                ContentUnavailableView(LocalizedStringKey("custom.empty"), systemImage: "tray")
             } else {
-                ForEach(app.visibleRequests) { request in
-                    RequestCard(request: request)
+                ScrollView {
+                    LazyVStack(spacing: 12) {
+                        ForEach(app.visibleRequests) { request in
+                            RequestCard(request: request)
+                        }
+                    }
+                    .padding(.horizontal, Metrics.screenPadding)
+                    .padding(.vertical, 12)
                 }
             }
         }
+        .pageBackground()
+        .navigationTitle(Text(key: titleKey))
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

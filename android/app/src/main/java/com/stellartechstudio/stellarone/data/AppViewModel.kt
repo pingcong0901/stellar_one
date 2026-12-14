@@ -2,6 +2,12 @@ package com.stellartechstudio.stellarone.data
 
 import android.app.Application
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import java.io.File
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -37,9 +43,78 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val favorites = mutableStateListOf<String>()
     private val cart = mutableStateMapOf<String, Int>()
 
+    var profile by mutableStateOf(UserProfile("", "", ""))
+        private set
+    var avatar by mutableStateOf<ImageBitmap?>(null)
+        private set
+    val notifications = mutableStateListOf<AppNotification>()
+    val unreadCount: Int get() = notifications.count { !it.read }
+
+    init {
+        loadAccount()
+    }
+
     val currentRole: Role get() = role ?: Role.CUSTOMER
+    /** Demo identity used for role-scoped data (projects, requests). */
     val displayName: String get() = currentRole.demoName
-    val firstName: String get() = displayName.substringBefore(' ')
+    val firstName: String get() = profile.name.substringBefore(' ')
+
+    // ---- Account (local until the backend is connected) ----
+
+    private val avatarFile: File get() = File(getApplication<Application>().filesDir, "avatar-${currentRole.name.lowercase()}.jpg")
+
+    private fun loadAccount() {
+        val key = "profile.${currentRole.name}"
+        profile = UserProfile(
+            name = prefs.getString("$key.name", null) ?: currentRole.demoName,
+            email = prefs.getString("$key.email", null) ?: currentRole.demoEmail,
+            phone = prefs.getString("$key.phone", null) ?: "+60 12-345 6789",
+        )
+        avatar = avatarFile.takeIf { it.exists() }?.let { BitmapFactory.decodeFile(it.path)?.asImageBitmap() }
+        notifications.clear()
+        notifications.addAll(MockData.notifications(currentRole))
+    }
+
+    fun saveProfile(newValue: UserProfile) {
+        profile = newValue
+        val key = "profile.${currentRole.name}"
+        prefs.edit {
+            putString("$key.name", newValue.name)
+            putString("$key.email", newValue.email)
+            putString("$key.phone", newValue.phone)
+        }
+    }
+
+    /** Center-crops the picked photo to a 512 px square and stores it privately. */
+    fun setAvatar(uri: Uri) {
+        val resolver = getApplication<Application>().contentResolver
+        val source = resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) } ?: return
+        val edge = minOf(source.width, source.height)
+        val square = Bitmap.createBitmap(source, (source.width - edge) / 2, (source.height - edge) / 2, edge, edge)
+        val scaled = Bitmap.createScaledBitmap(square, 512, 512, true)
+        avatarFile.outputStream().use { scaled.compress(Bitmap.CompressFormat.JPEG, 85, it) }
+        avatar = scaled.asImageBitmap()
+    }
+
+    enum class PasswordError { TOO_SHORT, MISMATCH }
+
+    /** Validates locally; the real update will call the auth backend. */
+    fun changePassword(current: String, new: String, confirm: String): PasswordError? = when {
+        new.length < 8 -> PasswordError.TOO_SHORT
+        new != confirm -> PasswordError.MISMATCH
+        else -> null
+    }
+
+    // ---- Notifications ----
+
+    fun markRead(notification: AppNotification) {
+        val i = notifications.indexOfFirst { it.id == notification.id }
+        if (i >= 0) notifications[i] = notifications[i].copy(read = true)
+    }
+
+    fun markAllRead() {
+        notifications.replaceAll { it.copy(read = true) }
+    }
 
     // ---- Session ----
 
@@ -47,6 +122,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         selectedTab = AppTab.HOME
         role = newRole
         prefs.edit { putString(KEY_ROLE, newRole.name) }
+        loadAccount()
     }
 
     fun signOut() {

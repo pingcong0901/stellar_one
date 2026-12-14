@@ -5,6 +5,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.automirrored.rounded.Sort
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import com.stellartechstudio.stellarone.data.ProductSort
+import com.stellartechstudio.stellarone.ui.components.CircleIconButton
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -63,13 +72,16 @@ import com.stellartechstudio.stellarone.ui.theme.LocalStatusColors
 fun ShopScreen(vm: AppViewModel, nav: NavHostController) {
     var query by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf<ProductCategory?>(null) }
+    var sort by rememberSaveable { mutableStateOf(ProductSort.FEATURED) }
     var showEditor by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val shareTitle = stringResource(R.string.home_share_catalog)
 
-    val filtered = vm.products.filter {
-        (category == null || it.category == category) && (query.isBlank() || it.name.contains(query, ignoreCase = true))
-    }
+    val filtered = sort.sort(
+        vm.products.filter {
+            (category == null || it.category == category) && (query.isBlank() || it.name.contains(query, ignoreCase = true))
+        },
+    )
 
     TabScaffold(
         title = stringResource(R.string.tab_shop),
@@ -119,11 +131,15 @@ fun ShopScreen(vm: AppViewModel, nav: NavHostController) {
                 )
             }
             item(span = { GridItemSpan(maxLineSpan) }) {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    item { Chip(stringResource(R.string.common_all), category == null, { category = null }) }
-                    items(ProductCategory.entries) { item ->
-                        Chip(stringResource(item.title), category == item, { category = item }, icon = item.icon)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    LazyRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        item { Chip(stringResource(R.string.common_all), category == null, { category = null }) }
+                        items(ProductCategory.entries) { item ->
+                            Chip(stringResource(item.title), category == item, { category = item }, icon = item.icon)
+                        }
                     }
+                    Spacer(Modifier.width(8.dp))
+                    SortMenu(sort) { sort = it }
                 }
             }
             if (filtered.isEmpty()) {
@@ -141,6 +157,33 @@ fun ShopScreen(vm: AppViewModel, nav: NavHostController) {
 
     if (showEditor) {
         ProductEditorSheet(vm, original = null, onDismiss = { showEditor = false })
+    }
+}
+
+/** Circle filter button opening the sort options; filled while a non-default sort is active. */
+@Composable
+private fun SortMenu(current: ProductSort, onSelect: (ProductSort) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        CircleIconButton(
+            Icons.AutoMirrored.Rounded.Sort,
+            stringResource(current.title),
+            { open = true },
+            size = 40.dp,
+            filled = current != ProductSort.FEATURED,
+        )
+        DropdownMenu(open, onDismissRequest = { open = false }, shape = RoundedCornerShape(20.dp)) {
+            ProductSort.entries.forEach { option ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(option.title)) },
+                    trailingIcon = { if (option == current) Icon(Icons.Rounded.Check, null) },
+                    onClick = {
+                        onSelect(option)
+                        open = false
+                    },
+                )
+            }
+        }
     }
 }
 
@@ -165,7 +208,11 @@ fun ProductCard(product: Product, role: Role, modifier: Modifier = Modifier, onC
                     style = MaterialTheme.typography.labelMedium,
                     color = if (product.stock < 30) status.orange else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Role.CUSTOMER -> Unit
+                Role.CUSTOMER -> Text(
+                    stringResource(R.string.shop_sold, product.sold),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }

@@ -65,8 +65,47 @@ struct Product: Identifiable, Hashable {
     var stock: Int
     var symbol: String
     var descriptionKey: String
+    var sold: Int = 0
+    var listedAt: Date = .now
+    /// Editorial ranking used for "Recommended" (lower = higher).
+    var rank: Int = 100
 
     var commission: Double { price * commissionRate }
+}
+
+enum ProductSort: String, CaseIterable, Identifiable {
+    case featured, bestSelling, newest, priceHigh, priceLow
+    var id: String { rawValue }
+
+    var titleKey: String {
+        switch self {
+        case .featured: "sort.featured"
+        case .bestSelling: "sort.best"
+        case .newest: "sort.newest"
+        case .priceHigh: "sort.price_desc"
+        case .priceLow: "sort.price_asc"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .featured: "sparkles"
+        case .bestSelling: "flame"
+        case .newest: "clock"
+        case .priceHigh: "arrow.down"
+        case .priceLow: "arrow.up"
+        }
+    }
+
+    func sorted(_ products: [Product]) -> [Product] {
+        switch self {
+        case .featured: products.sorted { $0.rank < $1.rank }
+        case .bestSelling: products.sorted { $0.sold > $1.sold }
+        case .newest: products.sorted { $0.listedAt > $1.listedAt }
+        case .priceHigh: products.sorted { $0.price > $1.price }
+        case .priceLow: products.sorted { $0.price < $1.price }
+        }
+    }
 }
 
 struct CartLine: Identifiable {
@@ -152,6 +191,10 @@ struct Project: Identifiable, Hashable {
     var status: ProjectStatus
     var due: Date
     var commissionPaid: Bool
+    var start: Date = .now
+    var developer = "Stellar Tech Studio"
+    var version = "0.1.0"
+    var size = "—"
 
     var commission: Double { value * commissionRate }
 }
@@ -256,4 +299,38 @@ struct AdBanner: Identifiable, Hashable {
     var colors: [UInt32]
     var imageURL: URL? = nil
     var target: AdTarget
+}
+
+// MARK: - Account
+
+enum MembershipTier: String {
+    case gold, platinum, partner
+    var titleKey: String { "member.\(rawValue)" }
+}
+
+extension Role {
+    var membership: MembershipTier {
+        switch self {
+        case .customer: .gold
+        case .agent: .partner
+        case .admin: .platinum
+        }
+    }
+}
+
+struct UserProfile: Codable, Equatable {
+    var name: String
+    var email: String
+    var phone: String
+}
+
+// MARK: - Notifications
+
+struct AppNotification: Identifiable, Hashable {
+    let id: String
+    var symbol: String
+    /// Already-localized text (built from catalog keys when created).
+    var text: String
+    var date: Date
+    var isRead = false
 }

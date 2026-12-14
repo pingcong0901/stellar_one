@@ -9,6 +9,7 @@ struct ProjectDetailView: View {
             VStack(alignment: .leading, spacing: Metrics.sectionSpacing) {
                 header
                 infoCard
+                buildCard
                 milestones
             }
             .padding(.horizontal, Metrics.screenPadding)
@@ -36,9 +37,20 @@ struct ProjectDetailView: View {
                 .frame(width: 96, height: 96)
             VStack(alignment: .leading, spacing: 8) {
                 StatusBadge(titleKey: project.status.titleKey, color: project.status.color)
-                Text(verbatim: L("projects.due", Format.date(project.due)))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                Label {
+                    Text(verbatim: L("projects.start", Format.date(project.start)))
+                } icon: {
+                    Image(systemName: "play.circle")
+                }
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                Label {
+                    Text(verbatim: L("projects.due", Format.date(project.due)))
+                } icon: {
+                    Image(systemName: "flag.checkered")
+                }
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
             }
         }
         .padding(.top, 8)
@@ -61,6 +73,18 @@ struct ProjectDetailView: View {
             }
         }
         .card(padding: 4)
+    }
+
+    /// Build info shown above the milestones.
+    private var buildCard: some View {
+        HStack(spacing: 0) {
+            BuildStat(titleKey: "projects.developer", value: project.developer, symbol: "hammer")
+            Divider().frame(height: 44)
+            BuildStat(titleKey: "projects.version", value: project.version, symbol: "number")
+            Divider().frame(height: 44)
+            BuildStat(titleKey: "projects.size", value: project.size, symbol: "internaldrive")
+        }
+        .card(padding: 14)
     }
 
     private var milestones: some View {
@@ -126,5 +150,27 @@ struct ProgressRing: View {
             Text(verbatim: value.formatted(.percent.precision(.fractionLength(0))))
                 .font(.headline.monospacedDigit())
         }
+    }
+}
+
+private struct BuildStat: View {
+    let titleKey: String
+    let value: String
+    let symbol: String
+
+    var body: some View {
+        VStack(spacing: 6) {
+            Image(systemName: symbol)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.secondary)
+            Text(verbatim: value)
+                .font(.subheadline.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Text(key: titleKey)
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity)
     }
 }

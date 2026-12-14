@@ -162,3 +162,36 @@ ad.custom.badge	Quote within 24 hours	24 小时内报价	Sebut harga dalam 24 ja
 ad.care.title	Stellar Care Plan	Stellar Care 维护计划	Pelan Stellar Care
 ad.care.badge	Worry-free all year	全年无忧	Bebas risau sepanjang tahun
 ad.cta	Learn More	立即查看	Lihat Sekarang
+sort.featured	Recommended	综合排名	Disyorkan
+sort.best	Best Selling	最热销	Terlaris
+sort.newest	Newest	最新	Terbaru
+sort.price_desc	Price: High to Low	价格从高到低	Harga: Tinggi ke Rendah
+sort.price_asc	Price: Low to High	价格从低到高	Harga: Rendah ke Tinggi
+shop.sold	%1$d sold	已售 %1$d	%1$d terjual
+projects.start	Start %1$s	开始 %1$s	Mula %1$s
+projects.developer	Developer	开发者	Pembangun
+projects.version	Version	版本	Versi
+projects.size	Size	大小	Saiz
+member.gold	Gold Member	黄金会员	Ahli Emas
+member.platinum	Platinum Member	白金会员	Ahli Platinum
+member.partner	Partner	合作伙伴	Rakan Kongsi
+profile.title	Profile	个人资料	Profil
+profile.change_avatar	Change Photo	更换头像	Tukar Foto
+profile.name	Name	名称	Nama
+profile.email	Email	邮箱	E-mel
+profile.phone	Phone	手机号	Telefon
+profile.change_password	Change Password	更换密码	Tukar Kata Laluan
+profile.saved	Saved	已保存	Disimpan
+password.current	Current Password	当前密码	Kata Laluan Semasa
+password.new	New Password	新密码	Kata Laluan Baharu
+password.confirm	Confirm New Password	确认新密码	Sahkan Kata Laluan Baharu
+password.rule	At least 8 characters	至少 8 位	Sekurang-kurangnya 8 aksara
+password.mismatch	The new passwords don't match	两次输入的新密码不一致	Kata laluan baharu tidak sepadan
+password.updated	Password updated	密码已更新	Kata laluan dikemas kini
+notifications.mark_all	Mark All Read	全部已读	Tanda Semua Dibaca
+notifications.empty	No notifications	暂无通知	Tiada pemberitahuan
+notif.project_stage	%1$s moved to %2$s	「%1$s」进入%2$s阶段	%1$s kini di peringkat %2$s
+notif.quote_ready	Your quote for “%1$s” is ready	「%1$s」的报价已出	Sebut harga untuk “%1$s” sudah sedia
+notif.order_shipped	Order %1$s has shipped	订单 %1$s 已发货	Pesanan %1$s telah dihantar
+notif.commission_paid	Commission of %1$s paid	佣金 %1$s 已到账	Komisen %1$s telah dibayar
+notif.new_lead	New lead: %1$s	新线索：%1$s	Prospek baharu: %1$s

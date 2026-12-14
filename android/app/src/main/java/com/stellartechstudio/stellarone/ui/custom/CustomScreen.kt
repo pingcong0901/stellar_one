@@ -20,6 +20,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Inbox
+import androidx.navigation.NavHostController
+import com.stellartechstudio.stellarone.ui.Routes
+import com.stellartechstudio.stellarone.ui.components.DetailScaffold
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -63,11 +67,24 @@ import com.stellartechstudio.stellarone.ui.login.CapsuleField
 import com.stellartechstudio.stellarone.ui.theme.Dimens
 
 @Composable
-fun CustomScreen(vm: AppViewModel) {
+fun CustomScreen(vm: AppViewModel, nav: NavHostController) {
     var filter by rememberSaveable { mutableStateOf<RequestStatus?>(null) }
     val isAdmin = vm.currentRole == Role.ADMIN
 
-    TabScaffold(title = stringResource(if (isAdmin) R.string.custom_inbox else R.string.tab_custom)) { padding ->
+    TabScaffold(
+        title = stringResource(if (isAdmin) R.string.custom_inbox else R.string.tab_custom),
+        actions = {
+            if (!isAdmin) {
+                CircleIconButton(
+                    Icons.Rounded.Inbox,
+                    stringResource(requestListTitle(vm.currentRole)),
+                    { nav.navigate(Routes.REQUESTS) },
+                    size = 40.dp,
+                    modifier = Modifier.padding(end = 8.dp),
+                )
+            }
+        },
+    ) { padding ->
         LazyColumn(
             contentPadding = PaddingValues(
                 start = Dimens.screenPadding,
@@ -80,13 +97,6 @@ fun CustomScreen(vm: AppViewModel) {
             when (vm.currentRole) {
                 Role.CUSTOMER, Role.AGENT -> {
                     item { RequestForm(vm, forAgent = vm.currentRole == Role.AGENT) }
-                    item {
-                        SectionHeader(
-                            stringResource(if (vm.currentRole == Role.AGENT) R.string.custom_client_requests else R.string.custom_my_requests),
-                            Modifier.padding(top = 12.dp),
-                        )
-                    }
-                    requestItems(vm, vm.visibleRequests, admin = false)
                 }
                 Role.ADMIN -> {
                     item {
@@ -100,6 +110,27 @@ fun CustomScreen(vm: AppViewModel) {
                     requestItems(vm, vm.requests.filter { filter == null || it.status == filter }, admin = true)
                 }
             }
+        }
+    }
+}
+
+private fun requestListTitle(role: Role) =
+    if (role == Role.AGENT) R.string.custom_client_requests else R.string.custom_my_requests
+
+/** "My requests" / "Client requests", opened from the top-right circle button. */
+@Composable
+fun RequestsScreen(vm: AppViewModel, onBack: () -> Unit) {
+    DetailScaffold(title = stringResource(requestListTitle(vm.currentRole)), onBack = onBack) { padding ->
+        LazyColumn(
+            contentPadding = PaddingValues(
+                start = Dimens.screenPadding,
+                end = Dimens.screenPadding,
+                top = padding.calculateTopPadding() + 8.dp,
+                bottom = 32.dp,
+            ),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            requestItems(vm, vm.visibleRequests, admin = false)
         }
     }
 }

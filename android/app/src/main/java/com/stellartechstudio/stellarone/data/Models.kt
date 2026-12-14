@@ -50,8 +50,29 @@ data class Product(
     val stock: Int,
     val icon: ImageVector,
     @StringRes val description: Int,
+    val sold: Int = 0,
+    val listedAt: LocalDate = LocalDate.now(),
+    /** Editorial ranking used for "Recommended" (lower = higher). */
+    val rank: Int = 100,
 ) {
     val commission: Double get() = price * commissionRate
+}
+
+enum class ProductSort(@StringRes val title: Int) {
+    FEATURED(R.string.sort_featured),
+    BEST_SELLING(R.string.sort_best),
+    NEWEST(R.string.sort_newest),
+    PRICE_HIGH(R.string.sort_price_desc),
+    PRICE_LOW(R.string.sort_price_asc),
+    ;
+
+    fun sort(products: List<Product>): List<Product> = when (this) {
+        FEATURED -> products.sortedBy { it.rank }
+        BEST_SELLING -> products.sortedByDescending { it.sold }
+        NEWEST -> products.sortedByDescending { it.listedAt }
+        PRICE_HIGH -> products.sortedByDescending { it.price }
+        PRICE_LOW -> products.sortedBy { it.price }
+    }
 }
 
 data class CartLine(val product: Product, val quantity: Int)
@@ -118,6 +139,10 @@ data class Project(
     val status: ProjectStatus,
     val due: LocalDate,
     val commissionPaid: Boolean,
+    val start: LocalDate = LocalDate.now(),
+    val developer: String = "Stellar Tech Studio",
+    val version: String = "0.1.0",
+    val size: String = "—",
 ) {
     val commission: Double get() = value * commissionRate
 }
@@ -175,4 +200,33 @@ data class AdBanner(
     val colors: List<Long>,
     val target: AdTarget,
     val imageUrl: String? = null,
+)
+
+// ---- Account ----
+
+enum class MembershipTier(@StringRes val title: Int) {
+    GOLD(R.string.member_gold),
+    PLATINUM(R.string.member_platinum),
+    PARTNER(R.string.member_partner),
+}
+
+val Role.membership: MembershipTier
+    get() = when (this) {
+        Role.CUSTOMER -> MembershipTier.GOLD
+        Role.AGENT -> MembershipTier.PARTNER
+        Role.ADMIN -> MembershipTier.PLATINUM
+    }
+
+data class UserProfile(val name: String, val email: String, val phone: String)
+
+// ---- Notifications ----
+
+/** [args] may contain string resource ids (Int), resolved when displayed. */
+data class AppNotification(
+    val id: String,
+    val icon: ImageVector,
+    @StringRes val text: Int,
+    val args: List<Any>,
+    val time: Instant,
+    val read: Boolean = false,
 )

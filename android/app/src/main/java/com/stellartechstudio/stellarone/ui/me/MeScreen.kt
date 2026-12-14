@@ -41,6 +41,9 @@ import androidx.compose.material.icons.rounded.ShoppingBag
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.ConfirmationNumber
 import androidx.compose.material.icons.rounded.VerifiedUser
+import androidx.compose.material.icons.rounded.WorkspacePremium
+import androidx.compose.ui.graphics.Color
+import com.stellartechstudio.stellarone.data.membership
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -129,7 +132,7 @@ fun MeScreen(vm: AppViewModel, nav: NavHostController) {
             ),
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
-            item { ProfileHeader(vm) }
+            item { ProfileCard(vm) { nav.navigate(Routes.PROFILE) } }
 
             item {
                 Group(stringResource(if (vm.currentRole == Role.CUSTOMER) R.string.me_account else R.string.me_workspace)) {
@@ -224,25 +227,41 @@ fun MeScreen(vm: AppViewModel, nav: NavHostController) {
     }
 }
 
+/** Tappable account card: avatar, name, email, role and membership → profile page. */
 @Composable
-private fun ProfileHeader(vm: AppViewModel) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Avatar(vm.displayName, size = 68.dp)
-        Column(Modifier.padding(start = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(vm.displayName, style = MaterialTheme.typography.titleLarge)
-            Text(vm.currentRole.demoEmail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(
-                Modifier
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primary)
-                    .padding(horizontal = 10.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(vm.currentRole.icon, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onPrimary)
-                Spacer(Modifier.width(4.dp))
-                Text(stringResource(vm.currentRole.title), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimary)
+private fun ProfileCard(vm: AppViewModel, onClick: () -> Unit) {
+    val gold = Color(0xFFF2C14E)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(Dimens.cardRadius))
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .clickable(onClick = onClick)
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Avatar(vm.profile.name, size = 64.dp, image = vm.avatar)
+        Column(Modifier.weight(1f).padding(start = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(vm.profile.name, style = MaterialTheme.typography.titleLarge, maxLines = 1)
+            Text(vm.profile.email, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 2.dp)) {
+                Capsule(stringResource(vm.currentRole.title), vm.currentRole.icon, MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary)
+                Capsule(stringResource(vm.currentRole.membership.title), Icons.Rounded.WorkspacePremium, gold, Color.Black)
             }
         }
+        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun Capsule(text: String, icon: ImageVector, container: Color, content: Color) {
+    Row(
+        Modifier.clip(CircleShape).background(container).padding(horizontal = 10.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, null, Modifier.size(14.dp), tint = content)
+        Spacer(Modifier.width(4.dp))
+        Text(text, style = MaterialTheme.typography.labelMedium, color = content, maxLines = 1)
     }
 }
 

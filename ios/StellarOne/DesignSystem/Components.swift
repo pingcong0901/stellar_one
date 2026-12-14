@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct BrandMark: View {
     var size: CGFloat = 56
@@ -127,15 +128,26 @@ extension LeadTemperature {
 
 struct Avatar: View {
     let name: String
+    var image: UIImage? = nil
     var size: CGFloat = 44
 
     var body: some View {
-        Text(verbatim: Format.initials(name))
-            .font(.system(size: size * 0.36, weight: .semibold))
-            .foregroundStyle(Palette.ink)
-            .frame(width: size, height: size)
-            .background(Circle().fill(Palette.surfaceRaised))
-            .overlay(Circle().strokeBorder(.quaternary, lineWidth: 0.5))
+        Group {
+            if let image {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+            } else {
+                Text(verbatim: Format.initials(name))
+                    .font(.system(size: size * 0.36, weight: .semibold))
+                    .foregroundStyle(Palette.ink)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Palette.surfaceRaised)
+            }
+        }
+        .frame(width: size, height: size)
+        .clipShape(Circle())
+        .overlay(Circle().strokeBorder(.quaternary, lineWidth: 0.5))
     }
 }
 

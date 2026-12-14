@@ -11,10 +11,13 @@ struct MeView: View {
         NavigationStack {
             List {
                 Section {
-                    profileHeader
+                    NavigationLink {
+                        ProfileView()
+                    } label: {
+                        profileCard
+                    }
                 }
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
+                .listRowBackground(Palette.surface)
 
                 Section {
                     ForEach(workspaceItems) { item in
@@ -110,29 +113,37 @@ struct MeView: View {
             }
             .monochromeList()
             .navigationTitle(Text("tab.me"))
-            .toolbarTitleDisplayMode(.inlineLarge)
+            .navigationBarTitleDisplayMode(.inline)
         }
     }
 
     // MARK: Pieces
 
-    private var profileHeader: some View {
-        HStack(spacing: 16) {
-            Avatar(name: app.displayName, size: 68)
-            VStack(alignment: .leading, spacing: 6) {
-                Text(verbatim: app.displayName)
+    private var profileCard: some View {
+        HStack(spacing: 14) {
+            Avatar(name: app.profile.name, image: app.avatar, size: 64)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(verbatim: app.profile.name)
                     .font(.title3.weight(.bold))
-                Text(verbatim: app.currentRole.demoEmail)
+                    .foregroundStyle(Palette.ink)
+                Text(verbatim: app.profile.email)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
-                Label(LocalizedStringKey(app.currentRole.titleKey), systemImage: app.currentRole.symbol)
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Palette.inkContrast)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 4)
-                    .background(Capsule().fill(Palette.ink))
+                HStack(spacing: 6) {
+                    Label(LocalizedStringKey(app.currentRole.titleKey), systemImage: app.currentRole.symbol)
+                        .foregroundStyle(Palette.inkContrast)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
+                        .background(Capsule().fill(Palette.ink))
+                    Label(LocalizedStringKey(app.currentRole.membership.titleKey), systemImage: "crown")
+                        .foregroundStyle(Color(hex: 0x1A1300))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
+                        .background(Capsule().fill(Color(hex: 0xF2C14E)))
+                }
+                .font(.caption.weight(.semibold))
+                .padding(.top, 2)
             }
-            Spacer()
         }
         .padding(.vertical, 8)
     }

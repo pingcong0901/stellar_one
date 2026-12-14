@@ -20,6 +20,15 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Chat
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.PlayCircleOutline
+import androidx.compose.material.icons.rounded.Storage
+import androidx.compose.material.icons.rounded.Tag
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -85,6 +94,7 @@ fun ProjectDetailScreen(vm: AppViewModel, projectId: String, onBack: () -> Unit)
         ) {
             Header(project)
             Info(project, vm.currentRole)
+            Build(project)
             Milestones(project)
         }
     }
@@ -96,7 +106,38 @@ private fun Header(project: Project) {
         ProgressRing(project.progress)
         Column(Modifier.padding(start = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             StatusBadge(stringResource(project.status.title), project.status.color())
-            Text(stringResource(R.string.projects_due, Format.date(project.due)), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            DateLine(Icons.Rounded.PlayCircleOutline, stringResource(R.string.projects_start, Format.date(project.start)))
+            DateLine(Icons.Rounded.Flag, stringResource(R.string.projects_due, Format.date(project.due)))
+        }
+    }
+}
+
+@Composable
+private fun DateLine(icon: ImageVector, text: String) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, Modifier.size(16.dp), tint = muted)
+        Spacer(Modifier.width(6.dp))
+        Text(text, color = muted, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+/** Developer · version · size, shown above the milestones. */
+@Composable
+private fun Build(project: Project) {
+    AppCard {
+        Row(Modifier.fillMaxWidth()) {
+            listOf(
+                Triple(Icons.Rounded.Code, R.string.projects_developer, project.developer),
+                Triple(Icons.Rounded.Tag, R.string.projects_version, project.version),
+                Triple(Icons.Rounded.Storage, R.string.projects_size, project.size),
+            ).forEach { (icon, label, value) ->
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Icon(icon, null, Modifier.size(20.dp))
+                    Text(stringResource(label), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                    Text(value, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+                }
+            }
         }
     }
 }

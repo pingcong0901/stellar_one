@@ -44,6 +44,10 @@ import com.stellartechstudio.stellarone.data.AppTab
 import com.stellartechstudio.stellarone.data.AppViewModel
 import com.stellartechstudio.stellarone.data.Role
 import com.stellartechstudio.stellarone.ui.custom.CustomScreen
+import com.stellartechstudio.stellarone.ui.custom.RequestsScreen
+import com.stellartechstudio.stellarone.ui.home.NotificationsScreen
+import com.stellartechstudio.stellarone.ui.me.ChangePasswordScreen
+import com.stellartechstudio.stellarone.ui.me.ProfileScreen
 import com.stellartechstudio.stellarone.ui.home.HomeScreen
 import com.stellartechstudio.stellarone.ui.login.LoginScreen
 import com.stellartechstudio.stellarone.ui.me.ComingSoonScreen
@@ -58,6 +62,10 @@ import com.stellartechstudio.stellarone.ui.shop.ShopScreen
 object Routes {
     const val MAIN = "main"
     const val CART = "cart"
+    const val NOTIFICATIONS = "notifications"
+    const val PROFILE = "profile"
+    const val PASSWORD = "password"
+    const val REQUESTS = "requests"
     fun product(id: String) = "product/$id"
     fun project(id: String) = "project/$id"
     fun comingSoon(titleRes: Int) = "soon/$titleRes"
@@ -91,6 +99,10 @@ private fun SignedInApp(vm: AppViewModel) {
         composable("project/{id}") { entry ->
             ProjectDetailScreen(vm, entry.arguments?.getString("id").orEmpty(), onBack = nav::popBackStack)
         }
+        composable(Routes.NOTIFICATIONS) { NotificationsScreen(vm, onBack = nav::popBackStack) }
+        composable(Routes.PROFILE) { ProfileScreen(vm, nav, onBack = nav::popBackStack) }
+        composable(Routes.PASSWORD) { ChangePasswordScreen(vm, onBack = nav::popBackStack) }
+        composable(Routes.REQUESTS) { RequestsScreen(vm, onBack = nav::popBackStack) }
         composable("soon/{title}") { entry ->
             val title = entry.arguments?.getString("title")?.toIntOrNull() ?: R.string.common_coming_soon
             ComingSoonScreen(title, onBack = nav::popBackStack)
@@ -143,7 +155,7 @@ private fun MainTabs(vm: AppViewModel, nav: NavHostController) {
             when (vm.selectedTab) {
                 AppTab.HOME -> HomeScreen(vm, nav)
                 AppTab.SHOP -> ShopScreen(vm, nav)
-                AppTab.CUSTOM -> CustomScreen(vm)
+                AppTab.CUSTOM -> CustomScreen(vm, nav)
                 AppTab.PROJECTS -> ProjectsScreen(vm, nav)
                 AppTab.ME -> MeScreen(vm, nav)
             }

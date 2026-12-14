@@ -4,32 +4,38 @@ struct ShopView: View {
     @Environment(AppState.self) private var app
     @State private var query = ""
     @State private var category: ProductCategory?
+    @State private var sort: ProductSort = .featured
     @State private var showCart = false
     @State private var showNewProduct = false
 
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
     private var filtered: [Product] {
-        app.products.filter { product in
+        sort.sorted(app.products.filter { product in
             (category == nil || product.category == category) &&
             (query.isEmpty || product.name.localizedCaseInsensitiveContains(query))
-        }
+        })
     }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 8) {
-                            Chip(titleKey: "common.all", isSelected: category == nil) { category = nil }
-                            ForEach(ProductCategory.allCases) { item in
-                                Chip(titleKey: item.titleKey, symbol: item.symbol, isSelected: category == item) {
-                                    category = item
+                VStack(alignment: .leading, spacing: 16) {
+                    // Filter bar: categories + sort
+                    HStack(spacing: 8) {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 8) {
+                                Chip(titleKey: "common.all", isSelected: category == nil) { category = nil }
+                                ForEach(ProductCategory.allCases) { item in
+                                    Chip(titleKey: item.titleKey, symbol: item.symbol, isSelected: category == item) {
+                                        category = item
+                                    }
                                 }
                             }
+                            .padding(.leading, Metrics.screenPadding)
                         }
-                        .padding(.horizontal, Metrics.screenPadding)
+                        sortMenu
+                            .padding(.trailing, Metrics.screenPadding)
                     }
 
                     if filtered.isEmpty {
@@ -51,13 +57,35 @@ struct ShopView: View {
             }
             .pageBackground()
             .navigationTitle(Text("tab.shop"))
-            .toolbarTitleDisplayMode(.inlineLarge)
-            .searchable(text: $query, prompt: Text("shop.search_prompt"))
+            .navigationBarTitleDisplayMode(.inline)
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("shop.search_prompt"))
+            .animation(.snappy, value: sort)
             .toolbar { toolbar }
             .sheet(isPresented: $showCart) { CartView() }
             .sheet(isPresented: $showNewProduct) { ProductEditor(original: nil) }
             .appDestinations()
         }
+    }
+
+    /// Sort filter: recommended, best selling, newest, price high→low, low→high.
+    private var sortMenu: some View {
+        Menu {
+            Picker(selection: $sort) {
+                ForEach(ProductSort.allCases) { option in
+                    Label(LocalizedStringKey(option.titleKey), systemImage: option.symbol).tag(option)
+                }
+            } label: {
+                EmptyView()
+            }
+            .pickerStyle(.inline)
+        } label: {
+            Image(systemName: "line.3.horizontal.decrease")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(sort == .featured ? Palette.ink : Palette.inkContrast)
+                .frame(width: 36, height: 36)
+                .background(Circle().fill(sort == .featured ? Palette.control : Palette.ink))
+        }
+        .accessibilityLabel(Text(key: sort.titleKey))
     }
 
     @ToolbarContentBuilder
@@ -120,7 +148,9 @@ struct ProductCard: View {
                         .font(.caption)
                         .foregroundStyle(product.stock < 30 ? Color.orange : Color.secondary)
                 case .customer:
-                    EmptyView()
+                    Text(verbatim: L("shop.sold", product.sold))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
             }
         }

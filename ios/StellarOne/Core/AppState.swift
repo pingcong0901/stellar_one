@@ -1,5 +1,6 @@
 import SwiftUI
 import Observation
+import UIKit
 
 @Observable
 final class AppState {
@@ -18,22 +19,83 @@ final class AppState {
     var favorites: Set<String> = []
     var cart: [String: Int] = [:]
     var notificationsEnabled = true
+    var profile = UserProfile(name: "", email: "", phone: "")
+    var avatar: UIImage?
+    var notifications: [AppNotification] = []
 
     init() {
         if let raw = UserDefaults.standard.string(forKey: Self.roleKey) {
             role = Role(rawValue: raw)
         }
+        loadAccount()
     }
 
     var currentRole: Role { role ?? .customer }
+    /// Demo identity used for role-scoped data (projects, requests).
     var displayName: String { currentRole.demoName }
-    var firstName: String { String(displayName.split(separator: " ").first ?? "") }
+    var firstName: String { String(profile.name.split(separator: " ").first ?? "") }
 
     // MARK: Session
 
     func signIn(as role: Role) {
         selectedTab = .home
         self.role = role
+        loadAccount()
+    }
+
+    // MARK: Account (local until the backend is connected)
+
+    private var profileKey: String { "stellar.profile.\(currentRole.rawValue)" }
+
+    private var avatarURL: URL {
+        URL.documentsDirectory.appending(path: "avatar-\(currentRole.rawValue).jpg")
+    }
+
+    private func loadAccount() {
+        if let data = UserDefaults.standard.data(forKey: profileKey),
+           let saved = try? JSONDecoder().decode(UserProfile.self, from: data) {
+            profile = saved
+        } else {
+            profile = UserProfile(name: currentRole.demoName, email: currentRole.demoEmail, phone: "+60 12-345 6789")
+        }
+        avatar = (try? Data(contentsOf: avatarURL)).flatMap(UIImage.init(data:))
+        notifications = MockData.notifications(for: currentRole)
+    }
+
+    func saveProfile(_ newValue: UserProfile) {
+        profile = newValue
+        if let data = try? JSONEncoder().encode(newValue) {
+            UserDefaults.standard.set(data, forKey: profileKey)
+        }
+    }
+
+    func setAvatar(_ image: UIImage) {
+        avatar = image
+        if let data = image.jpegData(compressionQuality: 0.85) {
+            try? data.write(to: avatarURL, options: .atomic)
+        }
+    }
+
+    enum PasswordError: Error { case tooShort, mismatch }
+
+    /// Validates locally; the real update will call the auth backend.
+    func changePassword(current: String, new: String, confirm: String) -> PasswordError? {
+        guard new.count >= 8 else { return .tooShort }
+        guard new == confirm else { return .mismatch }
+        return nil
+    }
+
+    // MARK: Notifications
+
+    var unreadCount: Int { notifications.filter { !$0.isRead }.count }
+
+    func markRead(_ notification: AppNotification) {
+        guard let i = notifications.firstIndex(where: { $0.id == notification.id }) else { return }
+        notifications[i].isRead = true
+    }
+
+    func markAllRead() {
+        for i in notifications.indices { notifications[i].isRead = true }
     }
 
     func signOut() {

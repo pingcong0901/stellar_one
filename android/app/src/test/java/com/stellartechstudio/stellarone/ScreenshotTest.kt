@@ -13,6 +13,11 @@ import com.stellartechstudio.stellarone.data.AppTab
 import com.stellartechstudio.stellarone.data.AppViewModel
 import com.stellartechstudio.stellarone.data.Role
 import com.stellartechstudio.stellarone.ui.StellarApp
+import com.stellartechstudio.stellarone.ui.custom.RequestsScreen
+import com.stellartechstudio.stellarone.ui.home.NotificationsScreen
+import com.stellartechstudio.stellarone.ui.me.ChangePasswordScreen
+import com.stellartechstudio.stellarone.ui.me.ProfileScreen
+import com.stellartechstudio.stellarone.ui.projects.ProjectDetailScreen
 import com.stellartechstudio.stellarone.ui.theme.StellarTheme
 import org.junit.Rule
 import org.junit.Test
@@ -59,9 +64,47 @@ class ScreenshotTest(private val night: Boolean, private val locale: String) {
     @Composable
     private fun Host(vm: AppViewModel) {
         val owner = object : ViewModelStoreOwner { override val viewModelStore = ViewModelStore() }
-        CompositionLocalProvider(LocalViewModelStoreOwner provides owner) {
+        CompositionLocalProvider(
+            LocalViewModelStoreOwner provides owner,
+            androidx.compose.ui.platform.LocalInspectionMode provides true,
+        ) {
             StellarTheme(darkTheme = night) { StellarApp(vm) }
         }
+    }
+
+    @Composable
+    private fun Page(vm: AppViewModel, content: @Composable (androidx.navigation.NavHostController) -> Unit) {
+        val owner = object : ViewModelStoreOwner { override val viewModelStore = ViewModelStore() }
+        val registry = object : androidx.activity.result.ActivityResultRegistryOwner {
+            override val activityResultRegistry = object : androidx.activity.result.ActivityResultRegistry() {
+                override fun <I, O> onLaunch(
+                    requestCode: Int,
+                    contract: androidx.activity.result.contract.ActivityResultContract<I, O>,
+                    input: I,
+                    options: androidx.core.app.ActivityOptionsCompat?,
+                ) = Unit
+            }
+        }
+        CompositionLocalProvider(
+            LocalViewModelStoreOwner provides owner,
+            androidx.activity.compose.LocalActivityResultRegistryOwner provides registry,
+            androidx.compose.ui.platform.LocalInspectionMode provides true,
+        ) {
+            StellarTheme(darkTheme = night) {
+                androidx.compose.material3.Surface(color = androidx.compose.material3.MaterialTheme.colorScheme.background) {
+                    content(androidx.navigation.compose.rememberNavController())
+                }
+            }
+        }
+    }
+
+    @Test fun pages() {
+        val vm = app(Role.CUSTOMER)
+        paparazzi.snapshot(name = "project_detail") { Page(vm) { ProjectDetailScreen(vm, "p1", onBack = {}) } }
+        paparazzi.snapshot(name = "profile") { Page(vm) { ProfileScreen(vm, it, onBack = {}) } }
+        paparazzi.snapshot(name = "password") { Page(vm) { ChangePasswordScreen(vm, onBack = {}) } }
+        paparazzi.snapshot(name = "notifications") { Page(vm) { NotificationsScreen(vm, onBack = {}) } }
+        paparazzi.snapshot(name = "requests") { Page(vm) { RequestsScreen(vm, onBack = {}) } }
     }
 
     @Test fun login() = paparazzi.snapshot { Host(app(null)) }

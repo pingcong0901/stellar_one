@@ -33,7 +33,7 @@ struct ProjectsView: View {
                         LazyVStack(spacing: 12) {
                             ForEach(items) { project in
                                 NavigationLink(value: project) {
-                                    ProjectSummaryCard(project: project)
+                                    ProjectProgressCard(project: project)
                                 }
                                 .buttonStyle(.plain)
                             }
@@ -46,7 +46,7 @@ struct ProjectsView: View {
             }
             .pageBackground()
             .navigationTitle(Text("tab.projects"))
-            .toolbarTitleDisplayMode(.inlineLarge)
+            .navigationBarTitleDisplayMode(.inline)
             .appDestinations()
         }
     }

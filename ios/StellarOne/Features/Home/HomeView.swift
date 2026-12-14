@@ -18,20 +18,40 @@ struct HomeView: View {
                 .padding(.bottom, 32)
             }
             .pageBackground()
+            .overlay(alignment: .bottomTrailing) { supportButton }
             .navigationTitle(L("home.greeting", app.currentRole == .admin ? L("role.admin") : app.firstName))
-            .toolbarTitleDisplayMode(.inlineLarge)
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        app.selectedTab = .me
+                    NavigationLink {
+                        NotificationsView()
                     } label: {
-                        Image(systemName: "bell")
+                        Image(systemName: app.unreadCount > 0 ? "bell.badge" : "bell")
+                            .symbolRenderingMode(.palette)
+                            .foregroundStyle(Color.red, Palette.ink)
                     }
                     .accessibilityLabel(Text("me.notifications"))
+                    .accessibilityValue(Text(verbatim: "\(app.unreadCount)"))
                 }
             }
             .appDestinations()
         }
+    }
+}
+
+extension HomeView {
+    /// Floating customer-service button, sitting just above the tab bar on the right.
+    private var supportButton: some View {
+        NavigationLink {
+            ComingSoonView(titleKey: "home.support", symbol: "headphones")
+        } label: {
+            Image(systemName: "headphones")
+        }
+        .buttonStyle(.circleIcon(size: 56, filled: true))
+        .shadow(color: .black.opacity(0.18), radius: 12, y: 6)
+        .padding(.trailing, Metrics.screenPadding)
+        .padding(.bottom, 12)
+        .accessibilityLabel(Text("home.support"))
     }
 }
 
@@ -51,18 +71,11 @@ private struct CustomerHome: View {
     var body: some View {
         AdCarousel(ads: MockData.ads)
 
-        HStack(spacing: 8) {
-            QuickAction(titleKey: "tab.shop", symbol: "bag") { app.selectedTab = .shop }
-            QuickAction(titleKey: "tab.custom", symbol: "wand.and.stars") { app.selectedTab = .custom }
-            QuickAction(titleKey: "tab.projects", symbol: "square.stack.3d.up") { app.selectedTab = .projects }
-            QuickAction(titleKey: "home.support", symbol: "bubble.left.and.text.bubble.right") { app.selectedTab = .me }
-        }
-
         if let project = app.visibleProjects.first(where: { $0.status != .completed }) {
             VStack(alignment: .leading, spacing: 14) {
                 SectionHeader(titleKey: "home.my_project")
                 NavigationLink(value: project) {
-                    ProjectSummaryCard(project: project)
+                    ProjectProgressCard(project: project)
                 }
                 .buttonStyle(.plain)
             }
@@ -274,50 +287,5 @@ private struct ApprovalRow: View {
             .accessibilityLabel(Text("common.approve"))
         }
         .padding(.vertical, 8)
-    }
-}
-
-// MARK: - Shared cards
-
-struct ProjectSummaryCard: View {
-    @Environment(AppState.self) private var app
-    let project: Project
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(verbatim: project.name)
-                        .font(.headline)
-                        .multilineTextAlignment(.leading)
-                    Text(verbatim: app.currentRole == .customer ? project.manager : project.client)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
-                Spacer()
-                StatusBadge(titleKey: project.status.titleKey, color: project.status.color)
-            }
-            ProgressBar(value: project.progress)
-            HStack {
-                Text(key: project.stage.titleKey)
-                Spacer()
-                Text(verbatim: L("projects.due", Format.date(project.due)))
-            }
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            if app.currentRole == .agent {
-                Divider()
-                HStack {
-                    Text("projects.commission").foregroundStyle(.secondary)
-                    Spacer()
-                    Text(verbatim: Format.money(project.commission)).fontWeight(.semibold)
-                    StatusBadge(titleKey: project.commissionPaid ? "status.paid" : "status.pending",
-                                color: project.commissionPaid ? .green : .orange)
-                }
-                .font(.subheadline)
-            }
-        }
-        .card()
-        .contentShape(Rectangle())
     }
 }
