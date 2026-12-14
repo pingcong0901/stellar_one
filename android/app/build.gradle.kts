@@ -15,6 +15,14 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "1.0.0"
+
+        // Public client values (the anon key is safe to ship; Stripe secrets stay in Supabase).
+        buildConfigField("String", "SUPABASE_URL", "\"https://ujmetvuyevkcutzkxhuw.supabase.co\"")
+        buildConfigField(
+            "String",
+            "SUPABASE_ANON_KEY",
+            "\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVqbWV0dnV5ZXZrY3V0emt4aHV3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5ODE5MTgsImV4cCI6MjExMjU1NzkxOH0.eOiR_0pwlulH96zWvVpyBdObOqe_jRyPpE4olLj_mUA\"",
+        )
     }
 
     androidResources {
@@ -55,6 +63,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons.extended)
+    implementation(libs.stripe.android)
     debugImplementation(libs.androidx.compose.ui.tooling)
     testImplementation(libs.junit)
 }

@@ -196,4 +196,9 @@
     <string name="notif_order_shipped">Pesanan %1$s telah dihantar</string>
     <string name="notif_commission_paid">Komisen %1$s telah dibayar</string>
     <string name="notif_new_lead">Prospek baharu: %1$s</string>
+    <string name="pay_preparing">Menyediakan pembayaran…</string>
+    <string name="pay_failed">Pembayaran gagal</string>
+    <string name="pay_unavailable">Pembayaran dalam talian belum tersedia. Sila cuba lagi nanti.</string>
+    <string name="pay_network">Tidak dapat menghubungi perkhidmatan pembayaran. Semak sambungan anda dan cuba lagi.</string>
+    <string name="pay_secure">Pembayaran selamat oleh Stripe</string>
 </resources>

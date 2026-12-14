@@ -6,11 +6,18 @@ options:
     iOS: "17.0"
   developmentLanguage: en
   knownRegions: [en, zh-Hans, ms]
+packages:
+  Stripe:
+    url: https://github.com/stripe/stripe-ios
+    majorVersion: 27.0.0
 targets:
   StellarOne:
     type: application
     platform: iOS
     sources: [StellarOne]
+    dependencies:
+      - package: Stripe
+        product: StripePaymentSheet
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.stellartechstudio.stellarone

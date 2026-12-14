@@ -19,6 +19,14 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.ShoppingBag
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
+import com.stripe.android.PaymentConfiguration
+import com.stripe.android.paymentsheet.PaymentSheet
+import com.stripe.android.paymentsheet.PaymentSheetResult
+import com.stellartechstudio.stellarone.data.Payments
+import kotlinx.coroutines.launch
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -47,6 +55,47 @@ import com.stellartechstudio.stellarone.ui.theme.Dimens
 @Composable
 fun CartScreen(vm: AppViewModel, onBack: () -> Unit) {
     var orderPlaced by remember { mutableStateOf(false) }
+    var preparing by remember { mutableStateOf(false) }
+    var errorText by remember { mutableStateOf<Int?>(null) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
+    // Stripe's native payment sheet (cards, FPX, GrabPay… as enabled in the Stripe Dashboard).
+    val paymentSheet = PaymentSheet.Builder { result ->
+        when (result) {
+            is PaymentSheetResult.Completed -> {
+                vm.checkout()
+                orderPlaced = true
+            }
+            is PaymentSheetResult.Failed -> errorText = R.string.pay_failed
+            is PaymentSheetResult.Canceled -> Unit
+        }
+    }.build()
+    val merchant = stringResource(R.string.app_name)
+
+    fun pay() {
+        preparing = true
+        scope.launch {
+            try {
+                val session = Payments.createSession(vm.cartLines, vm.profile.email)
+                PaymentConfiguration.init(context, session.publishableKey)
+                paymentSheet.presentWithPaymentIntent(
+                    session.clientSecret,
+                    PaymentSheet.Configuration.Builder(merchant)
+                        .allowsDelayedPaymentMethods(true)
+                        .build(),
+                )
+            } catch (e: Payments.Error) {
+                errorText = when (e) {
+                    Payments.Error.NotConfigured -> R.string.pay_unavailable
+                    Payments.Error.Network -> R.string.pay_network
+                    is Payments.Error.Server -> R.string.pay_failed
+                }
+            } finally {
+                preparing = false
+            }
+        }
+    }
 
     DetailScaffold(
         title = stringResource(R.string.shop_cart),
@@ -65,11 +114,17 @@ fun CartScreen(vm: AppViewModel, onBack: () -> Unit) {
                         Text(Format.money(vm.cartTotal), style = MaterialTheme.typography.titleLarge)
                     }
                     PrimaryButton(
-                        stringResource(R.string.shop_checkout),
-                        onClick = {
-                            vm.checkout()
-                            orderPlaced = true
-                        },
+                        stringResource(if (preparing) R.string.pay_preparing else R.string.shop_checkout),
+                        onClick = ::pay,
+                        enabled = !preparing,
+                        icon = Icons.Rounded.Lock,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Text(
+                        stringResource(R.string.pay_secure),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
@@ -114,6 +169,17 @@ fun CartScreen(vm: AppViewModel, onBack: () -> Unit) {
                 }
             }
         }
+    }
+
+    errorText?.let { message ->
+        AlertDialog(
+            onDismissRequest = { errorText = null },
+            confirmButton = {
+                TextButton(onClick = { errorText = null }) { Text(stringResource(R.string.common_done), color = MaterialTheme.colorScheme.onSurface) }
+            },
+            text = { Text(stringResource(message)) },
+            containerColor = MaterialTheme.colorScheme.background,
+        )
     }
 
     if (orderPlaced) {

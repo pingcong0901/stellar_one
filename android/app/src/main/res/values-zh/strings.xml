@@ -196,4 +196,9 @@
     <string name="notif_order_shipped">订单 %1$s 已发货</string>
     <string name="notif_commission_paid">佣金 %1$s 已到账</string>
     <string name="notif_new_lead">新线索：%1$s</string>
+    <string name="pay_preparing">正在准备支付…</string>
+    <string name="pay_failed">支付失败</string>
+    <string name="pay_unavailable">在线支付暂未开通，请稍后再试。</string>
+    <string name="pay_network">无法连接支付服务，请检查网络后重试。</string>
+    <string name="pay_secure">由 Stripe 提供安全支付</string>
 </resources>

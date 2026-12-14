@@ -12,5 +12,17 @@
 		<key>UIImageRespectsSafeAreaInsets</key>
 		<false/>
 	</dict>
+	<!-- Return link for Stripe bank / wallet redirects. -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.stellartechstudio.stellarone</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>stellarone</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

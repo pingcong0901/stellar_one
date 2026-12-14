@@ -54,6 +54,21 @@ cd ios && xcodegen
 cd android && ./gradlew assembleDebug
 ```
 
+## 支付（Stripe）
+
+购物车「去结算」调用原生 Stripe PaymentSheet（iOS：`StripePaymentSheet` SPM 包；Android：`com.stripe:stripe-android`）。
+
+流程：App 只把商品 id 和数量发给 Supabase Edge Function `stripe-payment-sheet`（`supabase/functions/`，已部署到项目 `stellartechstudio`）→ 函数按服务端价格表计算金额（MYR）并用 Stripe 密钥创建 PaymentIntent → App 弹出 Stripe 支付页（银行卡、FPX、GrabPay 等，以 Stripe 后台开启的为准）→ 支付成功后清空购物车。
+
+启用方法：在 Supabase › Edge Functions › Secrets 添加
+
+| 名称 | 值 |
+|---|---|
+| `STRIPE_SECRET_KEY` | `sk_test_…`（上线时换成 `sk_live_…`） |
+| `STRIPE_PUBLISHABLE_KEY` | `pk_test_…`（上线时换成 `pk_live_…`） |
+
+未配置时，App 会提示「在线支付暂未开通」。密钥只保存在 Supabase，不进入 App 和代码仓库。修改商品价格时需同步更新函数里的 `PRICES`（待商品数据迁移到数据库后改为读表）。
+
 ## TestFlight
 
 推送 `ios/` 下的改动会自动编译、签名并上传 TestFlight（`.github/workflows/ios-testflight.yml`，使用 `ASC_KEY_ID` / `ASC_ISSUER_ID` / `ASC_KEY_P8` 三个 Secret）。

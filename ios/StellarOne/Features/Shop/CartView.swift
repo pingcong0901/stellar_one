@@ -1,9 +1,13 @@
+import StripePaymentSheet
 import SwiftUI
+import UIKit
 
 struct CartView: View {
     @Environment(AppState.self) private var app
     @Environment(\.dismiss) private var dismiss
     @State private var orderPlaced = false
+    @State private var preparing = false
+    @State private var errorKey: String?
 
     var body: some View {
         NavigationStack {
@@ -55,22 +59,79 @@ struct CartView: View {
                                 .font(.title3.weight(.bold).monospacedDigit())
                         }
                         Button {
-                            app.checkout()
-                            orderPlaced = true
+                            Task { await pay() }
                         } label: {
-                            Text("shop.checkout")
+                            HStack(spacing: 8) {
+                                if preparing {
+                                    ProgressView().tint(Palette.inkContrast)
+                                } else {
+                                    Image(systemName: "lock.fill")
+                                }
+                                Text(key: preparing ? "pay.preparing" : "shop.checkout")
+                            }
                         }
                         .buttonStyle(.primaryCapsule)
+                        .disabled(preparing)
+                        Text("pay.secure")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
                     }
                     .padding(Metrics.screenPadding)
                     .background(.bar)
                 }
+            }
+            .alert(
+                Text(verbatim: errorKey.map { L($0) } ?? ""),
+                isPresented: Binding(get: { errorKey != nil }, set: { if !$0 { errorKey = nil } })
+            ) {
+                Button { errorKey = nil } label: { Text("common.done") }
             }
             .sensoryFeedback(.success, trigger: orderPlaced)
             .alert(Text("shop.order_placed"), isPresented: $orderPlaced) {
                 Button { dismiss() } label: { Text("common.done") }
             }
         }
+    }
+}
+
+extension CartView {
+    @MainActor
+    private func pay() async {
+        preparing = true
+        defer { preparing = false }
+        do {
+            let session = try await Payments.createSession(lines: app.cartLines, email: app.profile.email)
+            guard let presenter = UIApplication.shared.topViewController else { return }
+            // Stripe's native payment sheet (cards, FPX, GrabPay… as enabled in the Dashboard).
+            Payments.paymentSheet(for: session).present(from: presenter) { result in
+                switch result {
+                case .completed:
+                    app.checkout()
+                    orderPlaced = true
+                case .failed:
+                    errorKey = "pay.failed"
+                case .canceled:
+                    break
+                }
+            }
+        } catch let failure as Payments.Failure {
+            errorKey = failure.messageKey
+        } catch {
+            errorKey = "pay.failed"
+        }
+    }
+}
+
+extension UIApplication {
+    /// The view controller currently on top (the cart itself is presented as a sheet).
+    var topViewController: UIViewController? {
+        let window = connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows)
+            .first(where: \.isKeyWindow)
+        var top = window?.rootViewController
+        while let presented = top?.presentedViewController { top = presented }
+        return top
     }
 }
 

@@ -197,4 +197,9 @@
     <string name="notif_order_shipped">Order %1$s has shipped</string>
     <string name="notif_commission_paid">Commission of %1$s paid</string>
     <string name="notif_new_lead">New lead: %1$s</string>
+    <string name="pay_preparing">Preparing payment…</string>
+    <string name="pay_failed">Payment failed</string>
+    <string name="pay_unavailable">Online payment isn\'t available yet. Please try again later.</string>
+    <string name="pay_network">Couldn\'t reach the payment service. Check your connection and try again.</string>
+    <string name="pay_secure">Secure payment by Stripe</string>
 </resources>

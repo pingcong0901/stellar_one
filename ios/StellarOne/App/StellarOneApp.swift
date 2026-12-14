@@ -1,3 +1,4 @@
+import StripePaymentSheet
 import SwiftUI
 import UIKit
 
@@ -9,6 +10,10 @@ struct StellarOneApp: App {
         WindowGroup {
             RootView()
                 .environment(app)
+                .onOpenURL { url in
+                    // Completes Stripe redirects (bank / wallet authentication).
+                    _ = StripeAPI.handleURLCallback(with: url)
+                }
         }
     }
 }
