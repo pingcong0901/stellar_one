@@ -16,6 +16,9 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.stellartechstudio.stellarone
         MARKETING_VERSION: 1.0.0
         CURRENT_PROJECT_VERSION: 1
+        DEVELOPMENT_TEAM: 77LZWATM28
+        CODE_SIGN_STYLE: Automatic
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: YES
