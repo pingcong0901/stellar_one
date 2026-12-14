@@ -60,8 +60,12 @@ jobs:
             -authenticationKeyPath "$KEY_PATH" \
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-            | tee "$RUNNER_TEMP/archive.log" | grep -E "error:|warning: .*deprecated|\*\* ARCHIVE" || true
-          test -d "$ARCHIVE" || { grep -E "error" "$RUNNER_TEMP/archive.log" | head -50; exit 1; }
+            > "$RUNNER_TEMP/archive.log" 2>&1 || true
+          grep -E "\*\* ARCHIVE" "$RUNNER_TEMP/archive.log" || true
+          if [ ! -d "$ARCHIVE" ]; then
+            ios/ci/annotate.sh "$RUNNER_TEMP/archive.log"
+            exit 1
+          fi
 
       - name: Upload to TestFlight
         env:
@@ -76,7 +80,10 @@ jobs:
             -allowProvisioningUpdates \
             -authenticationKeyPath "$KEY_PATH" \
             -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            > "$RUNNER_TEMP/export.log" 2>&1 \
+            || { ios/ci/annotate.sh "$RUNNER_TEMP/export.log"; exit 1; }
+          tail -20 "$RUNNER_TEMP/export.log"
 
       - name: Upload logs on failure
         if: failure()
