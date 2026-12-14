@@ -1,0 +1,171 @@
+# key	en	zh-Hans	ms
+app.name	Stellar One	Stellar One	Stellar One
+app.tagline	Crafted by Stellar Tech Studio	Stellar Tech Studio 出品	Dihasilkan oleh Stellar Tech Studio
+tab.home	Home	首页	Utama
+tab.shop	Shop	商城	Kedai
+tab.custom	Custom	定制	Tempahan
+tab.projects	Projects	项目	Projek
+tab.me	Me	我	Saya
+role.admin	Admin	管理员	Pentadbir
+role.agent	Agent	代理	Ejen
+role.customer	Customer	客户	Pelanggan
+login.title	Welcome to Stellar One	欢迎来到 Stellar One	Selamat datang ke Stellar One
+login.subtitle	Sign in to continue	登录以继续	Log masuk untuk teruskan
+login.email	Email	邮箱	E-mel
+login.password	Password	密码	Kata laluan
+login.role	Sign in as	登录身份	Log masuk sebagai
+login.signin	Sign In	登录	Log Masuk
+login.demo_hint	Demo mode — choose a role to preview its pages	演示模式 — 选择角色预览对应页面	Mod demo — pilih peranan untuk pratonton halaman
+home.greeting	Hi, %1$s	你好，%1$s	Hai, %1$s
+home.hero.title	Build what's next	打造下一个精彩	Bina masa depan anda
+home.hero.subtitle	Apps, websites and systems crafted for your business.	为您的业务量身打造应用、网站与系统。	Aplikasi, laman web dan sistem untuk perniagaan anda.
+home.hero.cta	Start a Project	开始项目	Mulakan Projek
+home.quick	Quick actions	快捷入口	Tindakan pantas
+home.featured	Featured	精选推荐	Pilihan
+home.see_all	See all	查看全部	Lihat semua
+home.my_project	Current project	当前项目	Projek semasa
+home.support	Support	客服	Sokongan
+home.recent_leads	Recent leads	最新线索	Prospek terkini
+home.commission_month	Commission this month	本月佣金	Komisen bulan ini
+home.active_clients	Active clients	活跃客户	Pelanggan aktif
+home.leads	Leads	线索	Prospek
+home.conversion	Conversion	转化率	Penukaran
+home.revenue	Revenue	营收	Hasil
+home.orders	Orders	订单	Pesanan
+home.active_projects	Active projects	进行中项目	Projek aktif
+home.agents	Agents	代理	Ejen
+home.pending	Pending approvals	待审批	Menunggu kelulusan
+home.activity	Recent activity	最近动态	Aktiviti terkini
+home.new_lead	New Lead	新增线索	Prospek Baharu
+home.share_catalog	Share Catalog	分享目录	Kongsi Katalog
+home.create_quote	Create Quote	创建报价	Buat Sebut Harga
+home.add_product	Add Product	添加商品	Tambah Produk
+home.manage_users	Users	用户	Pengguna
+home.reports	Reports	报表	Laporan
+home.this_month	This month	本月	Bulan ini
+approval.agent	Agent application	代理申请	Permohonan ejen
+approval.refund	Refund request	退款申请	Permintaan bayaran balik
+approval.quote	Quote approval	报价审批	Kelulusan sebut harga
+activity.order	New order %1$s	新订单 %1$s	Pesanan baharu %1$s
+activity.request	New custom request from %1$s	%1$s 提交了定制需求	Permintaan tempahan baharu daripada %1$s
+activity.agent	New agent joined: %1$s	新代理加入：%1$s	Ejen baharu menyertai: %1$s
+activity.payment	Payment received %1$s	已收款 %1$s	Bayaran diterima %1$s
+lead.hot	Hot	高意向	Panas
+lead.warm	Warm	跟进中	Suam
+common.approve	Approve	批准	Lulus
+common.reject	Reject	拒绝	Tolak
+common.view	View	查看	Lihat
+common.cancel	Cancel	取消	Batal
+common.done	Done	完成	Selesai
+common.save	Save	保存	Simpan
+common.search	Search	搜索	Cari
+common.all	All	全部	Semua
+common.submit	Submit	提交	Hantar
+common.share	Share	分享	Kongsi
+common.edit	Edit	编辑	Sunting
+common.close	Close	关闭	Tutup
+shop.search_prompt	Search products	搜索商品	Cari produk
+shop.cat.software	Software	软件	Perisian
+shop.cat.hardware	Hardware	硬件	Perkakasan
+shop.cat.service	Services	服务	Perkhidmatan
+shop.cat.template	Templates	模板	Templat
+shop.add_to_cart	Add to Cart	加入购物车	Tambah ke Troli
+shop.buy_now	Buy Now	立即购买	Beli Sekarang
+shop.cart	Cart	购物车	Troli
+shop.cart_empty	Your cart is empty	购物车是空的	Troli anda kosong
+shop.checkout	Checkout	去结算	Bayar
+shop.total	Total	合计	Jumlah
+shop.commission	Commission %1$s	佣金 %1$s	Komisen %1$s
+shop.stock	Stock %1$d	库存 %1$d	Stok %1$d
+shop.manage	Manage products	管理商品	Urus produk
+shop.details	Details	商品详情	Butiran
+shop.added	Added to cart	已加入购物车	Ditambah ke troli
+shop.share_with_client	Share with Client	分享给客户	Kongsi dengan Pelanggan
+shop.order_placed	Order placed	下单成功	Pesanan dibuat
+product.pos.desc	Cloud point-of-sale for retail and F&B, with inventory, member and multi-outlet reports.	面向零售与餐饮的云端收银系统，含库存、会员与多门店报表。	Sistem jualan awan untuk runcit dan F&B, dengan inventori, ahli dan laporan pelbagai cawangan.
+product.crm.desc	Manage customers, sales pipeline and follow-ups in one place.	在一处管理客户、销售漏斗与跟进。	Urus pelanggan, saluran jualan dan susulan di satu tempat.
+product.kiosk.desc	21.5" self-service ordering kiosk with card and e-wallet payments.	21.5 英寸自助点餐机，支持银行卡与电子钱包付款。	Kiosk pesanan layan diri 21.5" dengan bayaran kad dan e-dompet.
+product.printer.desc	80 mm thermal receipt printer, Wi-Fi and Bluetooth.	80 毫米热敏小票打印机，支持 Wi-Fi 与蓝牙。	Pencetak resit terma 80 mm, Wi-Fi dan Bluetooth.
+product.template.desc	Premium responsive website template with CMS and SEO setup.	高端响应式网站模板，含 CMS 与 SEO 配置。	Templat laman web responsif premium dengan CMS dan SEO.
+product.care.desc	12-month maintenance, updates and priority support.	12 个月维护、更新与优先技术支持。	Penyelenggaraan 12 bulan, kemas kini dan sokongan keutamaan.
+custom.headline	Tell us what you need	告诉我们您的需求	Beritahu kami keperluan anda
+custom.sub	Our team replies with a quote within 24 hours.	我们的团队将在 24 小时内回复报价。	Pasukan kami akan membalas dengan sebut harga dalam 24 jam.
+custom.type	Service type	服务类型	Jenis perkhidmatan
+custom.type.app	Mobile App	移动应用	Aplikasi Mudah Alih
+custom.type.web	Website	网站	Laman Web
+custom.type.system	Business System	业务系统	Sistem Perniagaan
+custom.type.design	UI/UX Design	UI/UX 设计	Reka Bentuk UI/UX
+custom.budget	Budget	预算	Bajet
+custom.timeline	Timeline	期望工期	Tempoh masa
+custom.timeline.1m	Within 1 month	1 个月内	Dalam 1 bulan
+custom.timeline.3m	1–3 months	1–3 个月	1–3 bulan
+custom.timeline.flex	Flexible	灵活	Fleksibel
+custom.details	Project details	项目描述	Butiran projek
+custom.details_placeholder	Describe your idea, features and goals…	描述您的想法、功能与目标…	Terangkan idea, ciri dan matlamat anda…
+custom.client	Client name	客户名称	Nama pelanggan
+custom.submit	Submit Request	提交需求	Hantar Permintaan
+custom.submitted	Request submitted	需求已提交	Permintaan dihantar
+custom.my_requests	My requests	我的需求	Permintaan saya
+custom.client_requests	Client requests	客户需求	Permintaan pelanggan
+custom.inbox	Request inbox	需求收件箱	Peti permintaan
+custom.new_request	New Request	新需求	Permintaan Baharu
+custom.quote	Send Quote	发送报价	Hantar Sebut Harga
+status.new	New	新	Baharu
+status.quoting	Quoting	报价中	Sebut harga
+status.approved	Approved	已批准	Diluluskan
+status.rejected	Rejected	已拒绝	Ditolak
+status.in_progress	In progress	进行中	Dalam proses
+status.review	In review	验收中	Dalam semakan
+status.completed	Completed	已完成	Selesai
+status.pending	Pending	待处理	Belum selesai
+status.paid	Paid	已结算	Dibayar
+projects.progress	Progress	进度	Kemajuan
+projects.milestones	Milestones	里程碑	Pencapaian
+projects.due	Due %1$s	截止 %1$s	Tamat %1$s
+projects.client	Client	客户	Pelanggan
+projects.manager	Project manager	项目经理	Pengurus projek
+projects.empty	No projects yet	暂无项目	Tiada projek lagi
+projects.ms.discovery	Discovery	需求分析	Penemuan
+projects.ms.design	Design	设计	Reka bentuk
+projects.ms.development	Development	开发	Pembangunan
+projects.ms.testing	Testing	测试	Pengujian
+projects.ms.launch	Launch	上线	Pelancaran
+projects.contact_pm	Message PM	联系项目经理	Mesej PM
+projects.commission	Commission	佣金	Komisen
+projects.value	Contract value	合同金额	Nilai kontrak
+me.orders	My orders	我的订单	Pesanan saya
+me.favorites	Favorites	收藏	Kegemaran
+me.addresses	Addresses	地址	Alamat
+me.invoices	Invoices	发票	Invois
+me.clients	My clients	我的客户	Pelanggan saya
+me.wallet	Commission wallet	佣金钱包	Dompet komisen
+me.referral	Referral code	推荐码	Kod rujukan
+me.performance	Performance	业绩	Prestasi
+me.users	User management	用户管理	Pengurusan pengguna
+me.agents	Agent management	代理管理	Pengurusan ejen
+me.products	Product management	商品管理	Pengurusan produk
+me.reports	Reports	数据报表	Laporan
+me.settings	Settings	设置	Tetapan
+me.language	Language	语言	Bahasa
+me.appearance	Appearance	外观	Penampilan
+me.appearance.system	Follow system	跟随系统	Ikut sistem
+me.notifications	Notifications	通知	Pemberitahuan
+me.about	About Stellar One	关于 Stellar One	Mengenai Stellar One
+me.version	Version %1$s	版本 %1$s	Versi %1$s
+me.switch_role	Switch role (demo)	切换角色（演示）	Tukar peranan (demo)
+me.logout	Log Out	退出登录	Log Keluar
+me.workspace	Workspace	工作台	Ruang kerja
+me.account	Account	账户	Akaun
+me.help	Help & support	帮助与客服	Bantuan & sokongan
+me.language_hint	Language follows your system. You can choose one for this app below.	语言默认跟随系统，也可在下方为本应用单独选择。	Bahasa mengikut sistem. Anda boleh memilih untuk aplikasi ini di bawah.
+lang.system	System default	跟随系统	Lalai sistem
+common.coming_soon	Coming soon	即将上线	Akan datang
+common.coming_soon_desc	This section will connect to the Stellar One backend.	该模块将接入 Stellar One 后端。	Bahagian ini akan disambungkan ke pelayan Stellar One.
+shop.new_product	New product	新增商品	Produk baharu
+shop.edit_product	Edit product	编辑商品	Sunting produk
+shop.name	Name	名称	Nama
+shop.price	Price (RM)	价格（RM）	Harga (RM)
+shop.category	Category	分类	Kategori
+shop.empty	No products found	未找到商品	Tiada produk ditemui
+custom.empty	No requests yet	暂无需求	Tiada permintaan lagi
+home.revenue_trend	Revenue, last 6 months	近 6 个月营收	Hasil, 6 bulan lalu

@@ -1,0 +1,152 @@
+package com.stellartechstudio.stellarone.ui
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Layers
+import androidx.compose.material.icons.outlined.ShoppingBag
+import androidx.compose.material.icons.rounded.AccountCircle
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material.icons.rounded.ShoppingBag
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.stellartechstudio.stellarone.R
+import com.stellartechstudio.stellarone.data.AppTab
+import com.stellartechstudio.stellarone.data.AppViewModel
+import com.stellartechstudio.stellarone.data.Role
+import com.stellartechstudio.stellarone.ui.custom.CustomScreen
+import com.stellartechstudio.stellarone.ui.home.HomeScreen
+import com.stellartechstudio.stellarone.ui.login.LoginScreen
+import com.stellartechstudio.stellarone.ui.me.ComingSoonScreen
+import com.stellartechstudio.stellarone.ui.me.MeScreen
+import com.stellartechstudio.stellarone.ui.projects.ProjectDetailScreen
+import com.stellartechstudio.stellarone.ui.projects.ProjectsScreen
+import com.stellartechstudio.stellarone.ui.shop.CartScreen
+import com.stellartechstudio.stellarone.ui.shop.ProductDetailScreen
+import com.stellartechstudio.stellarone.ui.shop.ShopScreen
+
+/** Routes pushed on top of the tab shell. */
+object Routes {
+    const val MAIN = "main"
+    const val CART = "cart"
+    fun product(id: String) = "product/$id"
+    fun project(id: String) = "project/$id"
+    fun comingSoon(titleRes: Int) = "soon/$titleRes"
+}
+
+@Composable
+fun StellarApp(vm: AppViewModel = viewModel()) {
+    // Keep java.util formatting (dates, numbers) in step with the per-app language.
+    val locale = LocalConfiguration.current.locales[0]
+    remember(locale) { java.util.Locale.setDefault(locale) }
+    Surface(color = MaterialTheme.colorScheme.background) {
+        AnimatedContent(
+            targetState = vm.role == null,
+            transitionSpec = { fadeIn() togetherWith fadeOut() },
+            label = "session",
+        ) { signedOut ->
+            if (signedOut) LoginScreen(vm) else SignedInApp(vm)
+        }
+    }
+}
+
+@Composable
+private fun SignedInApp(vm: AppViewModel) {
+    val nav = rememberNavController()
+    NavHost(nav, startDestination = Routes.MAIN) {
+        composable(Routes.MAIN) { MainTabs(vm, nav) }
+        composable(Routes.CART) { CartScreen(vm, onBack = nav::popBackStack) }
+        composable("product/{id}") { entry ->
+            ProductDetailScreen(vm, entry.arguments?.getString("id").orEmpty(), nav, onBack = nav::popBackStack)
+        }
+        composable("project/{id}") { entry ->
+            ProjectDetailScreen(vm, entry.arguments?.getString("id").orEmpty(), onBack = nav::popBackStack)
+        }
+        composable("soon/{title}") { entry ->
+            val title = entry.arguments?.getString("title")?.toIntOrNull() ?: R.string.common_coming_soon
+            ComingSoonScreen(title, onBack = nav::popBackStack)
+        }
+    }
+}
+
+private data class TabItem(val tab: AppTab, val label: Int, val selected: ImageVector, val unselected: ImageVector)
+
+private val tabs = listOf(
+    TabItem(AppTab.HOME, R.string.tab_home, Icons.Rounded.Home, Icons.Outlined.Home),
+    TabItem(AppTab.SHOP, R.string.tab_shop, Icons.Rounded.ShoppingBag, Icons.Outlined.ShoppingBag),
+    TabItem(AppTab.CUSTOM, R.string.tab_custom, Icons.Rounded.AutoAwesome, Icons.Outlined.AutoAwesome),
+    TabItem(AppTab.PROJECTS, R.string.tab_projects, Icons.Rounded.Layers, Icons.Outlined.Layers),
+    TabItem(AppTab.ME, R.string.tab_me, Icons.Rounded.AccountCircle, Icons.Outlined.AccountCircle),
+)
+
+/** The five pages shared by every role. Each page renders role-specific content. */
+@Composable
+private fun MainTabs(vm: AppViewModel, nav: NavHostController) {
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        bottomBar = {
+            NavigationBar(containerColor = MaterialTheme.colorScheme.background, tonalElevation = androidx.compose.ui.unit.Dp(0f)) {
+                tabs.forEach { item ->
+                    val selected = vm.selectedTab == item.tab
+                    NavigationBarItem(
+                        selected = selected,
+                        onClick = { vm.selectedTab = item.tab },
+                        icon = {
+                            val badge = if (item.tab == AppTab.SHOP && vm.currentRole == Role.CUSTOMER) vm.cartCount else 0
+                            BadgedBox(badge = { if (badge > 0) Badge { Text("$badge") } }) {
+                                Icon(if (selected) item.selected else item.unselected, contentDescription = null)
+                            }
+                        },
+                        label = { Text(stringResource(item.label)) },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+                            indicatorColor = MaterialTheme.colorScheme.primary,
+                            selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        ),
+                    )
+                }
+            }
+        },
+    ) { padding ->
+        Box(Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding())) {
+            when (vm.selectedTab) {
+                AppTab.HOME -> HomeScreen(vm, nav)
+                AppTab.SHOP -> ShopScreen(vm, nav)
+                AppTab.CUSTOM -> CustomScreen(vm)
+                AppTab.PROJECTS -> ProjectsScreen(vm, nav)
+                AppTab.ME -> MeScreen(vm, nav)
+            }
+        }
+    }
+}
