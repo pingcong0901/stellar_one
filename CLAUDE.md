@@ -5,12 +5,13 @@
 
 ## 1. 开工
 1. 同步：`git fetch origin && git merge --ff-only origin/HEAD`
+   由 GitHub 事件自动唤醒时：先运行 `scripts/sts-dev-dispatch.sh list` 找待处理的 Issue，再对选中的那一个运行 `scripts/sts-dev-dispatch.sh claim <编号>`；输出「已被其他开发会话接手」就跳过。
 2. 找任务：带标签 `待开发` 或 `返工` 的 Issue，以及 `docs/sts-handoff/tasks/` 里 `状态: 待开发` 或 `状态: 返工` 的任务单（老板指定了编号就只做那一个）。Issue 正文引用任务单文件时，以任务单为准。
 3. 读 `docs/sts-handoff/qa/`、`docs/sts-handoff/security/` 里和该任务有关、还没处理的意见。
 4. 任务单写得不清楚、缺验收标准：先在任务单末尾写下问题，把状态改为 `待确认`，停下来问老板，不要猜着做。
 
 ## 2. 开发
-- 一个任务一个分支：`feat/<任务编号>-<简短英文名>`（修复用 `fix/`）。
+- 一个任务一个分支：`claude/<任务编号>-<简短英文名>`（云端定时任务默认只能推送 `claude/` 开头的分支）。
 - 小步提交，提交信息写清楚做了什么。
 - 有测试就跑测试；新功能要补测试。跑不了的测试，在完成记录里写明原因。
 - 新增第三方依赖：在 PR 里单独列出（名称、版本、用途），交安全审核。
