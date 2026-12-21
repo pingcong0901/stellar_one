@@ -29,3 +29,7 @@ verify_jwt = true
 # Stripe 回调：Stripe 不带 Supabase JWT，只信任 Stripe 签名（STRIPE_WEBHOOK_SECRET）
 [functions.stripe-webhook]
 verify_jwt = false
+
+# 应用内删除账号：必须登录，只能删自己
+[functions.delete-account]
+verify_jwt = true

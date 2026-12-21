@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SO-M1：在本地临时 Postgres 上按顺序执行全部迁移 + seed + 权限/财务测试。
+# SO-M1/M2：在本地临时 Postgres 上按顺序执行全部迁移 + seed + 权限/财务测试。
 # 不连接线上 Supabase。需要本机有 PostgreSQL 15+（initdb / pg_ctl / psql）。
 # 用法：scripts/test_supabase_local.sh
 set -euo pipefail
@@ -26,4 +26,6 @@ for f in "$ROOT"/supabase/migrations/*.sql; do
 done
 echo "seed: supabase/seed/seed.sql"
 "${PSQL[@]}" -1 -f "$ROOT/supabase/seed/seed.sql"
-"${PSQL[@]}" -f "$ROOT/supabase/tests/so_m1_test.sql" 2>&1 | sed 's/^psql:[^ ]* NOTICE:  /  /'
+for t in so_m1_test so_m2_test; do
+  "${PSQL[@]}" -f "$ROOT/supabase/tests/$t.sql" 2>&1 | sed 's/^psql:[^ ]* NOTICE:  /  /'
+done

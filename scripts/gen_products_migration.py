@@ -48,6 +48,12 @@ def product_row(p, idx):
             fail(f"{sku}: 缺少 {k}")
         if "起" in p[k] or re.search(r"\bfrom\b|\bdari\b", p[k], re.I):
             fail(f"{sku}: {k} 不能带「起」/from/dari")
+    if "price_sen" in p and "price_myr" in p and Decimal(str(p["price_myr"])) * 100 != p["price_sen"]:
+        fail(f"{sku}: price_sen 与 price_myr 不一致")
+    if p.get("currency", "myr") != "myr":
+        fail(f"{sku}: currency 只能是 myr")
+    if p.get("is_active", True) is not True:
+        fail(f"{sku}: 目录迁移只收录上架商品（is_active=true）")
     if "price_sen" in p:
         price = p["price_sen"]
     elif "price_myr" in p:
@@ -97,7 +103,7 @@ def main():
         fail("sku 重复")
     rows = ",\n".join(product_row(p, i + 1) for i, p in enumerate(products))
 
-    sql = f"""-- SO-M1 · 11 商品目录：{len(products)} 个标准 MYR SKU（由 scripts/gen_products_migration.py 从商品定稿生成，勿手改）
+    sql = f"""-- SO-M2 · 11 商品目录：{len(products)} 个标准 MYR SKU（由 scripts/gen_products_migration.py 从商品定稿生成，勿手改）
 -- 展示价为含税价（目前无 SST）；RM3,000 及以下全款，RM3,888 及以上收 50% 启动订金。
 -- 只做新增：已存在的 sku 不覆盖（之后改价走管理员后台或新迁移）。
 

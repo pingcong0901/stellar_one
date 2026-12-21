@@ -55,6 +55,13 @@ Deno.serve(async (req) => {
     return json({ received: true, ignored: "not_stellar_one" });
   }
 
+  // Stellar One only charges in MYR (stripe-payment-sheet creates every PaymentIntent with currency=myr).
+  // Anything else is not ours / not expected: acknowledge so Stripe stops retrying, but never touch an order.
+  if (object.currency !== "myr") {
+    console.error("webhook unexpected currency", event.type, object.currency);
+    return json({ received: true, ignored: "unexpected_currency" });
+  }
+
   let result: unknown;
   let error: { code?: string; message?: string } | null = null;
 

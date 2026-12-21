@@ -11,7 +11,8 @@
 //
 // Secret (Supabase › Edge Functions › Secrets): ANTHROPIC_API_KEY
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import Anthropic from "npm:@anthropic-ai/sdk";
+// Pinned exact version (security review SO-M2); bump deliberately, never float.
+import Anthropic from "npm:@anthropic-ai/sdk@1.18.0";
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.49.4";
 import { allowRequest, json, requireUser, serviceClient } from "../_shared/supabase.ts";
 
@@ -22,8 +23,8 @@ const RATE_MAX = 30;
 const DISCLAIMER = {
   provider: "anthropic",
   required: true,
-  privacyUrl: "https://stellartechstudio.com/legal/privacy",
-  termsUrl: "https://stellartechstudio.com/legal/terms",
+  privacyUrl: "https://www.stellartechstudio.com/legal/privacy",
+  termsUrl: "https://www.stellartechstudio.com/legal/terms",
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
