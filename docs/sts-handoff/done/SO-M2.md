@@ -1,6 +1,6 @@
 # SO-M2 完成记录
 
-PR: （提交后补）
+PR: https://github.com/pingcong0901/stellar_one/pull/7
 分支: claude/keen-hypatia-f38mqn
 来源: Issue #6（SO-M2：双端去 MockData 接真实 Supabase/Auth + 补齐 16 SKU 迁移与安全加固）
 
