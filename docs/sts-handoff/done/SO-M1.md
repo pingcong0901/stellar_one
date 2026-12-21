@@ -1,6 +1,6 @@
 # SO-M1 完成记录
 
-PR: <见 Issue #4 留言（PR 创建后回填）>
+PR: https://github.com/pingcong0901/stellar_one/pull/5
 分支: claude/so-m1-supabase-backend
 来源: Issue #4（SO-M1 真实后端与权限）
 
