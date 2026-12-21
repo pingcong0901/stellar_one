@@ -12,15 +12,8 @@ struct ProjectsView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 8) {
-                            Chip(titleKey: "common.all", isSelected: filter == nil) { filter = nil }
-                            ForEach(ProjectStatus.allCases) { status in
-                                Chip(titleKey: status.titleKey, isSelected: filter == status) { filter = status }
-                            }
-                        }
+                    SegmentedBar(selection: $filter, all: ProjectStatus.allCases) { L($0.titleKey) }
                         .padding(.horizontal, Metrics.screenPadding)
-                    }
 
                     if app.currentRole == .admin {
                         summary.padding(.horizontal, Metrics.screenPadding)

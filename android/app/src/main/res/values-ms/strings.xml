@@ -57,7 +57,7 @@
     <string name="shop_search_prompt">Cari produk</string>
     <string name="shop_cat_software">Perisian</string>
     <string name="shop_cat_hardware">Perkakasan</string>
-    <string name="shop_cat_service">Perkhidmatan</string>
+    <string name="shop_cat_service">Servis</string>
     <string name="shop_cat_template">Templat</string>
     <string name="shop_add_to_cart">Tambah ke Troli</string>
     <string name="shop_buy_now">Beli Sekarang</string>
@@ -201,4 +201,23 @@
     <string name="pay_unavailable">Pembayaran dalam talian belum tersedia. Sila cuba lagi nanti.</string>
     <string name="pay_network">Tidak dapat menghubungi perkhidmatan pembayaran. Semak sambungan anda dan cuba lagi.</string>
     <string name="pay_secure">Pembayaran selamat oleh Stripe</string>
+    <string name="ai_title">Penasihat AI</string>
+    <string name="ai_entry_title">Tidak pasti apa yang hendak dibina?</string>
+    <string name="ai_entry_desc">Berbual dengan AI untuk merangka ciri, bajet dan tempoh.</string>
+    <string name="ai_greeting">Hai! Ceritakan idea anda: apa yang ingin dibina, dan siapa penggunanya?</string>
+    <string name="ai_placeholder">Terangkan idea anda…</string>
+    <string name="ai_starter1">Aplikasi pesanan untuk kafe saya</string>
+    <string name="ai_starter2">Laman web untuk syarikat saya</string>
+    <string name="ai_starter3">Sistem keahlian &amp; ganjaran</string>
+    <string name="ai_brief">Ringkasan Cadangan</string>
+    <string name="ai_must">Wajib</string>
+    <string name="ai_nice">Pilihan</string>
+    <string name="ai_apply">Isi Borang Permintaan</string>
+    <string name="ai_applied">Diisi oleh AI. Semak, kemudian hantar.</string>
+    <string name="ai_unavailable">Penasihat AI belum tersedia. Sila cuba lagi nanti.</string>
+    <string name="ai_error">Ada masalah. Sila cuba lagi.</string>
+    <string name="ai_thinking">Sedang berfikir…</string>
+    <string name="ai_restart">Sembang Baharu</string>
+    <string name="ai_send">Hantar</string>
+    <string name="ai_disclaimer">Cadangan AI hanya sebagai rujukan. Studio akan mengesahkan sebut harga akhir.</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.stellartechstudio.stellarone.ui.shop
 
+import com.stellartechstudio.stellarone.ui.components.SegmentedFilter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -85,6 +86,7 @@ fun ShopScreen(vm: AppViewModel, nav: NavHostController) {
 
     TabScaffold(
         title = stringResource(R.string.tab_shop),
+        navigationIcon = { Box(Modifier.padding(start = 8.dp)) { SortMenu(sort) { sort = it } } },
         actions = {
             when (vm.currentRole) {
                 Role.CUSTOMER -> IconButton(onClick = { nav.navigate(Routes.CART) }) {
@@ -131,16 +133,7 @@ fun ShopScreen(vm: AppViewModel, nav: NavHostController) {
                 )
             }
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    LazyRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        item { Chip(stringResource(R.string.common_all), category == null, { category = null }) }
-                        items(ProductCategory.entries) { item ->
-                            Chip(stringResource(item.title), category == item, { category = item }, icon = item.icon)
-                        }
-                    }
-                    Spacer(Modifier.width(8.dp))
-                    SortMenu(sort) { sort = it }
-                }
+                SegmentedFilter(ProductCategory.entries, category, { category = it }) { stringResource(it.title) }
             }
             if (filtered.isEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) {

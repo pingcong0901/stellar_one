@@ -21,22 +21,9 @@ struct ShopView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    // Filter bar: categories + sort
-                    HStack(spacing: 8) {
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 8) {
-                                Chip(titleKey: "common.all", isSelected: category == nil) { category = nil }
-                                ForEach(ProductCategory.allCases) { item in
-                                    Chip(titleKey: item.titleKey, symbol: item.symbol, isSelected: category == item) {
-                                        category = item
-                                    }
-                                }
-                            }
-                            .padding(.leading, Metrics.screenPadding)
-                        }
-                        sortMenu
-                            .padding(.trailing, Metrics.screenPadding)
-                    }
+                    // Filter bar: categories (native segmented); sort sits in the toolbar.
+                    SegmentedBar(selection: $category, all: ProductCategory.allCases) { L($0.titleKey) }
+                        .padding(.horizontal, Metrics.screenPadding)
 
                     if filtered.isEmpty {
                         ContentUnavailableView(LocalizedStringKey("shop.empty"), systemImage: "magnifyingglass")
@@ -60,6 +47,7 @@ struct ShopView: View {
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("shop.search_prompt"))
             .animation(.snappy, value: sort)
+            .animation(.snappy, value: category)
             .toolbar { toolbar }
             .sheet(isPresented: $showCart) { CartView() }
             .sheet(isPresented: $showNewProduct) { ProductEditor(original: nil) }
@@ -90,6 +78,7 @@ struct ShopView: View {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
+        ToolbarItem(placement: .topBarLeading) { sortMenu }
         ToolbarItem(placement: .topBarTrailing) {
             switch app.currentRole {
             case .customer:

@@ -202,4 +202,23 @@
     <string name="pay_unavailable">Online payment isn\'t available yet. Please try again later.</string>
     <string name="pay_network">Couldn\'t reach the payment service. Check your connection and try again.</string>
     <string name="pay_secure">Secure payment by Stripe</string>
+    <string name="ai_title">AI Advisor</string>
+    <string name="ai_entry_title">Not sure what to build?</string>
+    <string name="ai_entry_desc">Chat with AI to shape the features, budget and timeline.</string>
+    <string name="ai_greeting">Hi! Tell me about your idea: what do you want to build, and who will use it?</string>
+    <string name="ai_placeholder">Describe your idea…</string>
+    <string name="ai_starter1">An ordering app for my café</string>
+    <string name="ai_starter2">A website for my company</string>
+    <string name="ai_starter3">A membership &amp; loyalty system</string>
+    <string name="ai_brief">Suggested Brief</string>
+    <string name="ai_must">Must-have</string>
+    <string name="ai_nice">Nice-to-have</string>
+    <string name="ai_apply">Fill the Request Form</string>
+    <string name="ai_applied">Filled in by AI. Review it, then submit.</string>
+    <string name="ai_unavailable">The AI advisor isn\'t available yet. Please try again later.</string>
+    <string name="ai_error">Something went wrong. Please try again.</string>
+    <string name="ai_thinking">Thinking…</string>
+    <string name="ai_restart">New Chat</string>
+    <string name="ai_send">Send</string>
+    <string name="ai_disclaimer">AI suggestions are for reference. The studio confirms the final quote.</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.stellartechstudio.stellarone.ui.projects
 
+import com.stellartechstudio.stellarone.ui.components.SegmentedFilter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,14 +45,8 @@ fun ProjectsScreen(vm: AppViewModel, nav: NavHostController) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = Dimens.screenPadding),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    item { Chip(stringResource(R.string.common_all), filter == null, { filter = null }) }
-                    items(ProjectStatus.entries) { status ->
-                        Chip(stringResource(status.title), filter == status, { filter = status })
-                    }
+                SegmentedFilter(ProjectStatus.entries, filter, { filter = it }, Modifier.padding(horizontal = Dimens.screenPadding)) {
+                    stringResource(it.title)
                 }
             }
             if (vm.currentRole == Role.ADMIN) {

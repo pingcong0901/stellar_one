@@ -1,5 +1,6 @@
 package com.stellartechstudio.stellarone.ui
 
+import com.stellartechstudio.stellarone.ui.custom.AIAdvisorScreen
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -66,6 +67,7 @@ object Routes {
     const val PROFILE = "profile"
     const val PASSWORD = "password"
     const val REQUESTS = "requests"
+    const val AI_ADVISOR = "ai-advisor"
     fun product(id: String) = "product/$id"
     fun project(id: String) = "project/$id"
     fun comingSoon(titleRes: Int) = "soon/$titleRes"
@@ -102,6 +104,7 @@ private fun SignedInApp(vm: AppViewModel) {
         composable(Routes.NOTIFICATIONS) { NotificationsScreen(vm, onBack = nav::popBackStack) }
         composable(Routes.PROFILE) { ProfileScreen(vm, nav, onBack = nav::popBackStack) }
         composable(Routes.PASSWORD) { ChangePasswordScreen(vm, onBack = nav::popBackStack) }
+        composable(Routes.AI_ADVISOR) { AIAdvisorScreen(vm, onBack = nav::popBackStack) }
         composable(Routes.REQUESTS) { RequestsScreen(vm, onBack = nav::popBackStack) }
         composable("soon/{title}") { entry ->
             val title = entry.arguments?.getString("title")?.toIntOrNull() ?: R.string.common_coming_soon

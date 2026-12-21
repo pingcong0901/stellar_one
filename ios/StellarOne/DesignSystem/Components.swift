@@ -253,3 +253,36 @@ struct ComingSoonView: View {
         .pageBackground()
     }
 }
+
+/// Native segmented filter bar (UISegmentedControl; a capsule on iOS 26).
+struct SegmentedBar<Value: Hashable>: View {
+    @Binding var selection: Value
+    let options: [Value]
+    let title: (Value) -> String
+
+    var body: some View {
+        Picker(selection: $selection) {
+            ForEach(options, id: \.self) { option in
+                Text(verbatim: title(option)).tag(option)
+            }
+        } label: {
+            EmptyView()
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        .sensoryFeedback(.selection, trigger: selection)
+    }
+}
+
+extension SegmentedBar {
+    /// "All" followed by every case, for optional filters.
+    init<Item: Hashable>(
+        selection: Binding<Item?>,
+        all items: [Item],
+        title: @escaping (Item) -> String
+    ) where Value == Item? {
+        self.init(selection: selection, options: [nil] + items.map(Optional.some)) { item in
+            item.map(title) ?? L("common.all")
+        }
+    }
+}

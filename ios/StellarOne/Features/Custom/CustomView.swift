@@ -9,8 +9,10 @@ struct CustomView: View {
                 VStack(alignment: .leading, spacing: Metrics.sectionSpacing) {
                     switch app.currentRole {
                     case .customer:
+                        AIAdvisorEntry()
                         RequestForm(forAgent: false)
                     case .agent:
+                        AIAdvisorEntry()
                         RequestForm(forAgent: true)
                     case .admin:
                         AdminInbox()
@@ -55,6 +57,7 @@ private struct RequestForm: View {
     @State private var client = ""
     @State private var details = ""
     @State private var submitted = false
+    @State private var filledByAI = false
     @FocusState private var focused: Bool
 
     static let budgets = ["< RM 5k", "RM 5k–20k", "RM 20k–50k", "RM 50k+"]
@@ -67,6 +70,15 @@ private struct RequestForm: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
+            if filledByAI {
+                Label { Text("ai.applied") } icon: { Image(systemName: "sparkles") }
+                    .font(.footnote.weight(.medium))
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .background(Capsule().fill(Palette.control))
+                    .transition(.opacity)
+            }
+
             field("custom.type") {
                 LazyVGrid(columns: columns, spacing: 12) {
                     ForEach(ServiceType.allCases) { item in
@@ -76,22 +88,11 @@ private struct RequestForm: View {
             }
 
             field("custom.budget") {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(Self.budgets, id: \.self) { item in
-                            RawChip(title: item, isSelected: budget == item) { budget = item }
-                        }
-                    }
-                }
-                .scrollClipDisabled()
+                SegmentedBar(selection: $budget, options: Self.budgets) { $0 }
             }
 
             field("custom.timeline") {
-                HStack(spacing: 8) {
-                    ForEach(Timeline.allCases) { item in
-                        Chip(titleKey: item.titleKey, isSelected: timeline == item) { timeline = item }
-                    }
-                }
+                SegmentedBar(selection: $timeline, options: Timeline.allCases) { L($0.titleKey) }
             }
 
             if forAgent {
@@ -121,6 +122,8 @@ private struct RequestForm: View {
             .buttonStyle(.primaryCapsule)
             .disabled(!canSubmit)
         }
+        .onAppear(perform: applyDraft)
+        .onChange(of: app.customDraft) { applyDraft() }
         .sensoryFeedback(.success, trigger: submitted)
         .alert(Text("custom.submitted"), isPresented: $submitted) {
             Button { } label: { Text("common.done") }
@@ -138,7 +141,21 @@ private struct RequestForm: View {
         }
     }
 
+    /// Takes the brief from the AI advisor into the form fields.
+    private func applyDraft() {
+        guard let draft = app.customDraft else { return }
+        withAnimation(.snappy) {
+            type = draft.serviceType
+            if Self.budgets.contains(draft.budget) { budget = draft.budget }
+            timeline = draft.timelineValue
+            details = draft.details
+            filledByAI = true
+        }
+        app.customDraft = nil
+    }
+
     private func submit() {
+        filledByAI = false
         focused = false
         withAnimation {
             app.submitRequest(type: type, budget: budget, details: details, client: forAgent ? client : nil)
@@ -218,15 +235,7 @@ private struct AdminInbox: View {
     }
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                Chip(titleKey: "common.all", isSelected: filter == nil) { filter = nil }
-                ForEach(RequestStatus.allCases) { status in
-                    Chip(titleKey: status.titleKey, isSelected: filter == status) { filter = status }
-                }
-            }
-        }
-        .scrollClipDisabled()
+        SegmentedBar(selection: $filter, all: RequestStatus.allCases) { L($0.titleKey) }
 
         if items.isEmpty {
             ContentUnavailableView(LocalizedStringKey("custom.empty"), systemImage: "tray")

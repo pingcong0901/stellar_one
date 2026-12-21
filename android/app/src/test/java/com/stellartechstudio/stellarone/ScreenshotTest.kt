@@ -13,6 +13,7 @@ import com.stellartechstudio.stellarone.data.AppTab
 import com.stellartechstudio.stellarone.data.AppViewModel
 import com.stellartechstudio.stellarone.data.Role
 import com.stellartechstudio.stellarone.ui.StellarApp
+import com.stellartechstudio.stellarone.ui.custom.AIAdvisorScreen
 import com.stellartechstudio.stellarone.ui.custom.RequestsScreen
 import com.stellartechstudio.stellarone.ui.home.NotificationsScreen
 import com.stellartechstudio.stellarone.ui.me.ChangePasswordScreen
@@ -105,6 +106,7 @@ class ScreenshotTest(private val night: Boolean, private val locale: String) {
         paparazzi.snapshot(name = "password") { Page(vm) { ChangePasswordScreen(vm, onBack = {}) } }
         paparazzi.snapshot(name = "notifications") { Page(vm) { NotificationsScreen(vm, onBack = {}) } }
         paparazzi.snapshot(name = "requests") { Page(vm) { RequestsScreen(vm, onBack = {}) } }
+        paparazzi.snapshot(name = "ai_advisor") { Page(vm) { AIAdvisorScreen(vm, onBack = {}) } }
     }
 
     @Test fun login() = paparazzi.snapshot { Host(app(null)) }

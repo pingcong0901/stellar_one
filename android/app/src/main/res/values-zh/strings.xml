@@ -201,4 +201,23 @@
     <string name="pay_unavailable">在线支付暂未开通，请稍后再试。</string>
     <string name="pay_network">无法连接支付服务，请检查网络后重试。</string>
     <string name="pay_secure">由 Stripe 提供安全支付</string>
+    <string name="ai_title">AI 需求顾问</string>
+    <string name="ai_entry_title">不确定要做什么？</string>
+    <string name="ai_entry_desc">和 AI 聊聊，帮你理清功能、预算和工期。</string>
+    <string name="ai_greeting">你好！说说你的想法吧：想做什么？给谁用？</string>
+    <string name="ai_placeholder">描述你的想法…</string>
+    <string name="ai_starter1">给我的咖啡店做点餐 App</string>
+    <string name="ai_starter2">做一个公司官网</string>
+    <string name="ai_starter3">会员积分系统</string>
+    <string name="ai_brief">需求建议</string>
+    <string name="ai_must">必需</string>
+    <string name="ai_nice">可选</string>
+    <string name="ai_apply">填入需求表单</string>
+    <string name="ai_applied">已由 AI 填写，确认后提交即可。</string>
+    <string name="ai_unavailable">AI 顾问暂未开通，请稍后再试。</string>
+    <string name="ai_error">出了点问题，请重试。</string>
+    <string name="ai_thinking">思考中…</string>
+    <string name="ai_restart">重新开始</string>
+    <string name="ai_send">发送</string>
+    <string name="ai_disclaimer">AI 建议仅供参考，最终报价以工作室确认为准。</string>
 </resources>

@@ -1,5 +1,12 @@
 package com.stellartechstudio.stellarone.ui.custom
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.LaunchedEffect
+import com.stellartechstudio.stellarone.ui.components.SegmentedBar
+import com.stellartechstudio.stellarone.ui.components.SegmentedFilter
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -96,16 +103,12 @@ fun CustomScreen(vm: AppViewModel, nav: NavHostController) {
         ) {
             when (vm.currentRole) {
                 Role.CUSTOMER, Role.AGENT -> {
+                    item { AIAdvisorEntry { nav.navigate(Routes.AI_ADVISOR) } }
                     item { RequestForm(vm, forAgent = vm.currentRole == Role.AGENT) }
                 }
                 Role.ADMIN -> {
                     item {
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            item { Chip(stringResource(R.string.common_all), filter == null, { filter = null }) }
-                            items(RequestStatus.entries) { status ->
-                                Chip(stringResource(status.title), filter == status, { filter = status })
-                            }
-                        }
+                        SegmentedFilter(RequestStatus.entries, filter, { filter = it }) { stringResource(it.title) }
                     }
                     requestItems(vm, vm.requests.filter { filter == null || it.status == filter }, admin = true)
                 }
@@ -159,11 +162,35 @@ private fun RequestForm(vm: AppViewModel, forAgent: Boolean) {
     var client by rememberSaveable { mutableStateOf("") }
     var details by rememberSaveable { mutableStateOf("") }
     var submitted by rememberSaveable { mutableStateOf(false) }
+    var filledByAI by rememberSaveable { mutableStateOf(false) }
     val focus = LocalFocusManager.current
+    val mustLabel = stringResource(R.string.ai_must)
+    val niceLabel = stringResource(R.string.ai_nice)
+
+    // Take the brief from the AI advisor into the form fields.
+    LaunchedEffect(vm.customDraft) {
+        val draft = vm.customDraft ?: return@LaunchedEffect
+        type = draft.service
+        if (draft.budget in MockData.budgets) budget = draft.budget
+        timeline = draft.timeline
+        details = draft.details(mustLabel, niceLabel)
+        filledByAI = true
+        vm.customDraft = null
+    }
     val haptics = LocalHapticFeedback.current
     val canSubmit = details.isNotBlank() && (!forAgent || client.isNotBlank())
 
     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
+        if (filledByAI) {
+            Row(
+                Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest).padding(horizontal = 14.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Rounded.AutoAwesome, null, Modifier.size(14.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.ai_applied), style = MaterialTheme.typography.labelMedium)
+            }
+        }
         Field(stringResource(R.string.custom_type)) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 ServiceType.entries.chunked(2).forEach { row ->
@@ -177,15 +204,11 @@ private fun RequestForm(vm: AppViewModel, forAgent: Boolean) {
         }
 
         Field(stringResource(R.string.custom_budget)) {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(MockData.budgets) { item -> Chip(item, budget == item, { budget = item }) }
-            }
+            SegmentedBar(MockData.budgets, budget, { budget = it }) { it }
         }
 
         Field(stringResource(R.string.custom_timeline)) {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(Timeline.entries) { item -> Chip(stringResource(item.title), timeline == item, { timeline = item }) }
-            }
+            SegmentedBar(Timeline.entries, timeline, { timeline = it }) { stringResource(it.title) }
         }
 
         if (forAgent) {
@@ -218,6 +241,7 @@ private fun RequestForm(vm: AppViewModel, forAgent: Boolean) {
             onClick = {
                 focus.clearFocus()
                 vm.submitRequest(type, budget, details, if (forAgent) client else null)
+                filledByAI = false
                 details = ""
                 client = ""
                 submitted = true

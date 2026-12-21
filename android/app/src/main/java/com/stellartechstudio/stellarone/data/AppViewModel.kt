@@ -48,6 +48,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var avatar by mutableStateOf<ImageBitmap?>(null)
         private set
     val notifications = mutableStateListOf<AppNotification>()
+    /** Brief handed from the AI advisor to the request form. */
+    var customDraft by mutableStateOf<AIBrief?>(null)
     val unreadCount: Int get() = notifications.count { !it.read }
 
     init {

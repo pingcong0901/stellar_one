@@ -22,6 +22,8 @@ final class AppState {
     var profile = UserProfile(name: "", email: "", phone: "")
     var avatar: UIImage?
     var notifications: [AppNotification] = []
+    /// Brief handed from the AI advisor to the request form.
+    var customDraft: AIBrief?
 
     init() {
         if let raw = UserDefaults.standard.string(forKey: Self.roleKey) {

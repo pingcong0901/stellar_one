@@ -5,7 +5,7 @@ Stellar Tech Studio 官方商业 App · iOS + Android 原生双端
 | | iOS | Android |
 |---|---|---|
 | 技术栈 | SwiftUI · Observation · Swift Charts（iOS 17+） | Jetpack Compose · Material 3（Android 8.0+ / API 26） |
-| 标题 | 所有页面标题居中、固定在最顶部，无副标题 | 同左 |
+| 标题 | 所有页面标题居中、固定在最顶部，无副标题；所有筛选栏为原生分段控件（iOS `UISegmentedControl`，Android Material 3 分段按钮，胶囊合并式） | 同左 |
 | 风格 | iOS 高级简约：白/黑单色、胶囊按钮、圆形图标按钮；iOS 26 起圆形按钮使用 Liquid Glass | 高级简约：同一套单色设计语言，胶囊按钮、圆形图标按钮、胶囊导航指示器 |
 | 深浅色 | 默认跟随系统（浅色 = 纯白，深色 = 纯黑），可在「我 › 外观」改为浅色 / 深色 | 同左（原生 AppCompat 夜间模式） |
 | 图标 / 启动页 | 原生 Launch Screen：白/黑底 + 居中图标 | 原生 SplashScreen API：白/黑底 + 居中图标 |
@@ -68,6 +68,12 @@ cd android && ./gradlew assembleDebug
 | `STRIPE_PUBLISHABLE_KEY` | `pk_test_…`（上线时换成 `pk_live_…`） |
 
 未配置时，App 会提示「在线支付暂未开通」。密钥只保存在 Supabase，不进入 App 和代码仓库。修改商品价格时需同步更新函数里的 `PRICES`（待商品数据迁移到数据库后改为读表）。
+
+## AI 需求顾问（Claude）
+
+「定制」页顶部的「不确定要做什么？」进入 AI 对话：客户描述想法，AI 追问关键问题、建议功能，并实时整理一份需求建议（服务类型、预算、工期、必需/可选功能、摘要）。点「填入需求表单」即可自动填好表单，客户确认后提交。代理也可代客户使用。
+
+后端为 Supabase Edge Function `custom-ai`（`supabase/functions/custom-ai/`），用 Claude（`claude-opus-5-5`，结构化输出）生成回复与需求建议；API 密钥只放在服务端。启用方法：在 Supabase › Edge Functions › Secrets 添加 `ANTHROPIC_API_KEY`（在 Claude Console › API Keys 创建）。未配置时 App 提示「AI 顾问暂未开通」。
 
 ## TestFlight
 
