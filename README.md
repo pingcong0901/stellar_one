@@ -58,7 +58,7 @@ cd android && ./gradlew assembleDebug
 
 购物车「去结算」调用原生 Stripe PaymentSheet（iOS：`StripePaymentSheet` SPM 包；Android：`com.stripe:stripe-android`）。
 
-流程：App 只把商品 id 和数量发给 Supabase Edge Function `stripe-payment-sheet`（`supabase/functions/`，已部署到项目 `stellartechstudio`）→ 函数按服务端价格表计算金额（MYR）并用 Stripe 密钥创建 PaymentIntent → App 弹出 Stripe 支付页（银行卡、FPX、GrabPay 等，以 Stripe 后台开启的为准）→ 支付成功后清空购物车。
+流程：App（已登录）只把商品 sku 和数量发给 Supabase Edge Function `stripe-payment-sheet`（`supabase/functions/`）→ 函数按数据库 `so_products` 的价格计算应收金额（MYR，RM3,888 及以上商品收 50% 订金），创建 `pending_payment` 订单，再用 Stripe 密钥创建 PaymentIntent → App 弹出 Stripe 支付页（银行卡、FPX、GrabPay 等，以 Stripe 后台开启的为准）→ Stripe 回调 `stripe-webhook`（验签、幂等）把订单改为已付款、开发票、发通知、计提代理佣金。订单状态只由 webhook 修改，App 的支付回调不改单。
 
 启用方法：在 Supabase › Edge Functions › Secrets 添加
 
@@ -66,8 +66,9 @@ cd android && ./gradlew assembleDebug
 |---|---|
 | `STRIPE_SECRET_KEY` | `sk_test_…`（上线时换成 `sk_live_…`） |
 | `STRIPE_PUBLISHABLE_KEY` | `pk_test_…`（上线时换成 `pk_live_…`） |
+| `STRIPE_WEBHOOK_SECRET` | `whsec_…`（Stripe Dashboard › Webhooks 新建 endpoint `…/functions/v1/stripe-webhook`，事件 `payment_intent.succeeded`、`payment_intent.payment_failed`、`charge.refunded`） |
 
-未配置时，App 会提示「在线支付暂未开通」。密钥只保存在 Supabase，不进入 App 和代码仓库。修改商品价格时需同步更新函数里的 `PRICES`（待商品数据迁移到数据库后改为读表）。
+未配置时，App 会提示「在线支付暂未开通」。密钥只保存在 Supabase，不进入 App 和代码仓库。商品价格只在数据库 `so_products` 里维护，函数不再有硬编码价格。
 
 ## AI 需求顾问（Claude）
 

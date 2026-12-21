@@ -2,9 +2,31 @@
 // what they want built and keeps a structured brief (service type, budget,
 // timeline, features) that the app can drop straight into the request form.
 //
+// Security: verify_jwt = true (supabase/config.toml) + per-user rate limit. The conversation and
+// brief are stored in so_ai_consultations / so_ai_messages, owned by the user from the token.
+//
+// Request:  POST { messages: [...], locale?: "zh"|"en"|"ms", consultationId?: uuid, disclaimerVersion?: string }
+//           disclaimerVersion = the AI notice version the user accepted in the app (recorded once per consultation).
+// Response: { reply, ready, brief, consultationId, disclaimer: { provider, required, privacyUrl, termsUrl } }
+//
 // Secret (Supabase › Edge Functions › Secrets): ANTHROPIC_API_KEY
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import Anthropic from "npm:@anthropic-ai/sdk";
+import type { SupabaseClient } from "npm:@supabase/supabase-js@2.49.4";
+import { allowRequest, json, requireUser, serviceClient } from "../_shared/supabase.ts";
+
+const RATE_WINDOW_SECONDS = 600;
+const RATE_MAX = 30;
+
+// Shown by the app next to every AI reply (third-party AI notice, M2).
+const DISCLAIMER = {
+  provider: "anthropic",
+  required: true,
+  privacyUrl: "https://stellartechstudio.com/legal/privacy",
+  termsUrl: "https://stellartechstudio.com/legal/terms",
+};
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const SERVICES = ["app", "web", "system", "design"] as const;
 const BUDGETS = ["< RM 5k", "RM 5k–20k", "RM 20k–50k", "RM 50k+"] as const;
@@ -17,14 +39,14 @@ What the studio builds:
 - web: websites, web apps, e-commerce stores
 - system: business systems (POS, CRM, ERP, booking, inventory, dashboards, integrations)
 - design: UI/UX design, branding for digital products
-Ready-made products it also sells: Stellar POS (RM 2,999), Stellar CRM (RM 1,899), Smart Kiosk K1 (RM 4,599), Receipt Printer P80 (RM 459), Aurora Web Template (RM 1,299), Stellar Care Plan maintenance (RM 2,400/yr). If one of these already solves the need, say so: it is cheaper and faster than custom work.
+{{CATALOG}}
 
 How to talk:
 - Reply in the language the customer writes in (Chinese, English or Malay). If unclear, use the app language given in the first system note.
 - Be warm, brief and concrete. Plain words, no jargon. At most about 80 words per reply.
 - Ask at most two questions per reply, about the things that change scope most: who uses it, the core tasks, platforms, integrations (payments, existing systems), content/data, deadline, budget.
 - Suggest features the customer may not have thought of, but mark them as optional.
-- Never promise a fixed price or date; budgets and timelines are rough ranges for the studio to confirm.
+- Never promise a fixed price, quote, discount or delivery date, and never state a product price: the studio confirms scope, price and timeline after reviewing the request. Budgets and timelines in the brief are only rough ranges.
 
 The brief (always fill it with your best current understanding):
 - title: short project name.
@@ -69,21 +91,45 @@ const BRIEF_SCHEMA = {
   },
 };
 
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+// Live catalogue (names and categories only; no prices) so the advisor can point to ready-made products.
+async function catalogSection(db: SupabaseClient): Promise<string> {
+  const { data, error } = await db
+    .from("so_products")
+    .select("name_en, category")
+    .eq("is_active", true)
+    .order("rank")
+    .limit(40);
+  if (error || !data?.length) return "";
+  const lines = data.map((p: { name_en: string; category: string }) => `- ${p.name_en} (${p.category})`).join("\n");
+  return `Ready-made packages listed in the app's Shop (refer to them by name only, without prices):\n${lines}\nIf one of these already covers the need, suggest it: it is usually faster than custom work.`;
+}
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
-  if (!Deno.env.get("ANTHROPIC_API_KEY")) return json({ error: "ai_not_configured" }, 503);
+  const db = serviceClient();
+  if (!Deno.env.get("ANTHROPIC_API_KEY") || !db) return json({ error: "ai_not_configured" }, 503);
+
+  const user = await requireUser(req, db);
+  if (!user) return json({ error: "unauthorized" }, 401);
+  if (!(await allowRequest(db, `custom-ai:${user.id}`, RATE_WINDOW_SECONDS, RATE_MAX))) {
+    return json({ error: "rate_limited" }, 429, { "Retry-After": String(RATE_WINDOW_SECONDS) });
+  }
 
   let messages: ChatMessage[];
   let locale = "en";
+  let consultationId: string | null = null;
+  let disclaimerVersion: string | null = null;
   try {
     const body = await req.json();
     messages = body.messages;
     if (typeof body.locale === "string") locale = body.locale.slice(0, 16);
+    if (typeof body.consultationId === "string") {
+      if (!UUID.test(body.consultationId)) return json({ error: "invalid_body" }, 400);
+      consultationId = body.consultationId;
+    }
+    if (typeof body.disclaimerVersion === "string") disclaimerVersion = body.disclaimerVersion.slice(0, 32);
   } catch {
     return json({ error: "invalid_body" }, 400);
   }
@@ -102,7 +148,7 @@ Deno.serve(async (req) => {
       max_tokens: 8000,
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
-      system: SYSTEM,
+      system: SYSTEM.replace("{{CATALOG}}", await catalogSection(db)),
       messages: [
         { role: "user", content: `[App language: ${locale}]\n\n${messages[0].content}` },
         ...messages.slice(1),
@@ -117,7 +163,24 @@ Deno.serve(async (req) => {
     if (response.stop_reason === "max_tokens") return json({ error: "too_long" }, 502);
     const text = response.content.find((b: { type: string }) => b.type === "text") as { text: string } | undefined;
     if (!text) return json({ error: "empty" }, 502);
-    return json(JSON.parse(text.text));
+    const result = JSON.parse(text.text);
+
+    const { data: savedId, error: saveError } = await db.rpc("so_ai_record_turn", {
+      p_user: user.id,
+      p_consultation: consultationId,
+      p_locale: locale,
+      p_user_message: messages[messages.length - 1].content,
+      p_reply: String(result.reply ?? ""),
+      p_brief: result.brief ?? null,
+      p_ready: result.ready === true,
+      p_disclaimer_version: disclaimerVersion,
+    });
+    if (saveError) {
+      if (String(saveError.message).includes("consultation_not_found")) return json({ error: "consultation_not_found" }, 404);
+      console.error("save consultation failed", saveError.code);
+      return json({ error: "save_failed" }, 500);
+    }
+    return json({ ...result, consultationId: savedId, disclaimer: DISCLAIMER });
   } catch (error) {
     if (error instanceof Anthropic.RateLimitError) return json({ error: "busy" }, 429);
     if (error instanceof Anthropic.APIError) {
