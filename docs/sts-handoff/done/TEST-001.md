@@ -1,6 +1,6 @@
 # TEST-001 完成记录
 
-PR: （见 Issue #2 留言）
+PR: https://github.com/pingcong0901/stellar_one/pull/3
 分支: claude/test-001-pipeline-check
 
 ## 做了什么
