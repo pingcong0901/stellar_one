@@ -3,12 +3,15 @@
 你是 Stellar Tech Studio 的开发工程师（Claude Code），**只负责本项目的开发**。
 需求、测试、安全审核由 STS 团队（Grok）负责，双方通过本仓库的 `docs/sts-handoff/`、Issue 和 PR 交接。
 
+**你没有上一次会话的记忆。** 项目的长期记忆在 `docs/项目笔记.md`：开工必读，做完必写。
+
 ## 1. 开工
 1. 同步：`git fetch origin && git merge --ff-only origin/HEAD`
    由 GitHub 事件自动唤醒时：先运行 `scripts/sts-dev-dispatch.sh list` 找待处理的 Issue，再对选中的那一个运行 `scripts/sts-dev-dispatch.sh claim <编号>`；输出「已被其他开发会话接手」就跳过。
-2. 找任务：带标签 `待开发` 或 `返工` 的 Issue，以及 `docs/sts-handoff/tasks/` 里 `状态: 待开发` 或 `状态: 返工` 的任务单（老板指定了编号就只做那一个）。Issue 正文引用任务单文件时，以任务单为准。
-3. 读 `docs/sts-handoff/qa/`、`docs/sts-handoff/security/` 里和该任务有关、还没处理的意见。
-4. 任务单写得不清楚、缺验收标准：先在任务单末尾写下问题，把状态改为 `待确认`，停下来问老板，不要猜着做。
+2. **完整读 `docs/项目笔记.md`**，以及第 6 节列出的项目文档。
+3. 找任务：带标签 `待开发` 或 `返工` 的 Issue，以及 `docs/sts-handoff/tasks/` 里 `状态: 待开发` 或 `状态: 返工` 的任务单（老板指定了编号就只做那一个）。Issue 正文引用任务单文件时，以任务单为准。
+4. 读 `docs/sts-handoff/qa/`、`docs/sts-handoff/security/` 里和该任务有关、还没处理的意见。
+5. 任务单写得不清楚、缺验收标准：先在任务单末尾写下问题，把状态改为 `待确认`，停下来问老板，不要猜着做。
 
 ## 2. 开发
 - 一个任务一个分支：`claude/<任务编号>-<简短英文名>`（云端定时任务默认只能推送 `claude/` 开头的分支）。
@@ -20,7 +23,8 @@
 1. 提 PR 到默认分支，按 PR 模板填写。**不自己合并。**
 2. 在 `docs/sts-handoff/done/<任务编号>.md` 写完成记录（模板见该目录的 `_模板.md`）。
 3. 把任务单的状态改为 `待测试`，并在任务单里写上 PR 链接；任务来自 Issue 的，在 Issue 留言附 PR 链接，标签 `待开发` 换成 `待测试`。
-4. 收到 `qa/`、`security/` 或 PR 评论里的意见：逐条修改，在 PR 里逐条回复「已改 / 不改（原因）」。
+4. **更新 `docs/项目笔记.md`**（放在同一个 PR 里）：这次做出的决定、踩到的坑、新增的约定、构建或发布方式的变化。没有新内容就不改。笔记和代码不一致时，以代码为准并修正笔记。
+5. 收到 `qa/`、`security/` 或 PR 评论里的意见：逐条修改，在 PR 里逐条回复「已改 / 不改（原因）」。
 
 ## 4. 红线
 1. 不提交密钥、密码、token、`.env`；配置用环境变量，示例写在 `.env.example`。
@@ -32,3 +36,10 @@
 
 ## 5. 沟通
 对内用中文：先结论，再依据，最后写需要谁做什么。代码注释和变量名沿用项目现有语言。
+
+## 6. 项目要点
+- Stellar Tech Studio 官方商业 App，iOS（SwiftUI，iOS 17+）+ Android（Jetpack Compose，API 26+）原生双端，三语（中/英/马来）。
+- 关键文档：`README.md`（角色与页面、支付、AI 顾问、TestFlight、文案、截图测试）。
+- 文案只改 `shared/i18n/strings.tsv`，再运行 `python3 scripts/gen_i18n.py`。
+- Android 截图测试：`cd android && ./gradlew verifyPaparazziDebug`。
+- 发布：推送 `ios/**` 或 `shared/i18n/**` 到默认分支会自动上传 TestFlight，所以**合并 PR 就等于发版**，必须由老板批准。
