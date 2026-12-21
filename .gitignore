@@ -14,3 +14,27 @@ android/build/
 *.iml
 captures/
 .kotlin/
+
+# Secrets / env（公开仓库，严禁提交）
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.mobileprovision
+local.properties
+google-services.json
+GoogleService-Info.plist
+service-account*.json
+supabase/.temp/
+supabase/.branches/
+supabase/functions/**/.env
+
+# Tooling
+node_modules/
+deno.lock

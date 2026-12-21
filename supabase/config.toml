@@ -1,0 +1,31 @@
+# Supabase CLI 配置（Stellar One）。线上项目：stellartechstudio（ujmetvuyevkcutzkxhuw）。
+# 只声明 Stellar One 的 Edge Function；本地开发用 `supabase start`。
+project_id = "stellar-one"
+
+[db]
+major_version = 15
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed/seed.sql"]
+
+[auth]
+enabled = true
+site_url = "https://stellartechstudio.com"
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+
+# 下单：必须登录（网关校验 JWT），函数内再用 token 取用户
+[functions.stripe-payment-sheet]
+verify_jwt = true
+
+# AI 需求顾问：必须登录
+[functions.custom-ai]
+verify_jwt = true
+
+# Stripe 回调：Stripe 不带 Supabase JWT，只信任 Stripe 签名（STRIPE_WEBHOOK_SECRET）
+[functions.stripe-webhook]
+verify_jwt = false
