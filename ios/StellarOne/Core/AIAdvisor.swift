@@ -42,6 +42,7 @@ enum AIAdvisor {
         let reply: String
         let ready: Bool
         let brief: AIBrief
+        let consultationId: String?
     }
 
     enum Failure: Error {
@@ -49,33 +50,31 @@ enum AIAdvisor {
         var messageKey: String { self == .notConfigured ? "ai.unavailable" : "ai.error" }
     }
 
-    static func send(_ turns: [Turn]) async throws -> Reply {
+    /// Version of the AI notice shown on the advisor page; recorded with the consultation.
+    static let disclaimerVersion = "2026-12-v1"
+
+    /// Sends the conversation with the user's JWT; `consultationId` continues the stored consultation.
+    static func send(api: SupabaseAPI, _ turns: [Turn], consultationId: String?) async throws -> Reply {
         // The local greeting is not part of the model's conversation.
         let conversation = turns.drop { $0.speaker == .assistant }
-        var request = URLRequest(url: AppConfig.supabaseURL.appending(path: "functions/v1/custom-ai"))
-        request.httpMethod = "POST"
-        request.timeoutInterval = 60
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue(AppConfig.supabaseAnonKey, forHTTPHeaderField: "apikey")
-        request.setValue("Bearer \(AppConfig.supabaseAnonKey)", forHTTPHeaderField: "Authorization")
-        let body: [String: Any] = [
-            "locale": Bundle.main.preferredLocalizations.first ?? "en",
+        var body: [String: Any] = [
+            "locale": currentLanguage(),
+            "disclaimerVersion": disclaimerVersion,
             "messages": conversation.map { ["role": $0.speaker.rawValue, "content": $0.text] },
         ]
-        request.httpBody = try JSONSerialization.data(withJSONObject: body)
-
-        let data: Data
-        let response: URLResponse
+        if let consultationId { body["consultationId"] = consultationId }
+        let result: (status: Int, data: Data)
         do {
-            (data, response) = try await URLSession.shared.data(for: request)
-        } catch {
+            result = try await api.invoke("custom-ai", body: body, timeout: 60)
+        } catch SupabaseAPI.Failure.network {
             throw Failure.network
+        } catch {
+            throw Failure.server
         }
-        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-        if (200..<300).contains(status), let reply = try? JSONDecoder().decode(Reply.self, from: data) {
+        if (200..<300).contains(result.status), let reply = try? JSONDecoder().decode(Reply.self, from: result.data) {
             return reply
         }
-        let code = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["error"] as? String
+        let code = (try? JSONSerialization.jsonObject(with: result.data) as? [String: Any])?["error"] as? String
         throw code == "ai_not_configured" ? Failure.notConfigured : Failure.server
     }
 }

@@ -122,6 +122,8 @@ extension LeadTemperature {
         case .hot: .red
         case .warm: .orange
         case .new: .blue
+        case .converted: .green
+        case .lost: .secondary
         }
     }
 }

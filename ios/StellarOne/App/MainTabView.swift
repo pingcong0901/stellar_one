@@ -24,5 +24,19 @@ struct MainTabView: View {
                 .tabItem { Label("tab.me", systemImage: "person.crop.circle") }
                 .tag(AppTab.me)
         }
+        .overlay(alignment: .bottom) {
+            if app.loadFailed {
+                // Data could not be loaded (offline / server error): offer a retry.
+                Button { app.refresh() } label: {
+                    Text(verbatim: L("common.network") + "  ·  " + L("common.retry"))
+                        .font(.subheadline.weight(.semibold))
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 12)
+                        .background(Capsule().fill(Color.primary))
+                        .foregroundStyle(Color(uiColor: .systemBackground))
+                }
+                .padding(.bottom, 64)
+            }
+        }
     }
 }

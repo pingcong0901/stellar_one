@@ -42,9 +42,7 @@ struct HomeView: View {
 extension HomeView {
     /// Floating customer-service button, sitting just above the tab bar on the right.
     private var supportButton: some View {
-        NavigationLink {
-            ComingSoonView(titleKey: "home.support", symbol: "headphones")
-        } label: {
+        Link(destination: AppConfig.supportMailURL) {
             Image(systemName: "headphones")
         }
         .buttonStyle(.circleIcon(size: 56, filled: true))
@@ -69,7 +67,7 @@ private struct CustomerHome: View {
     @Environment(AppState.self) private var app
 
     var body: some View {
-        AdCarousel(ads: MockData.ads)
+        if !app.banners.isEmpty { AdCarousel(ads: app.banners) }
 
         if let project = app.visibleProjects.first(where: { $0.status != .completed }) {
             VStack(alignment: .leading, spacing: 14) {
@@ -111,13 +109,13 @@ private struct AgentHome: View {
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
     var body: some View {
-        AdCarousel(ads: MockData.ads)
+        if !app.banners.isEmpty { AdCarousel(ads: app.banners) }
 
         LazyVGrid(columns: columns, spacing: 12) {
-            StatTile(titleKey: "home.commission_month", value: Format.money(8420), symbol: "banknote")
-            StatTile(titleKey: "home.active_clients", value: "12", symbol: "person.2")
-            StatTile(titleKey: "home.leads", value: "28", symbol: "scope")
-            StatTile(titleKey: "home.conversion", value: 0.32.formatted(.percent), symbol: "chart.line.uptrend.xyaxis")
+            StatTile(titleKey: "home.commission_month", value: Format.money(app.commissionThisMonth), symbol: "banknote")
+            StatTile(titleKey: "home.active_clients", value: "\(app.agentCustomers.count)", symbol: "person.2")
+            StatTile(titleKey: "home.leads", value: "\(app.leads.count)", symbol: "scope")
+            StatTile(titleKey: "home.conversion", value: app.leadConversion.formatted(.percent.precision(.fractionLength(0))), symbol: "chart.line.uptrend.xyaxis")
         }
 
         HStack(spacing: 8) {
@@ -129,10 +127,12 @@ private struct AgentHome: View {
             QuickAction(titleKey: "home.create_quote", symbol: "doc.badge.plus") { app.selectedTab = .custom }
         }
 
+        let leads = Array(app.leads.prefix(5))
+        if !leads.isEmpty {
         VStack(alignment: .leading, spacing: 14) {
             SectionHeader(titleKey: "home.recent_leads")
             VStack(spacing: 0) {
-                ForEach(MockData.leads) { lead in
+                ForEach(leads) { lead in
                     HStack(spacing: 12) {
                         Avatar(name: lead.name)
                         VStack(alignment: .leading, spacing: 2) {
@@ -140,18 +140,14 @@ private struct AgentHome: View {
                             Text(verbatim: lead.company).font(.footnote).foregroundStyle(.secondary)
                         }
                         Spacer()
-                        VStack(alignment: .trailing, spacing: 4) {
-                            StatusBadge(titleKey: lead.temperature.titleKey, color: lead.temperature.color)
-                            Text(verbatim: Format.money(lead.value))
-                                .font(.footnote.monospacedDigit())
-                                .foregroundStyle(.secondary)
-                        }
+                        StatusBadge(titleKey: lead.temperature.titleKey, color: lead.temperature.color)
                     }
                     .padding(.vertical, 10)
-                    if lead.id != MockData.leads.last?.id { Divider().padding(.leading, 56) }
+                    if lead.id != leads.last?.id { Divider().padding(.leading, 56) }
                 }
             }
             .card(padding: 12)
+        }
         }
     }
 }
@@ -184,23 +180,24 @@ private struct AdminHome: View {
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
     var body: some View {
-        AdCarousel(ads: MockData.ads)
+        if !app.banners.isEmpty { AdCarousel(ads: app.banners) }
 
         LazyVGrid(columns: columns, spacing: 12) {
-            StatTile(titleKey: "home.revenue", value: Format.compactMoney(186_400), symbol: "chart.bar")
-            StatTile(titleKey: "home.orders", value: "342", symbol: "bag")
+            StatTile(titleKey: "home.revenue", value: Format.compactMoney(Double(app.paidOrders.reduce(0) { $0 + $1.amountPaidSen }) / 100), symbol: "chart.bar")
+            StatTile(titleKey: "home.orders", value: "\(app.paidOrders.count)", symbol: "bag")
             StatTile(titleKey: "home.active_projects", value: "\(app.projects.filter { $0.status != .completed }.count)", symbol: "square.stack.3d.up")
-            StatTile(titleKey: "home.agents", value: "46", symbol: "person.2")
+            StatTile(titleKey: "home.agents", value: "\(app.agentCount)", symbol: "person.2")
         }
 
         VStack(alignment: .leading, spacing: 14) {
             SectionHeader(titleKey: "home.revenue_trend")
-            Chart(MockData.revenue) { point in
+            let revenue = app.revenueByMonth()
+            Chart(revenue) { point in
                 BarMark(
                     x: .value("Month", point.month, unit: .month),
                     y: .value("Revenue", point.amount)
                 )
-                .foregroundStyle(point.id == MockData.revenue.last?.id ? Palette.ink : Color.secondary.opacity(0.35))
+                .foregroundStyle(point.id == revenue.last?.id ? Palette.ink : Color.secondary.opacity(0.35))
                 .cornerRadius(8)
             }
             .chartXAxis {
@@ -232,10 +229,12 @@ private struct AdminHome: View {
             }
         }
 
+        let activities = app.activities
+        if !activities.isEmpty {
         VStack(alignment: .leading, spacing: 14) {
             SectionHeader(titleKey: "home.activity")
             VStack(spacing: 0) {
-                ForEach(MockData.activities) { activity in
+                ForEach(activities) { activity in
                     HStack(spacing: 12) {
                         Image(systemName: activity.kind.symbol)
                             .frame(width: 44, height: 44)
@@ -253,6 +252,7 @@ private struct AdminHome: View {
                 }
             }
             .card(padding: 12)
+        }
         }
     }
 }
@@ -272,14 +272,14 @@ private struct ApprovalRow: View {
             }
             Spacer()
             Button {
-                withAnimation { app.resolve(approval) }
+                withAnimation { app.resolve(approval, approve: false) }
             } label: {
                 Image(systemName: "xmark")
             }
             .buttonStyle(.circleIcon(size: 36))
             .accessibilityLabel(Text("common.reject"))
             Button {
-                withAnimation { app.resolve(approval) }
+                withAnimation { app.resolve(approval, approve: true) }
             } label: {
                 Image(systemName: "checkmark")
             }

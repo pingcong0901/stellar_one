@@ -125,17 +125,17 @@ struct ProductCard: View {
                 Text(verbatim: product.name)
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(1)
-                Text(verbatim: Format.money(product.price))
+                Text(verbatim: Format.sen(product.priceSen) + (product.yearly ? " " + L("shop.per_year") : ""))
                     .font(.subheadline.monospacedDigit())
                 switch app.currentRole {
                 case .agent:
-                    Text(verbatim: L("shop.commission", Format.money(product.commission)))
+                    Text(verbatim: L("shop.commission", product.commission.map(Format.money) ?? "—"))
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.green)
                 case .admin:
-                    Text(verbatim: L("shop.stock", product.stock))
+                    Text(verbatim: !product.isActive ? L("shop.unlisted") : product.stock.map { L("shop.stock", $0) } ?? L("shop.listed"))
                         .font(.caption)
-                        .foregroundStyle(product.stock < 30 ? Color.orange : Color.secondary)
+                        .foregroundStyle(!product.isActive || (product.stock ?? Int.max) < 30 ? Color.orange : Color.secondary)
                 case .customer:
                     Text(verbatim: L("shop.sold", product.sold))
                         .font(.caption)

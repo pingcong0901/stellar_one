@@ -8,6 +8,8 @@ struct ProfileView: View {
     @State private var draft = UserProfile(name: "", email: "", phone: "")
     @State private var photo: PhotosPickerItem?
     @State private var saved = false
+    @State private var saving = false
+    @State private var messageKey: String?
 
     private var hasChanges: Bool { draft != app.profile }
     private var isValid: Bool {
@@ -51,19 +53,34 @@ struct ProfileView: View {
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button {
-                    app.saveProfile(UserProfile(
-                        name: draft.name.trimmingCharacters(in: .whitespaces),
-                        email: draft.email.trimmingCharacters(in: .whitespaces),
-                        phone: draft.phone.trimmingCharacters(in: .whitespaces)
-                    ))
-                    saved.toggle()
+                    saving = true
+                    Task {
+                        let result = await app.saveProfile(UserProfile(
+                            name: draft.name.trimmingCharacters(in: .whitespaces),
+                            email: draft.email.trimmingCharacters(in: .whitespaces),
+                            phone: draft.phone.trimmingCharacters(in: .whitespaces)
+                        ))
+                        saving = false
+                        switch result {
+                        case .saved: saved.toggle()
+                        case .emailConfirmationSent: messageKey = "profile.email_confirm"
+                        case .failed: messageKey = "common.error"
+                        }
+                        draft = app.profile
+                    }
                 } label: {
                     Text("common.save").bold()
                 }
-                .disabled(!hasChanges || !isValid)
+                .disabled(!hasChanges || !isValid || saving)
             }
         }
         .sensoryFeedback(.success, trigger: saved)
+        .alert(
+            Text(verbatim: messageKey.map { L($0) } ?? ""),
+            isPresented: Binding(get: { messageKey != nil }, set: { if !$0 { messageKey = nil } })
+        ) {
+            Button { messageKey = nil } label: { Text("common.done") }
+        }
         .onAppear { draft = app.profile }
         .onChange(of: photo) {
             guard let photo else { return }
@@ -99,6 +116,7 @@ struct ChangePasswordView: View {
     @State private var confirm = ""
     @State private var error: AppState.PasswordError?
     @State private var done = false
+    @State private var busy = false
 
     var body: some View {
         List {
@@ -110,20 +128,31 @@ struct ChangePasswordView: View {
                 SecureField("password.confirm", text: $confirm)
                     .textContentType(.newPassword)
             } footer: {
-                Text(key: error == .mismatch ? "password.mismatch" : "password.rule")
+                Text(key: {
+                    switch error {
+                    case .mismatch: "password.mismatch"
+                    case .wrongCurrent: "password.wrong_current"
+                    case .failed: "common.error"
+                    default: "password.rule"
+                    }
+                }())
                     .foregroundStyle(error == nil ? Color.secondary : Color.red)
             }
             .listRowBackground(Palette.surface)
 
             Section {
                 Button {
-                    error = app.changePassword(current: current, new: new, confirm: confirm)
-                    if error == nil { done = true }
+                    busy = true
+                    Task {
+                        error = await app.changePassword(current: current, new: new, confirm: confirm)
+                        busy = false
+                        if error == nil { done = true }
+                    }
                 } label: {
                     Text("common.save")
                 }
                 .buttonStyle(.primaryCapsule)
-                .disabled(current.isEmpty || new.isEmpty || confirm.isEmpty)
+                .disabled(busy || current.isEmpty || new.isEmpty || confirm.isEmpty)
             }
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets())

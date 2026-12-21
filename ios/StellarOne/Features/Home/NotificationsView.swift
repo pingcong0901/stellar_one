@@ -48,9 +48,14 @@ struct NotificationsView: View {
                 .frame(width: 40, height: 40)
                 .background(Circle().fill(item.isRead ? Palette.background : Palette.ink))
             VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: item.text)
+                Text(verbatim: item.title)
                     .font(.subheadline.weight(item.isRead ? .regular : .semibold))
                     .foregroundStyle(item.isRead ? .secondary : .primary)
+                if let body = item.body {
+                    Text(verbatim: body)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
                 Text(verbatim: Format.relative(item.date))
                     .font(.caption)
                     .foregroundStyle(.tertiary)

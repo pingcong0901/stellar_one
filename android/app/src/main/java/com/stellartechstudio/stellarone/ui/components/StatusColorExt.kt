@@ -32,5 +32,7 @@ fun LeadTemperature.color(): Color = LocalStatusColors.current.let {
         LeadTemperature.HOT -> it.red
         LeadTemperature.WARM -> it.orange
         LeadTemperature.NEW -> it.blue
+        LeadTemperature.CONVERTED -> it.green
+        LeadTemperature.LOST -> androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
     }
 }

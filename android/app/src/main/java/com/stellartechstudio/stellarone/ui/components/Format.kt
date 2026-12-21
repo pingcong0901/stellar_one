@@ -13,6 +13,15 @@ object Format {
     fun money(amount: Double): String =
         "RM " + NumberFormat.getIntegerInstance(Locale.getDefault()).format(amount)
 
+    /** Integer sen → "RM 1,888" (or "RM 1,888.50" when there are cents). */
+    fun sen(amount: Long): String {
+        val f = NumberFormat.getNumberInstance(Locale.getDefault()).apply {
+            minimumFractionDigits = if (amount % 100 == 0L) 0 else 2
+            maximumFractionDigits = 2
+        }
+        return "RM " + f.format(amount / 100.0)
+    }
+
     fun compactMoney(amount: Double): String =
         "RM " + CompactDecimalFormat.getInstance(Locale.getDefault(), CompactDecimalFormat.CompactStyle.SHORT)
             .apply { maximumFractionDigits = 1 }

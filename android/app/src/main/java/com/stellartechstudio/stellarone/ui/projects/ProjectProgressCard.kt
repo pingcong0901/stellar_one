@@ -94,7 +94,7 @@ fun ProjectProgressCard(project: Project, modifier: Modifier = Modifier, onClick
                 StatusBadge(stringResource(project.status.title), project.status.color())
             }
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Person(stringResource(R.string.projects_manager), project.manager)
+                Person(stringResource(R.string.projects_manager), project.manager ?: project.developer)
                 project.agent?.let { Person(stringResource(R.string.role_agent), it) }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -107,7 +107,7 @@ fun ProjectProgressCard(project: Project, modifier: Modifier = Modifier, onClick
                 Spacer(Modifier.weight(1f))
                 Icon(Icons.Rounded.CalendarToday, null, Modifier.size(14.dp), tint = scheme.onSurfaceVariant)
                 Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.projects_due, Format.date(project.due)), style = small, color = scheme.onSurfaceVariant)
+                Text(stringResource(R.string.projects_due, project.due?.let { Format.date(it) } ?: "—"), style = small, color = scheme.onSurfaceVariant)
             }
         }
     }

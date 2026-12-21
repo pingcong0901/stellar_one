@@ -58,14 +58,16 @@ private struct RequestForm: View {
     @State private var details = ""
     @State private var submitted = false
     @State private var filledByAI = false
+    @State private var sending = false
+    @State private var failed = false
     @FocusState private var focused: Bool
 
-    static let budgets = ["< RM 5k", "RM 5k–20k", "RM 20k–50k", "RM 50k+"]
+    static let budgets = budgetOptions
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
     private var canSubmit: Bool {
-        !details.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
-        (!forAgent || !client.trimmingCharacters(in: .whitespaces).isEmpty)
+        !sending && !details.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+        (!forAgent || !client.isEmpty)
     }
 
     var body: some View {
@@ -96,12 +98,20 @@ private struct RequestForm: View {
             }
 
             if forAgent {
+                // Agents submit for a customer assigned to them (RLS checks so_agent_customers).
                 field("custom.client") {
-                    TextField("custom.client", text: $client)
-                        .textContentType(.organizationName)
-                        .padding(.horizontal, 20)
-                        .frame(height: 52)
-                        .background(Capsule().fill(Palette.surface))
+                    if app.agentCustomers.isEmpty {
+                        Text(verbatim: "—").foregroundStyle(.secondary)
+                    } else {
+                        Picker("custom.client", selection: $client) {
+                            Text(verbatim: "—").tag("")
+                            ForEach(app.agentCustomers, id: \.self) { id in
+                                Text(verbatim: app.customerNames[id] ?? customerLabel(id)).tag(id)
+                            }
+                        }
+                        .pickerStyle(.menu)
+                        .tint(.primary)
+                    }
                 }
             }
 
@@ -121,6 +131,9 @@ private struct RequestForm: View {
             }
             .buttonStyle(.primaryCapsule)
             .disabled(!canSubmit)
+            if failed {
+                Text("common.error").font(.footnote).foregroundStyle(.red)
+            }
         }
         .onAppear(perform: applyDraft)
         .onChange(of: app.customDraft) { applyDraft() }
@@ -155,14 +168,22 @@ private struct RequestForm: View {
     }
 
     private func submit() {
-        filledByAI = false
         focused = false
-        withAnimation {
-            app.submitRequest(type: type, budget: budget, details: details, client: forAgent ? client : nil)
+        sending = true
+        failed = false
+        Task {
+            let ok = await app.submitRequest(type: type, budget: budget, timeline: timeline, details: details,
+                                             customerId: forAgent ? client : nil)
+            sending = false
+            if ok {
+                filledByAI = false
+                details = ""
+                client = ""
+                submitted = true
+            } else {
+                failed = true
+            }
         }
-        details = ""
-        client = ""
-        submitted = true
     }
 }
 
@@ -261,7 +282,7 @@ private struct RequestCard: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(verbatim: request.title)
                         .font(.subheadline.weight(.semibold))
-                    Text(verbatim: "\(request.client) · \(request.budget)")
+                    Text(verbatim: [request.client, request.budget.isEmpty ? nil : request.budget].compactMap { $0 }.joined(separator: " · "))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Text(verbatim: Format.date(request.date))

@@ -16,20 +16,33 @@ enum Role: String, CaseIterable, Identifiable, Codable {
         }
     }
 
-    /// Demo identity per role until the backend auth is connected.
-    var demoName: String {
-        switch self {
-        case .customer: "Aisha Rahman"
-        case .agent: "Daniel Lim"
-        case .admin: "Stellar Admin"
-        }
+    /// so_profiles.role → Role (unknown values fall back to the least-privileged role).
+    init(server raw: String?) {
+        self = Role(rawValue: raw ?? "") ?? .customer
     }
+}
 
-    var demoEmail: String {
-        switch self {
-        case .customer: "aisha@example.com"
-        case .agent: "daniel@example.com"
-        case .admin: "admin@example.com"
+/// App language used to pick the zh / en / ms column of three-language rows.
+func currentLanguage() -> String {
+    let code = Bundle.main.preferredLocalizations.first ?? "en"
+    if code.hasPrefix("zh") { return "zh" }
+    if code.hasPrefix("ms") { return "ms" }
+    return "en"
+}
+
+/// A three-language text from the database (name_zh / name_en / name_ms …).
+struct Localized: Hashable, Codable {
+    var zh: String
+    var en: String
+    var ms: String
+
+    static func same(_ value: String) -> Localized { Localized(zh: value, en: value, ms: value) }
+
+    var current: String {
+        switch currentLanguage() {
+        case "zh": zh.isEmpty ? en : zh
+        case "ms": ms.isEmpty ? en : ms
+        default: en
         }
     }
 }
@@ -40,37 +53,56 @@ enum AppTab: Hashable {
 
 // MARK: - Shop
 
+/// so_product_categories.code
 enum ProductCategory: String, CaseIterable, Identifiable {
-    case software, hardware, service, template
+    case website, system, ai, service
 
     var id: String { rawValue }
     var titleKey: String { "shop.cat.\(rawValue)" }
 
     var symbol: String {
         switch self {
-        case .software: "app.badge"
-        case .hardware: "desktopcomputer"
+        case .website: "globe"
+        case .system: "server.rack"
+        case .ai: "sparkles"
         case .service: "wrench.and.screwdriver"
-        case .template: "rectangle.3.group"
         }
     }
 }
 
+/// A row of so_products. Prices are tax-inclusive integer sen (no "from" prices).
 struct Product: Identifiable, Hashable {
+    /// so_products.sku
     let id: String
-    var name: String
+    var names: Localized
     var category: ProductCategory
-    var price: Double
-    var commissionRate: Double
-    var stock: Int
-    var symbol: String
-    var descriptionKey: String
+    var priceSen: Int
+    /// 1.0 = full payment; 0.5 = 50% deposit to start (RM3,888 and above).
+    var depositRatio: Double = 1
+    var yearly = false
+    var summaries = Localized.same("")
+    var deliveries = Localized.same("")
+    /// Only readable by agents and admins (so_product_commissions); nil otherwise or when not configured.
+    var commissionRate: Double?
+    /// nil = unlimited (services).
+    var stock: Int?
     var sold: Int = 0
     var listedAt: Date = .now
     /// Editorial ranking used for "Recommended" (lower = higher).
     var rank: Int = 100
+    var isActive = true
+    var coverURL: URL?
 
-    var commission: Double { price * commissionRate }
+    var name: String { names.current }
+    var summary: String { summaries.current }
+    var delivery: String { deliveries.current }
+    var price: Double { Double(priceSen) / 100 }
+    var symbol: String { category.symbol }
+    var isDeposit: Bool { depositRatio < 1 }
+    /// Amount charged at checkout for one unit (the server recomputes it; display only).
+    var dueNowSen: Int { Int((Double(priceSen) * depositRatio).rounded()) }
+    /// Estimated commission (tax is 0 today; the server uses the net amount actually received).
+    var commission: Double? { commissionRate.map { price * $0 } }
 }
 
 enum ProductSort: String, CaseIterable, Identifiable {
@@ -114,6 +146,9 @@ struct CartLine: Identifiable {
     var id: String { product.id }
 }
 
+/// Budget ranges offered on the request form (also the values the AI advisor returns).
+let budgetOptions = ["< RM 5k", "RM 5k–20k", "RM 20k–50k", "RM 50k+"]
+
 // MARK: - Custom requests
 
 enum ServiceType: String, CaseIterable, Identifiable {
@@ -147,7 +182,8 @@ enum Timeline: String, CaseIterable, Identifiable {
 struct CustomRequest: Identifiable, Hashable {
     let id: String
     var title: String
-    var client: String
+    /// Customer name when the viewer may read it (admin); nil otherwise.
+    var client: String?
     var agent: String?
     var type: ServiceType
     var budget: String
@@ -181,29 +217,39 @@ enum ProjectStatus: String, CaseIterable, Identifiable {
 struct Project: Identifiable, Hashable {
     let id: String
     var name: String
-    var client: String
+    /// Names are only present when RLS lets the viewer read that profile.
+    var client: String?
     var agent: String?
-    var manager: String
+    var manager: String?
     var value: Double
-    var commissionRate: Double
     var stage: ProjectStage
     var progress: Double
     var status: ProjectStatus
-    var due: Date
-    var commissionPaid: Bool
-    var start: Date = .now
+    var due: Date?
+    var start: Date?
+    var orderId: String?
     var developer = "Stellar Tech Studio"
-    var version = "0.1.0"
+    var version = "—"
     var size = "—"
-
-    var commission: Double { value * commissionRate }
+    /// Agent view: commission recorded for this project's order (so_commissions).
+    var commission: Double?
+    var commissionPaid = false
 }
 
 // MARK: - Agent & admin
 
+/// so_leads.status
 enum LeadTemperature: String {
-    case hot, warm, new
-    var titleKey: String { self == .new ? "status.new" : "lead.\(rawValue)" }
+    case hot = "qualified", warm = "contacted", new, converted, lost
+    var titleKey: String {
+        switch self {
+        case .hot: "lead.hot"
+        case .warm: "lead.warm"
+        case .new: "status.new"
+        case .converted: "lead.converted"
+        case .lost: "lead.lost"
+        }
+    }
 }
 
 struct Lead: Identifiable, Hashable {
@@ -211,17 +257,29 @@ struct Lead: Identifiable, Hashable {
     var name: String
     var company: String
     var temperature: LeadTemperature
-    var value: Double
 }
 
+/// so_approvals.kind
 enum ApprovalKind: String {
-    case agent, refund, quote
-    var titleKey: String { "approval.\(rawValue)" }
+    case agent = "agent_application", role = "role_change", payout = "commission_payout", refund, quote = "quotation", other
+    var titleKey: String {
+        switch self {
+        case .agent: "approval.agent"
+        case .role: "approval.role"
+        case .payout: "approval.payout"
+        case .refund: "approval.refund"
+        case .quote: "approval.quote"
+        case .other: "approval.other"
+        }
+    }
     var symbol: String {
         switch self {
         case .agent: "person.badge.plus"
+        case .role: "person.2"
+        case .payout: "banknote"
         case .refund: "arrow.uturn.backward.circle"
         case .quote: "doc.text"
+        case .other: "square.grid.2x2"
         }
     }
 }
@@ -288,17 +346,16 @@ enum AppearanceMode: String, CaseIterable, Identifiable {
 enum AdTarget: Hashable {
     case product(String)
     case tab(AppTab)
+    case link(URL)
 }
 
+/// A row of so_banners (active only).
 struct AdBanner: Identifiable, Hashable {
     let id: String
-    var titleKey: String
-    var badgeKey: String
-    var symbol: String
-    /// Gradient stops (hex). Replaced by `imageURL` once ads come from the backend.
-    var colors: [UInt32]
-    var imageURL: URL? = nil
-    var target: AdTarget
+    var titles: Localized
+    var imageURL: URL?
+    var target: AdTarget?
+    var title: String { titles.current }
 }
 
 // MARK: - Account
@@ -324,13 +381,84 @@ struct UserProfile: Codable, Equatable {
     var phone: String
 }
 
+// MARK: - Orders, invoices, commissions
+
+/// so_orders.status
+enum OrderStatus: String {
+    case pendingPayment = "pending_payment", paid, partiallyPaid = "partially_paid", failed, cancelled, refunded
+    var titleKey: String { "order.status.\(rawValue)" }
+}
+
+struct OrderItem: Hashable {
+    let sku: String
+    let names: Localized
+    let quantity: Int
+    let unitPriceSen: Int
+}
+
+struct Order: Identifiable, Hashable {
+    let id: String
+    let orderNo: String
+    let status: OrderStatus
+    let paymentStage: String
+    let contractTotalSen: Int
+    let amountDueSen: Int
+    let amountPaidSen: Int
+    let createdAt: Date
+    let items: [OrderItem]
+}
+
+struct Invoice: Identifiable, Hashable {
+    let id: String
+    let invoiceNo: String
+    let orderId: String
+    let totalPaidSen: Int
+    let paymentStage: String
+    let status: String
+    let issuerName: String
+    let issuerRegNo: String
+    let issuedAt: Date
+}
+
+/// so_commissions.status
+enum CommissionStatus: String {
+    case pending, available, approved, paid, reversed
+    var titleKey: String { "wallet.\(rawValue)" }
+}
+
+struct Commission: Identifiable, Hashable {
+    let id: String
+    let sourceId: String
+    let sku: String?
+    let commissionSen: Int
+    let status: CommissionStatus
+    let earnedAt: Date
+    let coolingOffUntil: Date
+}
+
+/// so_agent_commission_balances (one row per agent).
+struct CommissionBalance: Hashable {
+    var pendingSen = 0
+    var availableSen = 0
+    var approvedSen = 0
+    var paidSen = 0
+    var thresholdSen = 10_000
+    var canRequestPayout = false
+}
+
 // MARK: - Notifications
 
+/// so_notifications: only i18n keys + params are stored; text is resolved on display.
 struct AppNotification: Identifiable, Hashable {
     let id: String
     var symbol: String
-    /// Already-localized text (built from catalog keys when created).
-    var text: String
+    var titleKey: String
+    var bodyKey: String?
+    /// Positional arguments for the body: order number, formatted amount.
+    var args: [String]
     var date: Date
     var isRead = false
+
+    var title: String { L(titleKey) }
+    var body: String? { bodyKey.map { key in String(format: L(key), locale: .current, arguments: args.map { $0 as CVarArg }) } }
 }

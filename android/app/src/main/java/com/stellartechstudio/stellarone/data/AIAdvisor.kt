@@ -1,13 +1,7 @@
 package com.stellartechstudio.stellarone.data
 
-import com.stellartechstudio.stellarone.BuildConfig
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.URL
 import java.util.UUID
 
 /** Structured brief the AI advisor keeps up to date while chatting. */
@@ -34,7 +28,7 @@ data class AIBrief(
 /** Client for the `custom-ai` Supabase Edge Function (Claude behind it). */
 object AIAdvisor {
     data class Turn(val fromUser: Boolean, val text: String, val id: String = UUID.randomUUID().toString())
-    data class Reply(val reply: String, val ready: Boolean, val brief: AIBrief)
+    data class Reply(val reply: String, val ready: Boolean, val brief: AIBrief, val consultationId: String?)
 
     sealed class Error : Exception() {
         data object NotConfigured : Error()
@@ -42,40 +36,32 @@ object AIAdvisor {
         data object Server : Error()
     }
 
+    /** Version of the AI notice shown on the advisor page; recorded with the consultation. */
+    const val DISCLAIMER_VERSION = "2026-12-v1"
+
     private val timelines = mapOf("1m" to Timeline.ONE_MONTH, "3m" to Timeline.THREE_MONTHS, "flex" to Timeline.FLEXIBLE)
     private val services = mapOf("app" to ServiceType.APP, "web" to ServiceType.WEB, "system" to ServiceType.SYSTEM, "design" to ServiceType.DESIGN)
 
-    suspend fun send(turns: List<Turn>, locale: String): Reply = withContext(Dispatchers.IO) {
+    /** Sends the conversation with the user's JWT; [consultationId] continues the stored consultation. */
+    suspend fun send(api: SupabaseApi, turns: List<Turn>, locale: String, consultationId: String?): Reply {
         // The local greeting is not part of the model's conversation.
         val conversation = turns.dropWhile { !it.fromUser }
         val body = JSONObject()
             .put("locale", locale)
+            .put("disclaimerVersion", DISCLAIMER_VERSION)
             .put("messages", JSONArray(conversation.map { JSONObject().put("role", if (it.fromUser) "user" else "assistant").put("content", it.text) }))
-        val connection = try {
-            (URL("${BuildConfig.SUPABASE_URL}/functions/v1/custom-ai").openConnection() as HttpURLConnection).apply {
-                requestMethod = "POST"
-                connectTimeout = 15_000
-                readTimeout = 60_000
-                doOutput = true
-                setRequestProperty("Content-Type", "application/json")
-                setRequestProperty("apikey", BuildConfig.SUPABASE_ANON_KEY)
-                setRequestProperty("Authorization", "Bearer ${BuildConfig.SUPABASE_ANON_KEY}")
-                outputStream.use { it.write(body.toString().toByteArray()) }
-            }
-        } catch (e: IOException) {
+        if (consultationId != null) body.put("consultationId", consultationId)
+        val (status, json) = try {
+            api.invoke("custom-ai", body, readTimeoutMs = 60_000)
+        } catch (e: SupabaseApi.Error.Network) {
             throw Error.Network
+        } catch (e: SupabaseApi.Error) {
+            throw Error.Server
         }
-        try {
-            val status = try { connection.responseCode } catch (e: IOException) { throw Error.Network }
-            val stream = if (status in 200..299) connection.inputStream else connection.errorStream
-            val json = runCatching { JSONObject(stream?.bufferedReader()?.use { it.readText() }.orEmpty()) }.getOrNull()
-            when {
-                status in 200..299 && json != null -> runCatching { parse(json) }.getOrElse { throw Error.Server }
-                json?.optString("error") == "ai_not_configured" -> throw Error.NotConfigured
-                else -> throw Error.Server
-            }
-        } finally {
-            connection.disconnect()
+        return when {
+            status in 200..299 && json != null -> runCatching { parse(json) }.getOrElse { throw Error.Server }
+            json?.optString("error") == "ai_not_configured" -> throw Error.NotConfigured
+            else -> throw Error.Server
         }
     }
 
@@ -98,6 +84,7 @@ object AIAdvisor {
                 features = features,
                 summary = b.getString("summary"),
             ),
+            consultationId = json.optString("consultationId").ifBlank { null },
         )
     }
 }

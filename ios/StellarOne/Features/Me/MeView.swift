@@ -5,6 +5,9 @@ struct MeView: View {
     @Environment(AppState.self) private var app
     @Environment(\.openURL) private var openURL
     @AppStorage(AppearanceMode.storageKey) private var appearance = AppearanceMode.system.rawValue
+    @State private var showDelete = false
+    @State private var deleting = false
+    @State private var deleteErrorKey: String?
 
     var body: some View {
         @Bindable var app = app
@@ -22,7 +25,7 @@ struct MeView: View {
                 Section {
                     ForEach(workspaceItems) { item in
                         NavigationLink {
-                            ComingSoonView(titleKey: item.titleKey, symbol: item.symbol)
+                            destination(for: item)
                         } label: {
                             MenuRow(titleKey: item.titleKey, symbol: item.symbol)
                         }
@@ -62,9 +65,7 @@ struct MeView: View {
                         MenuRow(titleKey: "me.notifications", symbol: "bell")
                     }
                     .tint(.green)
-                    NavigationLink {
-                        ComingSoonView(titleKey: "me.help", symbol: "questionmark.bubble")
-                    } label: {
+                    Link(destination: AppConfig.supportMailURL) {
                         MenuRow(titleKey: "me.help", symbol: "questionmark.bubble")
                     }
                 } header: {
@@ -72,21 +73,25 @@ struct MeView: View {
                 }
                 .listRowBackground(Palette.surface)
 
+                // App Store: legal links, support contact and the operating entity.
                 Section {
-                    Picker(selection: Binding(
-                        get: { app.currentRole },
-                        set: { app.signIn(as: $0) }
-                    )) {
-                        ForEach(Role.allCases) { role in
-                            Label(LocalizedStringKey(role.titleKey), systemImage: role.symbol).tag(role)
+                    Link(destination: AppConfig.privacyURL) { MenuRow(titleKey: "me.privacy", symbol: "hand.raised") }
+                    Link(destination: AppConfig.termsURL) { MenuRow(titleKey: "me.terms", symbol: "doc.plaintext") }
+                    Link(destination: AppConfig.accountDeletionURL) { MenuRow(titleKey: "me.deletion_info", symbol: "info.circle") }
+                    Link(destination: AppConfig.supportMailURL) {
+                        HStack {
+                            MenuRow(titleKey: "me.contact_support", symbol: "envelope")
+                            Spacer()
+                            Text(verbatim: AppConfig.supportEmail)
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
                         }
-                    } label: {
-                        MenuRow(titleKey: "me.switch_role", symbol: "arrow.triangle.2.circlepath")
                     }
-                    .pickerStyle(.menu)
-                    .tint(.secondary)
+                } header: {
+                    Text("me.legal")
                 } footer: {
                     VStack(spacing: 4) {
+                        Text(verbatim: "\(AppConfig.companyName) · SSM \(AppConfig.companySSM)")
                         Text("me.about")
                         Text(verbatim: L("me.version", AppConfig.version))
                     }
@@ -107,10 +112,39 @@ struct MeView: View {
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(.red)
+
+                    Button {
+                        deleteErrorKey = nil
+                        showDelete = true
+                    } label: {
+                        Text("me.delete_account")
+                            .font(.subheadline)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 44)
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.red)
                 }
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
             }
+            .alert(Text("delete.title"), isPresented: $showDelete) {
+                Button(role: .destructive) {
+                    deleteAccount()
+                } label: {
+                    Text("delete.confirm")
+                }
+                Button(role: .cancel) {} label: { Text("common.cancel") }
+            } message: {
+                Text("delete.message")
+            }
+            .alert(
+                Text(verbatim: deleteErrorKey.map { L($0) } ?? ""),
+                isPresented: Binding(get: { deleteErrorKey != nil }, set: { if !$0 { deleteErrorKey = nil } })
+            ) {
+                Button { deleteErrorKey = nil } label: { Text("common.done") }
+            }
+            .disabled(deleting)
             .monochromeList()
             .navigationTitle(Text("tab.me"))
             .navigationBarTitleDisplayMode(.inline)
@@ -149,17 +183,42 @@ struct MeView: View {
     }
 
     private var referralRow: some View {
-        let code = "STELLAR-DL88"
-        return HStack {
+        HStack {
             MenuRow(titleKey: "me.referral", symbol: "ticket")
             Spacer()
-            Text(verbatim: code)
+            Text(verbatim: app.referralCode ?? "—")
                 .font(.subheadline.monospaced())
                 .foregroundStyle(.secondary)
-            ShareLink(item: URL(string: AppConfig.referralBase + code)!) {
-                Image(systemName: "square.and.arrow.up")
+            if let code = app.referralCode, let url = URL(string: AppConfig.referralBase + code) {
+                ShareLink(item: url) {
+                    Image(systemName: "square.and.arrow.up")
+                }
+                .buttonStyle(.circleIcon(size: 32))
             }
-            .buttonStyle(.circleIcon(size: 32))
+        }
+    }
+
+    private func deleteAccount() {
+        deleting = true
+        Task {
+            let result = await app.deleteAccount()
+            deleting = false
+            switch result {
+            case .deleted: break
+            case .agentHasUnsettledCommissions: deleteErrorKey = "delete.agent_unsettled"
+            case .failed: deleteErrorKey = "common.error"
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func destination(for item: MenuItem) -> some View {
+        switch item.titleKey {
+        case "me.orders": OrdersView()
+        case "me.invoices": InvoicesView()
+        case "me.favorites": FavoritesView()
+        case "me.wallet": WalletView()
+        default: ComingSoonView(titleKey: item.titleKey, symbol: item.symbol)
         }
     }
 
@@ -168,9 +227,9 @@ struct MeView: View {
         case .customer:
             [MenuItem("me.orders", "bag"), MenuItem("me.favorites", "heart"), MenuItem("me.addresses", "mappin.and.ellipse"), MenuItem("me.invoices", "doc.text")]
         case .agent:
-            [MenuItem("me.clients", "person.2"), MenuItem("me.wallet", "wallet.pass"), MenuItem("me.performance", "chart.line.uptrend.xyaxis")]
+            [MenuItem("me.clients", "person.2"), MenuItem("me.orders", "bag"), MenuItem("me.wallet", "wallet.pass"), MenuItem("me.performance", "chart.line.uptrend.xyaxis")]
         case .admin:
-            [MenuItem("me.users", "person.3"), MenuItem("me.agents", "person.badge.shield.checkmark"), MenuItem("me.products", "shippingbox"), MenuItem("me.reports", "chart.pie")]
+            [MenuItem("me.users", "person.3"), MenuItem("me.orders", "bag"), MenuItem("me.invoices", "doc.text"), MenuItem("me.agents", "person.badge.shield.checkmark"), MenuItem("me.products", "shippingbox"), MenuItem("me.reports", "chart.pie")]
         }
     }
 

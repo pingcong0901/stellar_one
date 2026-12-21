@@ -2,89 +2,269 @@ import SwiftUI
 import Observation
 import UIKit
 
+/// App state backed by Supabase (Auth + so_* tables). Signed out = `role` is nil.
+/// The role comes from so_profiles.role (server-controlled), never from the client.
+@MainActor
 @Observable
 final class AppState {
-    private static let roleKey = "stellar.role"
+    let api = SupabaseAPI()
+    @ObservationIgnored private lazy var backend = Backend(api: api)
 
     /// nil = signed out.
-    var role: Role? {
-        didSet { UserDefaults.standard.set(role?.rawValue, forKey: Self.roleKey) }
-    }
+    private(set) var role: Role?
+    /// True while restoring a saved session at launch.
+    private(set) var restoring: Bool
+    private(set) var loading = false
+    /// Set when the last refresh failed (shown as a retry banner).
+    private(set) var loadFailed = false
     var selectedTab: AppTab = .home
 
-    var products = MockData.products
-    var projects = MockData.projects
-    var requests = MockData.requests
-    var approvals = MockData.approvals
+    var products: [Product] = []
+    var banners: [AdBanner] = []
+    var projects: [Project] = []
+    var requests: [CustomRequest] = []
+    var approvals: [Approval] = []
+    var orders: [Order] = []
+    var invoices: [Invoice] = []
+    var commissions: [Commission] = []
+    var leads: [Lead] = []
     var favorites: Set<String> = []
     var cart: [String: Int] = [:]
-    var notificationsEnabled = true
+    var commissionBalance = CommissionBalance()
+    var referralCode: String?
+    /// Agent: ids of assigned customers, and their names (readable by the agent under RLS).
+    var agentCustomers: [String] = []
+    var customerNames: [String: String] = [:]
+    var agentCount = 0
+
+    var notificationsEnabled = UserDefaults.standard.object(forKey: "stellar.notifications") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(notificationsEnabled, forKey: "stellar.notifications") }
+    }
     var profile = UserProfile(name: "", email: "", phone: "")
     var avatar: UIImage?
     var notifications: [AppNotification] = []
     /// Brief handed from the AI advisor to the request form.
     var customDraft: AIBrief?
+    /// AI consultation the current draft came from (linked to the submitted request).
+    var customDraftConsultation: String?
 
     init() {
-        if let raw = UserDefaults.standard.string(forKey: Self.roleKey) {
-            role = Role(rawValue: raw)
+        restoring = api.session != nil
+        api.onSignedOut = { [weak self] in self?.resetState() }
+        if api.session != nil {
+            Task { await restore() }
         }
-        loadAccount()
     }
 
     var currentRole: Role { role ?? .customer }
-    /// Demo identity used for role-scoped data (projects, requests).
-    var displayName: String { currentRole.demoName }
-    var firstName: String { String(profile.name.split(separator: " ").first ?? "") }
+    var userId: String? { api.session?.userId }
+    var firstName: String {
+        let first = String(profile.name.split(separator: " ").first ?? "")
+        return first.isEmpty ? String(profile.email.split(separator: "@").first ?? "") : first
+    }
 
     // MARK: Session
 
-    func signIn(as role: Role) {
+    enum AuthResult: Equatable { case signedIn, confirmEmail, failed(String?) }
+
+    private func restore() async {
+        defer { restoring = false }
+        do {
+            try await loadAccount()
+        } catch SupabaseAPI.Failure.signedOut {
+            resetState()
+        } catch {
+            // Offline at launch: keep the session, show the retry banner.
+            if role == nil { role = .customer }
+            loadFailed = true
+        }
+    }
+
+    func signIn(email: String, password: String) async -> AuthResult {
+        await authCall {
+            try await self.api.signIn(email: email.trimmingCharacters(in: .whitespaces), password: password)
+            try await self.loadAccount()
+            return .signedIn
+        }
+    }
+
+    func signUp(name: String, email: String, password: String) async -> AuthResult {
+        await authCall {
+            let session = try await self.api.signUp(email: email.trimmingCharacters(in: .whitespaces), password: password,
+                                                   fullName: name.trimmingCharacters(in: .whitespaces), locale: currentLanguage())
+            guard session != nil else { return .confirmEmail }
+            try await self.loadAccount()
+            return .signedIn
+        }
+    }
+
+    func recoverPassword(email: String) async -> Bool {
+        (try? await api.recoverPassword(email: email.trimmingCharacters(in: .whitespaces))) != nil
+    }
+
+    private func authCall(_ body: () async throws -> AuthResult) async -> AuthResult {
+        do {
+            return try await body()
+        } catch let failure as SupabaseAPI.Failure {
+            return .failed(failure.code)
+        } catch {
+            return .failed(nil)
+        }
+    }
+
+    func signOut() {
+        Task {
+            await api.signOut()
+            resetState()
+        }
+    }
+
+    private func resetState() {
+        role = nil
         selectedTab = .home
-        self.role = role
-        loadAccount()
+        products = []; banners = []; projects = []; requests = []; approvals = []
+        orders = []; invoices = []; commissions = []; leads = []; favorites = []; cart = [:]
+        notifications = []; agentCustomers = []
+        commissionBalance = CommissionBalance()
+        referralCode = nil
+        customerNames = [:]
+        profile = UserProfile(name: "", email: "", phone: "")
+        avatar = nil
+        customDraft = nil
+        customDraftConsultation = nil
+        loadFailed = false
     }
 
-    // MARK: Account (local until the backend is connected)
-
-    private var profileKey: String { "stellar.profile.\(currentRole.rawValue)" }
-
-    private var avatarURL: URL {
-        URL.documentsDirectory.appending(path: "avatar-\(currentRole.rawValue).jpg")
+    private func loadAccount() async throws {
+        guard let session = api.session else { throw SupabaseAPI.Failure.signedOut }
+        let me = try await backend.me(userId: session.userId)
+        profile = UserProfile(name: me?.name ?? "", email: session.email, phone: me?.phone ?? "")
+        avatar = (try? Data(contentsOf: avatarURL(session.userId))).flatMap(UIImage.init(data:))
+        role = me?.role ?? .customer
+        await refreshNow()
     }
 
-    private func loadAccount() {
-        if let data = UserDefaults.standard.data(forKey: profileKey),
-           let saved = try? JSONDecoder().decode(UserProfile.self, from: data) {
-            profile = saved
-        } else {
-            profile = UserProfile(name: currentRole.demoName, email: currentRole.demoEmail, phone: "+60 12-345 6789")
+    /// Reloads everything the current role can see.
+    func refresh() {
+        Task { await refreshNow() }
+    }
+
+    func refreshNow() async {
+        guard let uid = userId else { return }
+        let r = currentRole
+        loading = true
+        var failed = false
+        func load<T>(_ work: () async throws -> T) async -> T? {
+            do { return try await work() } catch { failed = true; return nil }
         }
-        avatar = (try? Data(contentsOf: avatarURL)).flatMap(UIImage.init(data:))
-        notifications = MockData.notifications(for: currentRole)
+
+        if let list = await load({ try await backend.products(includeInactive: r == .admin) }) {
+            var rates: [String: Double] = [:]
+            if r != .customer { rates = await load({ try await backend.commissionRates() }) ?? [:] }
+            products = list.map { product in
+                var p = product
+                p.commissionRate = rates[p.id]
+                return p
+            }
+        }
+        if let value = await load({ try await backend.banners() }) { banners = value }
+        if let value = await load({ try await backend.projects() }) { projects = value }
+        if let value = await load({ try await backend.requests() }) { requests = value }
+        if let value = await load({ try await backend.notifications() }) { notifications = value }
+        if let value = await load({ try await backend.orders() }) { orders = value }
+
+        switch r {
+        case .customer:
+            if let value = await load({ try await backend.cart() }) { cart = value }
+            if let value = await load({ try await backend.favorites() }) { favorites = value }
+            if let value = await load({ try await backend.invoices() }) { invoices = value }
+        case .agent:
+            if let value = await load({ try await backend.commissions() }) { commissions = value }
+            if let value = await load({ try await backend.commissionBalance(userId: uid) }) { commissionBalance = value }
+            if let value = await load({ try await backend.referralCode(userId: uid) }) { referralCode = value }
+            if let value = await load({ try await backend.agentCustomerIds(userId: uid) }) { agentCustomers = value }
+            let ids = agentCustomers
+            if let value = await load({ try await backend.profileNames(ids) }) { customerNames = value }
+            if let value = await load({ try await backend.leads() }) { leads = value }
+            attachCommissions()
+        case .admin:
+            if let value = await load({ try await backend.approvals() }) { approvals = value }
+            if let value = await load({ try await backend.agentCount() }) { agentCount = value }
+            if let value = await load({ try await backend.invoices() }) { invoices = value }
+        }
+        loading = false
+        loadFailed = failed
     }
 
-    func saveProfile(_ newValue: UserProfile) {
-        profile = newValue
-        if let data = try? JSONEncoder().encode(newValue) {
-            UserDefaults.standard.set(data, forKey: profileKey)
+    /// Agent project cards show the commission recorded for the project's order.
+    private func attachCommissions() {
+        let byOrder = Dictionary(grouping: commissions.filter { $0.status != .reversed }, by: \.sourceId)
+        projects = projects.map { project in
+            guard let orderId = project.orderId, let list = byOrder[orderId], !list.isEmpty else { return project }
+            var p = project
+            p.commission = Double(list.reduce(0) { $0 + $1.commissionSen }) / 100
+            p.commissionPaid = list.allSatisfy { $0.status == .paid }
+            return p
         }
     }
 
+    // MARK: Account
+
+    private func avatarURL(_ uid: String) -> URL {
+        URL.documentsDirectory.appending(path: "avatar-\(uid).jpg")
+    }
+
+    enum ProfileResult { case saved, emailConfirmationSent, failed }
+
+    func saveProfile(_ newValue: UserProfile) async -> ProfileResult {
+        guard let uid = userId else { return .failed }
+        do {
+            try await backend.updateProfile(userId: uid, name: newValue.name, phone: newValue.phone)
+            var result = ProfileResult.saved
+            if !newValue.email.isEmpty, newValue.email.lowercased() != profile.email.lowercased() {
+                // Supabase sends a confirmation link; the address changes once it is confirmed.
+                try await api.updateUser(["email": newValue.email])
+                result = .emailConfirmationSent
+            }
+            profile = UserProfile(name: newValue.name, email: profile.email, phone: newValue.phone)
+            return result
+        } catch {
+            return .failed
+        }
+    }
+
+    /// Stored privately on the device.
     func setAvatar(_ image: UIImage) {
+        guard let uid = userId else { return }
         avatar = image
         if let data = image.jpegData(compressionQuality: 0.85) {
-            try? data.write(to: avatarURL, options: .atomic)
+            try? data.write(to: avatarURL(uid), options: .atomic)
         }
     }
 
-    enum PasswordError: Error { case tooShort, mismatch }
+    enum PasswordError: Error { case tooShort, mismatch, wrongCurrent, failed }
 
-    /// Validates locally; the real update will call the auth backend.
-    func changePassword(current: String, new: String, confirm: String) -> PasswordError? {
+    /// Verifies the current password, then updates it through Supabase Auth. nil = success.
+    func changePassword(current: String, new: String, confirm: String) async -> PasswordError? {
         guard new.count >= 8 else { return .tooShort }
         guard new == confirm else { return .mismatch }
-        return nil
+        do {
+            guard try await api.verifyPassword(email: profile.email, password: current) else { return .wrongCurrent }
+            try await api.updateUser(["password": new])
+            return nil
+        } catch {
+            return .failed
+        }
+    }
+
+    func deleteAccount() async -> Backend.DeleteResult {
+        let result = await backend.deleteAccount()
+        if result == .deleted {
+            if let uid = userId { try? FileManager.default.removeItem(at: avatarURL(uid)) }
+            api.clearSession()
+            resetState()
+        }
+        return result
     }
 
     // MARK: Notifications
@@ -92,40 +272,60 @@ final class AppState {
     var unreadCount: Int { notifications.filter { !$0.isRead }.count }
 
     func markRead(_ notification: AppNotification) {
-        guard let i = notifications.firstIndex(where: { $0.id == notification.id }) else { return }
+        guard let i = notifications.firstIndex(where: { $0.id == notification.id }), !notifications[i].isRead else { return }
         notifications[i].isRead = true
+        Task { try? await backend.markRead([notification.id]) }
     }
 
     func markAllRead() {
+        let ids = notifications.filter { !$0.isRead }.map(\.id)
         for i in notifications.indices { notifications[i].isRead = true }
+        Task { try? await backend.markRead(ids) }
     }
 
-    func signOut() {
-        cart = [:]
-        role = nil
-    }
+    // MARK: Role-scoped data (rows are already filtered by RLS)
 
-    // MARK: Role-scoped data
+    var visibleProjects: [Project] { projects }
+    var visibleRequests: [CustomRequest] { requests }
 
-    var visibleProjects: [Project] {
-        switch currentRole {
-        case .admin: projects
-        case .agent: projects.filter { $0.agent == displayName }
-        case .customer: projects.filter { $0.client == displayName }
+    /// Admin KPIs from orders (amount actually received).
+    var paidOrders: [Order] { orders.filter { $0.amountPaidSen > 0 } }
+
+    func revenueByMonth(_ months: Int = 6) -> [RevenuePoint] {
+        let calendar = Calendar.current
+        let thisMonth = calendar.date(from: calendar.dateComponents([.year, .month], from: .now)) ?? .now
+        return (0..<months).reversed().map { back in
+            let start = calendar.date(byAdding: .month, value: -back, to: thisMonth) ?? thisMonth
+            let end = calendar.date(byAdding: .month, value: 1, to: start) ?? start
+            let total = paidOrders.filter { $0.createdAt >= start && $0.createdAt < end }.reduce(0) { $0 + $1.amountPaidSen }
+            return RevenuePoint(month: start, amount: Double(total) / 100)
         }
     }
 
-    var visibleRequests: [CustomRequest] {
-        switch currentRole {
-        case .admin: requests
-        case .agent: requests.filter { $0.agent == displayName }
-        case .customer: requests.filter { $0.client == displayName }
-        }
+    var commissionThisMonth: Double {
+        let calendar = Calendar.current
+        let total = commissions
+            .filter { $0.status != .reversed && calendar.isDate($0.earnedAt, equalTo: .now, toGranularity: .month) }
+            .reduce(0) { $0 + $1.commissionSen }
+        return Double(total) / 100
     }
 
-    // MARK: Cart
+    var leadConversion: Double {
+        leads.isEmpty ? 0 : Double(leads.filter { $0.temperature == .converted }.count) / Double(leads.count)
+    }
 
-    var cartCount: Int { cart.values.reduce(0, +) }
+    /// Admin feed: latest orders and requests.
+    var activities: [Activity] {
+        let fromOrders = orders.prefix(10).map {
+            Activity(id: $0.id, kind: $0.amountPaidSen > 0 ? .payment : .order, argument: $0.orderNo, date: $0.createdAt)
+        }
+        let fromRequests = requests.prefix(10).map { Activity(id: $0.id, kind: .request, argument: $0.title, date: $0.date) }
+        return Array((fromOrders + fromRequests).sorted { $0.date > $1.date }.prefix(6))
+    }
+
+    // MARK: Cart (so_cart_items)
+
+    var cartCount: Int { cartLines.reduce(0) { $0 + $1.quantity } }
 
     var cartLines: [CartLine] {
         products.compactMap { product in
@@ -134,63 +334,84 @@ final class AppState {
         }
     }
 
-    var cartTotal: Double {
-        cartLines.reduce(0) { $0 + $1.product.price * Double($1.quantity) }
-    }
+    var cartTotalSen: Int { cartLines.reduce(0) { $0 + $1.product.priceSen * $1.quantity } }
+    /// What checkout charges now: full price, or 50% deposit for RM3,888+ items (the server recomputes it).
+    var cartDueNowSen: Int { cartLines.reduce(0) { $0 + $1.product.dueNowSen * $1.quantity } }
 
     func addToCart(_ product: Product) {
-        cart[product.id, default: 0] += 1
+        setQuantity((cart[product.id] ?? 0) + 1, for: product)
     }
 
     func setQuantity(_ quantity: Int, for product: Product) {
-        cart[product.id] = quantity > 0 ? quantity : nil
+        let q = min(max(quantity, 0), 99)
+        cart[product.id] = q > 0 ? q : nil
+        guard let uid = userId else { return }
+        Task { try? await backend.setCartQuantity(userId: uid, sku: product.id, quantity: q) }
     }
 
+    /// After a successful payment: the order now exists server-side, so empty the cart and reload orders.
     func checkout() {
         cart = [:]
+        guard let uid = userId else { return }
+        Task {
+            try? await backend.clearCart(userId: uid)
+            await refreshNow()
+        }
     }
 
     func toggleFavorite(_ product: Product) {
-        if favorites.contains(product.id) {
-            favorites.remove(product.id)
-        } else {
-            favorites.insert(product.id)
-        }
+        let favorite = !favorites.contains(product.id)
+        if favorite { favorites.insert(product.id) } else { favorites.remove(product.id) }
+        guard let uid = userId else { return }
+        Task { try? await backend.setFavorite(userId: uid, sku: product.id, favorite: favorite) }
     }
 
     // MARK: Admin
 
-    func upsert(_ product: Product) {
-        if let index = products.firstIndex(where: { $0.id == product.id }) {
-            products[index] = product
-        } else {
-            products.insert(product, at: 0)
+    func saveProduct(_ product: Product, isNew: Bool) async -> Bool {
+        do {
+            try await backend.saveProduct(product, isNew: isNew)
+            await refreshNow()
+            return true
+        } catch {
+            return false
         }
     }
 
-    func resolve(_ approval: Approval) {
+    func resolve(_ approval: Approval, approve: Bool) {
+        guard let uid = userId else { return }
         approvals.removeAll { $0.id == approval.id }
+        Task {
+            do { try await backend.decideApproval(id: approval.id, userId: uid, approve: approve) } catch { await refreshNow() }
+        }
     }
 
     func setStatus(_ status: RequestStatus, for request: CustomRequest) {
-        guard let index = requests.firstIndex(where: { $0.id == request.id }) else { return }
-        requests[index].status = status
+        if let index = requests.firstIndex(where: { $0.id == request.id }) { requests[index].status = status }
+        Task {
+            do { try await backend.setRequestStatus(id: request.id, status: status) } catch { await refreshNow() }
+        }
     }
 
     // MARK: Custom requests
 
-    func submitRequest(type: ServiceType, budget: String, details: String, client: String?) {
-        let title = details.split(whereSeparator: \.isNewline).first.map { String($0) } ?? details
-        let request = CustomRequest(
-            id: UUID().uuidString,
-            title: String(title.prefix(40)),
-            client: (client?.isEmpty == false ? client : nil) ?? displayName,
-            agent: currentRole == .agent ? displayName : nil,
-            type: type,
-            budget: budget,
-            status: .new,
-            date: .now
-        )
-        requests.insert(request, at: 0)
+    /// `customerId` is required for agents (one of `agentCustomers`). Returns false when the server rejects it.
+    func submitRequest(type: ServiceType, budget: String, timeline: Timeline?, details: String, customerId: String?) async -> Bool {
+        guard let uid = userId else { return false }
+        let firstLine = details.split(whereSeparator: \.isNewline).first.map(String.init) ?? details
+        let title = String(firstLine.prefix(80))
+        do {
+            try await backend.submitRequest(userId: uid, role: currentRole, customerId: customerId,
+                                            title: title.isEmpty ? "—" : title, type: type, budget: budget, timeline: timeline,
+                                            details: details, consultationId: customDraftConsultation)
+            customDraftConsultation = nil
+            if let value = try? await backend.requests() { requests = value }
+            return true
+        } catch {
+            return false
+        }
     }
 }
+
+/// Fallback label for an assigned customer whose profile has no name yet.
+func customerLabel(_ id: String) -> String { "#" + id.prefix(8).uppercased() }

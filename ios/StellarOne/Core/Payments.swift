@@ -1,12 +1,16 @@
 import Foundation
 import StripePaymentSheet
 
-/// Talks to the `stripe-payment-sheet` Supabase Edge Function, which creates the
-/// PaymentIntent with the secret key and prices the cart on the server.
+/// Talks to the `stripe-payment-sheet` Supabase Edge Function with the signed-in user's JWT.
+/// Only sku + quantity are sent: the server prices the cart from so_products, creates the
+/// pending order and the PaymentIntent. The app never sends amounts.
 enum Payments {
     struct Session: Decodable {
         let paymentIntent: String
         let publishableKey: String
+        let orderNo: String?
+        let amount: Int?
+        let paymentStage: String?
     }
 
     enum Failure: Error {
@@ -27,31 +31,20 @@ enum Payments {
     /// Deep link Stripe returns to after bank / wallet redirects (FPX, GrabPay…).
     static let returnURL = "stellarone://stripe-redirect"
 
-    static func createSession(lines: [CartLine], email: String?) async throws -> Session {
-        var request = URLRequest(url: AppConfig.supabaseURL.appending(path: "functions/v1/stripe-payment-sheet"))
-        request.httpMethod = "POST"
-        request.timeoutInterval = 20
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue(AppConfig.supabaseAnonKey, forHTTPHeaderField: "apikey")
-        request.setValue("Bearer \(AppConfig.supabaseAnonKey)", forHTTPHeaderField: "Authorization")
-        var body: [String: Any] = [
-            "items": lines.map { ["id": $0.product.id, "quantity": $0.quantity] },
-        ]
-        if let email, !email.isEmpty { body["email"] = email }
-        request.httpBody = try JSONSerialization.data(withJSONObject: body)
-
-        let data: Data
-        let response: URLResponse
+    static func createSession(api: SupabaseAPI, lines: [CartLine]) async throws -> Session {
+        let body: [String: Any] = ["items": lines.map { ["sku": $0.product.id, "quantity": $0.quantity] as [String: Any] }]
+        let result: (status: Int, data: Data)
         do {
-            (data, response) = try await URLSession.shared.data(for: request)
-        } catch {
+            result = try await api.invoke("stripe-payment-sheet", body: body)
+        } catch SupabaseAPI.Failure.network {
             throw Failure.network
+        } catch {
+            throw Failure.server(nil)
         }
-        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-        if (200..<300).contains(status), let session = try? JSONDecoder().decode(Session.self, from: data) {
+        if (200..<300).contains(result.status), let session = try? JSONDecoder().decode(Session.self, from: result.data) {
             return session
         }
-        let code = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["error"] as? String
+        let code = (try? JSONSerialization.jsonObject(with: result.data) as? [String: Any])?["error"] as? String
         throw code == "stripe_not_configured" ? Failure.notConfigured : Failure.server(code)
     }
 

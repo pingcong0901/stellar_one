@@ -54,7 +54,10 @@ import androidx.compose.ui.unit.dp
 import com.stellartechstudio.stellarone.R
 import com.stellartechstudio.stellarone.data.AppViewModel
 import com.stellartechstudio.stellarone.data.CustomRequest
-import com.stellartechstudio.stellarone.data.MockData
+import com.stellartechstudio.stellarone.data.BUDGETS
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.remember
 import com.stellartechstudio.stellarone.data.RequestStatus
 import com.stellartechstudio.stellarone.data.Role
 import com.stellartechstudio.stellarone.data.ServiceType
@@ -157,7 +160,7 @@ private fun LazyListScope.requestItems(vm: AppViewModel, list: List<CustomReques
 @Composable
 private fun RequestForm(vm: AppViewModel, forAgent: Boolean) {
     var type by rememberSaveable { mutableStateOf(ServiceType.APP) }
-    var budget by rememberSaveable { mutableStateOf(MockData.budgets[1]) }
+    var budget by rememberSaveable { mutableStateOf(BUDGETS[1]) }
     var timeline by rememberSaveable { mutableStateOf(Timeline.THREE_MONTHS) }
     var client by rememberSaveable { mutableStateOf("") }
     var details by rememberSaveable { mutableStateOf("") }
@@ -171,14 +174,17 @@ private fun RequestForm(vm: AppViewModel, forAgent: Boolean) {
     LaunchedEffect(vm.customDraft) {
         val draft = vm.customDraft ?: return@LaunchedEffect
         type = draft.service
-        if (draft.budget in MockData.budgets) budget = draft.budget
+        if (draft.budget in BUDGETS) budget = draft.budget
         timeline = draft.timeline
         details = draft.details(mustLabel, niceLabel)
         filledByAI = true
         vm.customDraft = null
     }
     val haptics = LocalHapticFeedback.current
-    val canSubmit = details.isNotBlank() && (!forAgent || client.isNotBlank())
+    val scope = rememberCoroutineScope()
+    var sending by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
+    val canSubmit = !sending && details.isNotBlank() && (!forAgent || client.isNotBlank())
 
     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
         if (filledByAI) {
@@ -204,7 +210,7 @@ private fun RequestForm(vm: AppViewModel, forAgent: Boolean) {
         }
 
         Field(stringResource(R.string.custom_budget)) {
-            SegmentedBar(MockData.budgets, budget, { budget = it }) { it }
+            SegmentedBar(BUDGETS, budget, { budget = it }) { it }
         }
 
         Field(stringResource(R.string.custom_timeline)) {
@@ -212,8 +218,17 @@ private fun RequestForm(vm: AppViewModel, forAgent: Boolean) {
         }
 
         if (forAgent) {
+            // Agents submit for a customer assigned to them (RLS checks so_agent_customers).
             Field(stringResource(R.string.custom_client)) {
-                CapsuleField(client, { client = it }, stringResource(R.string.custom_client))
+                if (vm.agentCustomers.isEmpty()) {
+                    Text("—", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(vm.agentCustomers) { id ->
+                            Chip(vm.customerNames[id] ?: customerLabel(id), client == id, { client = id })
+                        }
+                    }
+                }
             }
         }
 
@@ -240,15 +255,25 @@ private fun RequestForm(vm: AppViewModel, forAgent: Boolean) {
             enabled = canSubmit,
             onClick = {
                 focus.clearFocus()
-                vm.submitRequest(type, budget, details, if (forAgent) client else null)
-                filledByAI = false
-                details = ""
-                client = ""
-                submitted = true
-                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                sending = true
+                failed = false
+                scope.launch {
+                    val ok = vm.submitRequest(type, budget, timeline, details, if (forAgent) client else null)
+                    sending = false
+                    if (ok) {
+                        filledByAI = false
+                        details = ""
+                        client = ""
+                        submitted = true
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    } else {
+                        failed = true
+                    }
+                }
             },
             modifier = Modifier.fillMaxWidth(),
         )
+        if (failed) Text(stringResource(R.string.common_error), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
     }
 
     if (submitted) {
@@ -300,7 +325,7 @@ private fun RequestCard(vm: AppViewModel, request: CustomRequest, admin: Boolean
             IconCircle(request.type.icon)
             Column(Modifier.weight(1f).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(request.title, style = MaterialTheme.typography.titleSmall)
-                Text("${request.client} · ${request.budget}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(listOfNotNull(request.client, request.budget.ifBlank { null }).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(Format.date(request.date), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f))
             }
             StatusBadge(stringResource(request.status.title), request.status.color())
@@ -323,3 +348,6 @@ private fun RequestCard(vm: AppViewModel, request: CustomRequest, admin: Boolean
         }
     }
 }
+
+/** Fallback label for an assigned customer whose profile has no name yet. */
+fun customerLabel(id: String) = "#" + id.take(8).uppercase()

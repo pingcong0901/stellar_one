@@ -13,7 +13,7 @@ Stellar Tech Studio 官方商业 App · iOS + Android 原生双端
 
 ## 角色与页面
 
-一个 App、三种角色、五大页面。登录时选择角色（演示模式），每个页面按角色显示不同内容：
+一个 App、三种角色、五大页面。用邮箱 + 密码登录 / 注册（Supabase Auth），角色由服务端 `so_profiles.role` 决定（新注册一律是客户，代理 / 管理员由管理员在后台设置），每个页面按角色显示不同内容：
 
 | 页面 | 客户 Customer | 代理 Agent | 管理员 Admin |
 |---|---|---|---|
@@ -25,9 +25,12 @@ Stellar Tech Studio 官方商业 App · iOS + Android 原生双端
 
 首页右上角为通知中心（未读角标、全部已读），右下角悬浮圆形客服按钮。「我」顶部为可点击的个人卡片（头像、名称、邮箱、角色、会员），进入个人资料可更换头像、名称、邮箱、手机号和密码。
 
-「我」页面另有：语言、外观（跟随系统 / 浅色 / 深色）、通知、帮助、切换角色（演示）、退出登录。
+「我」页面另有：语言、外观（跟随系统 / 浅色 / 深色）、通知、帮助（邮件客服）、法律与支持（隐私政策、服务条款、账号删除说明、客服邮箱、STELLAR TECH STUDIO · SSM 202603215560）、退出登录、**删除账号**（应用内，调用 Edge Function `delete-account`）。
 
-> 目前数据为演示数据（`MockData`），尚未接入后端；`AppState`（iOS）/ `AppViewModel`（Android）是将来接入 API 的位置。
+> 数据全部来自 Supabase 的 `so_*` 表（RLS 按角色隔离），生产代码里没有演示数据。
+> 客户端是轻量 REST 封装，没有引入新依赖：iOS `Core/Supabase.swift` + `Core/Backend.swift`（会话存 Keychain），
+> Android `data/SupabaseApi.kt` + `data/Backend.kt`（会话存私有 SharedPreferences，已排除备份）。
+> `AppState`（iOS）/ `AppViewModel`（Android）持有页面状态。Android 截图测试用的假数据只在 `src/test`（`PreviewData.kt`）。
 
 ## 目录
 
@@ -58,7 +61,7 @@ cd android && ./gradlew assembleDebug
 
 购物车「去结算」调用原生 Stripe PaymentSheet（iOS：`StripePaymentSheet` SPM 包；Android：`com.stripe:stripe-android`）。
 
-流程：App（已登录）只把商品 sku 和数量发给 Supabase Edge Function `stripe-payment-sheet`（`supabase/functions/`）→ 函数按数据库 `so_products` 的价格计算应收金额（MYR，RM3,888 及以上商品收 50% 订金），创建 `pending_payment` 订单，再用 Stripe 密钥创建 PaymentIntent → App 弹出 Stripe 支付页（银行卡、FPX、GrabPay 等，以 Stripe 后台开启的为准）→ Stripe 回调 `stripe-webhook`（验签、幂等）把订单改为已付款、开发票、发通知、计提代理佣金。订单状态只由 webhook 修改，App 的支付回调不改单。
+流程：App（已登录，请求带用户 JWT）只把商品 sku 和数量发给 Supabase Edge Function `stripe-payment-sheet`（`supabase/functions/`）→ 函数按数据库 `so_products` 的价格计算应收金额（MYR，RM3,888 及以上商品收 50% 订金），创建 `pending_payment` 订单，再用 Stripe 密钥创建 PaymentIntent → App 弹出 Stripe 支付页（银行卡、FPX、GrabPay 等，以 Stripe 后台开启的为准）→ Stripe 回调 `stripe-webhook`（验签、幂等）把订单改为已付款、开发票、发通知、计提代理佣金。订单状态只由 webhook 修改，App 的支付回调不改单。
 
 启用方法：在 Supabase › Edge Functions › Secrets 添加
 
@@ -68,13 +71,15 @@ cd android && ./gradlew assembleDebug
 | `STRIPE_PUBLISHABLE_KEY` | `pk_test_…`（上线时换成 `pk_live_…`） |
 | `STRIPE_WEBHOOK_SECRET` | `whsec_…`（Stripe Dashboard › Webhooks 新建 endpoint `…/functions/v1/stripe-webhook`，事件 `payment_intent.succeeded`、`payment_intent.payment_failed`、`charge.refunded`） |
 
+商品页和购物车标注「价格已含税（目前不收 SST）」，RM3,000 及以下全款、RM3,888 及以上收 50% 订金（购物车显示「本次应付」）。支付成功后购物车清空、订单出现在「我 › 我的订单」，发票在「我 › 发票」。
+
 未配置时，App 会提示「在线支付暂未开通」。密钥只保存在 Supabase，不进入 App 和代码仓库。商品价格只在数据库 `so_products` 里维护，函数不再有硬编码价格。
 
 ## AI 需求顾问（Claude）
 
 「定制」页顶部的「不确定要做什么？」进入 AI 对话：客户描述想法，AI 追问关键问题、建议功能，并实时整理一份需求建议（服务类型、预算、工期、必需/可选功能、摘要）。点「填入需求表单」即可自动填好表单，客户确认后提交。代理也可代客户使用。
 
-后端为 Supabase Edge Function `custom-ai`（`supabase/functions/custom-ai/`），用 Claude（`claude-opus-5-5`，结构化输出）生成回复与需求建议；API 密钥只放在服务端。启用方法：在 Supabase › Edge Functions › Secrets 添加 `ANTHROPIC_API_KEY`（在 Claude Console › API Keys 创建）。未配置时 App 提示「AI 顾问暂未开通」。
+后端为 Supabase Edge Function `custom-ai`（`supabase/functions/custom-ai/`），用 Claude（`claude-opus-5-5`，结构化输出）生成回复与需求建议；API 密钥只放在服务端。请求带用户 JWT 和 `consultationId`（同一次对话续写），页面顶部常驻第三方 AI 免责声明（`ai.disclaimer`）。启用方法：在 Supabase › Edge Functions › Secrets 添加 `ANTHROPIC_API_KEY`（在 Claude Console › API Keys 创建）。未配置时 App 提示「AI 顾问暂未开通」。
 
 ## TestFlight
 

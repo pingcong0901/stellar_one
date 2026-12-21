@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.stellartechstudio.stellarone.R
 import com.stellartechstudio.stellarone.data.AdBanner
+import com.stellartechstudio.stellarone.ui.components.RemoteImage
 import com.stellartechstudio.stellarone.ui.theme.Dimens
 import kotlinx.coroutines.delay
 
@@ -74,37 +75,31 @@ private fun AdBannerCard(ad: AdBanner, onClick: () -> Unit) {
         Modifier
             .fillMaxSize()
             .clip(shape)
-            .background(Brush.linearGradient(ad.colors.map { Color(it) }))
+            .background(Brush.linearGradient(listOf(Color(0xFF05060F), Color(0xFF1B1446))))
             .clickable(onClick = onClick),
     ) {
-        Icon(
-            ad.icon,
-            null,
-            tint = Color.White.copy(alpha = 0.14f),
-            modifier = Modifier.align(Alignment.CenterEnd).size(130.dp).offset(x = 8.dp, y = 18.dp),
-        )
-        Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(
-                stringResource(ad.badge),
-                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                color = Color(0xFF1A1300),
-                modifier = Modifier.clip(CircleShape).background(Color(0xFFF2C14E)).padding(horizontal = 10.dp, vertical = 4.dp),
-            )
-            Text(
-                stringResource(ad.title),
-                style = MaterialTheme.typography.headlineSmall,
-                color = Color.White,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth(0.8f),
-            )
-            Row(
-                Modifier.clip(CircleShape).background(Color.White).height(36.dp).padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(stringResource(R.string.ad_cta), style = MaterialTheme.typography.labelLarge, color = Color.Black)
-                Spacer(Modifier.width(6.dp))
-                Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, Modifier.size(16.dp), tint = Color.Black)
+        RemoteImage(ad.imageUrl, Modifier.fillMaxSize())
+        if (ad.title.isNotBlank()) {
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.55f)))))
+            Column(Modifier.align(Alignment.BottomStart).padding(22.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    ad.title,
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = Color.White,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth(0.85f),
+                )
+                if (ad.target != null) {
+                    Row(
+                        Modifier.clip(CircleShape).background(Color.White).height(36.dp).padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(stringResource(R.string.ad_cta), style = MaterialTheme.typography.labelLarge, color = Color.Black)
+                        Spacer(Modifier.width(6.dp))
+                        Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, Modifier.size(16.dp), tint = Color.Black)
+                    }
+                }
             }
         }
     }

@@ -32,6 +32,7 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -103,10 +104,11 @@ fun AIAdvisorScreen(vm: AppViewModel, onBack: () -> Unit) {
     var input by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<Int?>(null) }
+    var consultationId by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
     val haptics = LocalHapticFeedback.current
-    val locale = LocalConfiguration.current.locales[0].toLanguageTag()
+    val locale = com.stellartechstudio.stellarone.data.currentLanguage()
     val starters = listOf(R.string.ai_starter1, R.string.ai_starter2, R.string.ai_starter3).map { stringResource(it) }
 
     fun send(raw: String) {
@@ -119,7 +121,8 @@ fun AIAdvisorScreen(vm: AppViewModel, onBack: () -> Unit) {
         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         scope.launch {
             try {
-                val reply = AIAdvisor.send(turns.toList(), locale)
+                val reply = AIAdvisor.send(vm.api, turns.toList(), locale, consultationId)
+                consultationId = reply.consultationId ?: consultationId
                 turns += AIAdvisor.Turn(fromUser = false, text = reply.reply)
                 brief = reply.brief
                 ready = reply.ready
@@ -148,7 +151,7 @@ fun AIAdvisorScreen(vm: AppViewModel, onBack: () -> Unit) {
                 stringResource(R.string.ai_restart),
                 {
                     turns.clear(); turns += AIAdvisor.Turn(fromUser = false, text = greeting)
-                    brief = null; ready = false; error = null; input = ""
+                    brief = null; ready = false; error = null; input = ""; consultationId = null
                 },
                 size = 40.dp,
                 modifier = Modifier.padding(end = 8.dp),
@@ -168,6 +171,21 @@ fun AIAdvisorScreen(vm: AppViewModel, onBack: () -> Unit) {
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            // Third-party AI notice, always visible at the top of the conversation.
+            item(key = "disclaimer") {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainer)
+                        .padding(12.dp),
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    Icon(Icons.Rounded.Info, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.size(8.dp))
+                    Text(stringResource(R.string.ai_disclaimer), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
             items(turns, key = { it.id }) { Bubble(it) }
             if (turns.size == 1) {
                 item {
@@ -200,6 +218,7 @@ fun AIAdvisorScreen(vm: AppViewModel, onBack: () -> Unit) {
                     AnimatedVisibility(visible = true, enter = fadeIn() + slideInVertically { it / 3 }) {
                         BriefCard(current) {
                             vm.customDraft = current
+                            vm.customDraftConsultation = consultationId
                             onBack()
                         }
                     }

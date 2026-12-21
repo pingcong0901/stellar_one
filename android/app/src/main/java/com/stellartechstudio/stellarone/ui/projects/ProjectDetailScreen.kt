@@ -62,6 +62,7 @@ import com.stellartechstudio.stellarone.ui.theme.Dimens
 @Composable
 fun ProjectDetailScreen(vm: AppViewModel, projectId: String, onBack: () -> Unit) {
     val project = vm.project(projectId)
+    val context = androidx.compose.ui.platform.LocalContext.current
     DetailScaffold(
         title = project?.name.orEmpty(),
         onBack = onBack,
@@ -69,7 +70,7 @@ fun ProjectDetailScreen(vm: AppViewModel, projectId: String, onBack: () -> Unit)
             if (project != null && vm.currentRole != Role.ADMIN && project.status != ProjectStatus.COMPLETED) {
                 PrimaryButton(
                     stringResource(R.string.projects_contact_pm),
-                    onClick = {},
+                    onClick = { com.stellartechstudio.stellarone.ui.login.sendEmail(context, com.stellartechstudio.stellarone.data.Links.SUPPORT_EMAIL) },
                     icon = Icons.AutoMirrored.Rounded.Chat,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -106,8 +107,8 @@ private fun Header(project: Project) {
         ProgressRing(project.progress)
         Column(Modifier.padding(start = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             StatusBadge(stringResource(project.status.title), project.status.color())
-            DateLine(Icons.Rounded.PlayCircleOutline, stringResource(R.string.projects_start, Format.date(project.start)))
-            DateLine(Icons.Rounded.Flag, stringResource(R.string.projects_due, Format.date(project.due)))
+            DateLine(Icons.Rounded.PlayCircleOutline, stringResource(R.string.projects_start, project.start?.let { Format.date(it) } ?: "—"))
+            DateLine(Icons.Rounded.Flag, stringResource(R.string.projects_due, project.due?.let { Format.date(it) } ?: "—"))
         }
     }
 }
@@ -161,11 +162,11 @@ private fun ProgressRing(value: Float) {
 @Composable
 private fun Info(project: Project, role: Role) {
     val rows = buildList {
-        add(R.string.projects_client to project.client)
-        add(R.string.projects_manager to project.manager)
+        project.client?.let { add(R.string.projects_client to it) }
+        add(R.string.projects_manager to (project.manager ?: project.developer))
         if (role != Role.CUSTOMER && project.agent != null) add(R.string.role_agent to project.agent)
         add(R.string.projects_value to Format.money(project.value))
-        if (role == Role.AGENT) add(R.string.projects_commission to Format.money(project.commission))
+        if (role == Role.AGENT) add(R.string.projects_commission to (project.commission?.let { Format.money(it) } ?: "—"))
     }
     AppCard(padding = 4.dp) {
         rows.forEachIndexed { index, (label, value) ->

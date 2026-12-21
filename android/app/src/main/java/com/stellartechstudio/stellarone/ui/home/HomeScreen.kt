@@ -59,7 +59,7 @@ import com.stellartechstudio.stellarone.R
 import com.stellartechstudio.stellarone.data.AdTarget
 import com.stellartechstudio.stellarone.data.AppTab
 import com.stellartechstudio.stellarone.data.AppViewModel
-import com.stellartechstudio.stellarone.data.MockData
+import com.stellartechstudio.stellarone.data.Links
 import com.stellartechstudio.stellarone.data.Project
 import com.stellartechstudio.stellarone.data.ProjectStatus
 import com.stellartechstudio.stellarone.data.Role
@@ -82,6 +82,7 @@ import com.stellartechstudio.stellarone.ui.theme.LocalStatusColors
 
 @Composable
 fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
+    val context = LocalContext.current
     TabScaffold(
         title = stringResource(
             R.string.home_greeting,
@@ -97,7 +98,7 @@ fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
         // Customer service: floating circle at the top-right edge of the bottom bar.
         floatingActionButton = {
             FloatingActionButton(
-                onClick = { nav.navigate(Routes.comingSoon(R.string.home_support)) },
+                onClick = { com.stellartechstudio.stellarone.ui.login.sendEmail(context, Links.SUPPORT_EMAIL) },
                 shape = CircleShape,
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
@@ -115,11 +116,15 @@ fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
             ),
             verticalArrangement = Arrangement.spacedBy(Dimens.sectionSpacing),
         ) {
-            item {
-                AdCarousel(MockData.ads) { ad ->
-                    when (val target = ad.target) {
-                        is AdTarget.ProductPage -> nav.navigate(Routes.product(target.productId))
-                        is AdTarget.Tab -> vm.selectedTab = target.tab
+            if (vm.banners.isNotEmpty()) {
+                item {
+                    AdCarousel(vm.banners) { ad ->
+                        when (val target = ad.target) {
+                            is AdTarget.ProductPage -> if (vm.product(target.productId) != null) nav.navigate(Routes.product(target.productId))
+                            is AdTarget.Tab -> vm.selectedTab = target.tab
+                            is AdTarget.Link -> com.stellartechstudio.stellarone.ui.login.openUrl(context, target.url)
+                            null -> Unit
+                        }
                     }
                 }
             }
@@ -161,10 +166,10 @@ private fun androidx.compose.foundation.lazy.LazyListScope.agentHome(vm: AppView
     item {
         StatGrid(
             listOf(
-                Triple(R.string.home_commission_month, Format.money(8420.0), Icons.Rounded.Payments),
-                Triple(R.string.home_active_clients, "12", Icons.Rounded.Groups),
-                Triple(R.string.home_leads, "28", Icons.Rounded.TrackChanges),
-                Triple(R.string.home_conversion, Format.percent(0.32), Icons.AutoMirrored.Rounded.TrendingUp),
+                Triple(R.string.home_commission_month, Format.money(vm.commissionThisMonth), Icons.Rounded.Payments),
+                Triple(R.string.home_active_clients, "${vm.agentCustomers.size}", Icons.Rounded.Groups),
+                Triple(R.string.home_leads, "${vm.leads.size}", Icons.Rounded.TrackChanges),
+                Triple(R.string.home_conversion, Format.percent(vm.leadConversion), Icons.AutoMirrored.Rounded.TrendingUp),
             ),
         )
     }
@@ -173,27 +178,25 @@ private fun androidx.compose.foundation.lazy.LazyListScope.agentHome(vm: AppView
         val shareTitle = stringResource(R.string.home_share_catalog)
         Row(Modifier.fillMaxWidth()) {
             QuickAction(stringResource(R.string.home_new_lead), Icons.Rounded.PersonAdd, { vm.selectedTab = AppTab.CUSTOM }, Modifier.weight(1f))
-            QuickAction(shareTitle, Icons.Rounded.Share, { shareText(context, shareTitle, MockData.CATALOG_URL) }, Modifier.weight(1f))
+            QuickAction(shareTitle, Icons.Rounded.Share, { shareText(context, shareTitle, Links.CATALOG) }, Modifier.weight(1f))
             QuickAction(stringResource(R.string.home_create_quote), Icons.AutoMirrored.Rounded.NoteAdd, { vm.selectedTab = AppTab.CUSTOM }, Modifier.weight(1f))
         }
     }
-    item {
+    if (vm.leads.isNotEmpty()) item {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             SectionHeader(stringResource(R.string.home_recent_leads))
             AppCard(padding = 12.dp) {
-                MockData.leads.forEachIndexed { index, lead ->
+                val leads = vm.leads.take(5)
+                leads.forEachIndexed { index, lead ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Avatar(lead.name)
                         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                             Text(lead.name, style = MaterialTheme.typography.titleSmall)
                             Text(lead.company, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            StatusBadge(stringResource(lead.temperature.title), lead.temperature.color())
-                            Text(Format.money(lead.value), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
+                        StatusBadge(stringResource(lead.temperature.title), lead.temperature.color())
                     }
-                    if (index < MockData.leads.lastIndex) HorizontalDivider(Modifier.padding(start = 56.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                    if (index < leads.lastIndex) HorizontalDivider(Modifier.padding(start = 56.dp), color = MaterialTheme.colorScheme.outlineVariant)
                 }
             }
         }
@@ -214,17 +217,17 @@ private fun androidx.compose.foundation.lazy.LazyListScope.adminHome(vm: AppView
     item {
         StatGrid(
             listOf(
-                Triple(R.string.home_revenue, Format.compactMoney(186_400.0), Icons.Rounded.BarChart),
-                Triple(R.string.home_orders, "342", Icons.Rounded.ShoppingBag),
+                Triple(R.string.home_revenue, Format.compactMoney(vm.paidOrders.sumOf { it.amountPaidSen } / 100.0), Icons.Rounded.BarChart),
+                Triple(R.string.home_orders, "${vm.paidOrders.size}", Icons.Rounded.ShoppingBag),
                 Triple(R.string.home_active_projects, "${vm.projects.count { it.status != ProjectStatus.COMPLETED }}", Icons.Rounded.Layers),
-                Triple(R.string.home_agents, "46", Icons.Rounded.Groups),
+                Triple(R.string.home_agents, "${vm.agentCount}", Icons.Rounded.Groups),
             ),
         )
     }
     item {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             SectionHeader(stringResource(R.string.home_revenue_trend))
-            AppCard { RevenueChart() }
+            AppCard { RevenueChart(vm.revenueByMonth()) }
         }
     }
     item {
@@ -246,9 +249,9 @@ private fun androidx.compose.foundation.lazy.LazyListScope.adminHome(vm: AppView
                                 Text(stringResource(approval.kind.title), style = MaterialTheme.typography.titleSmall)
                                 Text(approval.subject, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
-                            CircleIconButton(Icons.Rounded.Close, stringResource(R.string.common_reject), { vm.resolve(approval) }, size = 36.dp)
+                            CircleIconButton(Icons.Rounded.Close, stringResource(R.string.common_reject), { vm.resolve(approval, approve = false) }, size = 36.dp)
                             Spacer(Modifier.width(8.dp))
-                            CircleIconButton(Icons.Rounded.Check, stringResource(R.string.common_approve), { vm.resolve(approval) }, size = 36.dp, filled = true)
+                            CircleIconButton(Icons.Rounded.Check, stringResource(R.string.common_approve), { vm.resolve(approval, approve = true) }, size = 36.dp, filled = true)
                         }
                         if (index < vm.approvals.lastIndex) HorizontalDivider(Modifier.padding(start = 56.dp), color = MaterialTheme.colorScheme.outlineVariant)
                     }
@@ -256,11 +259,12 @@ private fun androidx.compose.foundation.lazy.LazyListScope.adminHome(vm: AppView
             }
         }
     }
-    item {
+    val activities = vm.activities
+    if (activities.isNotEmpty()) item {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             SectionHeader(stringResource(R.string.home_activity))
             AppCard(padding = 12.dp) {
-                MockData.activities.forEach { activity ->
+                activities.forEach { activity ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         IconCircle(activity.kind.icon)
                         Column(Modifier.padding(horizontal = 12.dp)) {
@@ -275,21 +279,21 @@ private fun androidx.compose.foundation.lazy.LazyListScope.adminHome(vm: AppView
 }
 
 @Composable
-private fun RevenueChart() {
-    val max = MockData.revenue.maxOf { it.amount }
+private fun RevenueChart(revenue: List<com.stellartechstudio.stellarone.data.RevenuePoint>) {
+    val max = revenue.maxOf { it.amount }.coerceAtLeast(1.0)
     val monthFormat = java.time.format.DateTimeFormatter.ofPattern("MMM", java.util.Locale.getDefault())
     Row(
         Modifier.fillMaxWidth().height(160.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.Bottom,
     ) {
-        MockData.revenue.forEachIndexed { index, point ->
-            val latest = index == MockData.revenue.lastIndex
+        revenue.forEachIndexed { index, point ->
+            val latest = index == revenue.lastIndex
             Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
                 Box(
                     Modifier
                         .fillMaxWidth()
-                        .fillMaxHeight((point.amount / max).toFloat() * 0.82f)
+                        .fillMaxHeight(((point.amount / max).toFloat() * 0.82f).coerceAtLeast(0.02f))
                         .clip(RoundedCornerShape(8.dp))
                         .background(if (latest) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)),
                 )

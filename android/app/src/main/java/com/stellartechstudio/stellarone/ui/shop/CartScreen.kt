@@ -77,7 +77,7 @@ fun CartScreen(vm: AppViewModel, onBack: () -> Unit) {
         preparing = true
         scope.launch {
             try {
-                val session = Payments.createSession(vm.cartLines, vm.profile.email)
+                val session = Payments.createSession(vm.api, vm.cartLines)
                 PaymentConfiguration.init(context, session.publishableKey)
                 paymentSheet.presentWithPaymentIntent(
                     session.clientSecret,
@@ -89,6 +89,7 @@ fun CartScreen(vm: AppViewModel, onBack: () -> Unit) {
                 errorText = when (e) {
                     Payments.Error.NotConfigured -> R.string.pay_unavailable
                     Payments.Error.Network -> R.string.pay_network
+                    Payments.Error.SignedOut -> R.string.common_error
                     is Payments.Error.Server -> R.string.pay_failed
                 }
             } finally {
@@ -111,8 +112,19 @@ fun CartScreen(vm: AppViewModel, onBack: () -> Unit) {
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(R.string.shop_total), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-                        Text(Format.money(vm.cartTotal), style = MaterialTheme.typography.titleLarge)
+                        Text(Format.sen(vm.cartLines.sumOf { it.product.priceSen * it.quantity }), style = MaterialTheme.typography.titleMedium)
                     }
+                    if (vm.cartDueNowSen != vm.cartLines.sumOf { it.product.priceSen * it.quantity }) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(stringResource(R.string.shop_due_now), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                            Text(Format.sen(vm.cartDueNowSen), style = MaterialTheme.typography.titleLarge)
+                        }
+                    }
+                    Text(
+                        stringResource(R.string.shop_tax_note),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                     PrimaryButton(
                         stringResource(if (preparing) R.string.pay_preparing else R.string.shop_checkout),
                         onClick = ::pay,
@@ -154,7 +166,12 @@ fun CartScreen(vm: AppViewModel, onBack: () -> Unit) {
                             IconCircle(line.product.icon, size = 48.dp)
                             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                                 Text(line.product.name, style = MaterialTheme.typography.titleSmall)
-                                Text(Format.money(line.product.price), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(Format.sen(line.product.priceSen), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(
+                                    stringResource(if (line.product.isDeposit) R.string.shop_pay_deposit else R.string.shop_pay_full),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
                             }
                             Row(
                                 Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.background).padding(3.dp),

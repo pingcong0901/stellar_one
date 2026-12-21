@@ -24,7 +24,11 @@ struct RootView: View {
 
     var body: some View {
         ZStack {
-            if app.role == nil {
+            if app.restoring {
+                BrandMark(size: 64)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .pageBackground()
+            } else if app.role == nil {
                 LoginView()
                     .transition(.opacity)
             } else {
@@ -33,6 +37,7 @@ struct RootView: View {
             }
         }
         .animation(.smooth, value: app.role)
+        .animation(.smooth, value: app.restoring)
         .onAppear { applyAppearance() }
         .onChange(of: appearance) { applyAppearance() }
     }

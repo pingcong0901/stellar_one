@@ -75,7 +75,16 @@ import com.stellartechstudio.stellarone.BuildConfig
 import com.stellartechstudio.stellarone.R
 import com.stellartechstudio.stellarone.data.AppViewModel
 import com.stellartechstudio.stellarone.data.AppearanceMode
-import com.stellartechstudio.stellarone.data.MockData
+import com.stellartechstudio.stellarone.data.Links
+import com.stellartechstudio.stellarone.data.Backend
+import com.stellartechstudio.stellarone.ui.login.openUrl
+import com.stellartechstudio.stellarone.ui.login.sendEmail
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Email
 import com.stellartechstudio.stellarone.data.Role
 import com.stellartechstudio.stellarone.ui.Routes
 import com.stellartechstudio.stellarone.ui.components.Avatar
@@ -85,7 +94,7 @@ import com.stellartechstudio.stellarone.ui.components.TabScaffold
 import com.stellartechstudio.stellarone.ui.home.shareText
 import com.stellartechstudio.stellarone.ui.theme.Dimens
 
-private data class MenuItem(val title: Int, val icon: ImageVector)
+private data class MenuItem(val title: Int, val icon: ImageVector, val route: String? = null)
 
 /** Supported in-app languages (tag → native name). Empty tag = follow system. */
 private val languages = listOf(
@@ -98,24 +107,30 @@ private val languages = listOf(
 @Composable
 fun MeScreen(vm: AppViewModel, nav: NavHostController) {
     var showLanguage by remember { mutableStateOf(false) }
-    var showRole by remember { mutableStateOf(false) }
+    var showDelete by remember { mutableStateOf(false) }
+    var deleting by remember { mutableStateOf(false) }
+    var deleteError by remember { mutableStateOf<Int?>(null) }
+    val scope = rememberCoroutineScope()
     var showAppearance by remember { mutableStateOf(false) }
     val context = LocalContext.current
 
     val workspace = when (vm.currentRole) {
         Role.CUSTOMER -> listOf(
-            MenuItem(R.string.me_orders, Icons.Rounded.ShoppingBag),
-            MenuItem(R.string.me_favorites, Icons.Rounded.Favorite),
+            MenuItem(R.string.me_orders, Icons.Rounded.ShoppingBag, Routes.ORDERS),
+            MenuItem(R.string.me_favorites, Icons.Rounded.Favorite, Routes.FAVORITES),
             MenuItem(R.string.me_addresses, Icons.Rounded.LocationOn),
-            MenuItem(R.string.me_invoices, Icons.AutoMirrored.Rounded.ReceiptLong),
+            MenuItem(R.string.me_invoices, Icons.AutoMirrored.Rounded.ReceiptLong, Routes.INVOICES),
         )
         Role.AGENT -> listOf(
             MenuItem(R.string.me_clients, Icons.Rounded.Groups),
-            MenuItem(R.string.me_wallet, Icons.Rounded.AccountBalanceWallet),
+            MenuItem(R.string.me_orders, Icons.Rounded.ShoppingBag, Routes.ORDERS),
+            MenuItem(R.string.me_wallet, Icons.Rounded.AccountBalanceWallet, Routes.WALLET),
             MenuItem(R.string.me_performance, Icons.AutoMirrored.Rounded.ShowChart),
         )
         Role.ADMIN -> listOf(
             MenuItem(R.string.me_users, Icons.Rounded.ManageAccounts),
+            MenuItem(R.string.me_orders, Icons.Rounded.ShoppingBag, Routes.ORDERS),
+            MenuItem(R.string.me_invoices, Icons.AutoMirrored.Rounded.ReceiptLong, Routes.INVOICES),
             MenuItem(R.string.me_agents, Icons.Rounded.VerifiedUser),
             MenuItem(R.string.me_products, Icons.Rounded.Inventory2),
             MenuItem(R.string.me_reports, Icons.Rounded.PieChart),
@@ -137,14 +152,16 @@ fun MeScreen(vm: AppViewModel, nav: NavHostController) {
             item {
                 Group(stringResource(if (vm.currentRole == Role.CUSTOMER) R.string.me_account else R.string.me_workspace)) {
                     workspace.forEachIndexed { i, item ->
-                        MenuRow(stringResource(item.title), item.icon, onClick = { nav.navigate(Routes.comingSoon(item.title)) })
+                        MenuRow(stringResource(item.title), item.icon, onClick = { nav.navigate(item.route ?: Routes.comingSoon(item.title)) })
                         if (i < workspace.lastIndex || vm.currentRole == Role.AGENT) Divider()
                     }
                     if (vm.currentRole == Role.AGENT) {
-                        val code = "STELLAR-DL88"
+                        val code = vm.referralCode
                         val title = stringResource(R.string.me_referral)
-                        MenuRow(title, Icons.Rounded.ConfirmationNumber, value = code) {
-                            CircleIconButton(Icons.Rounded.Share, title, { shareText(context, title, MockData.REFERRAL_BASE + code) }, size = 32.dp)
+                        MenuRow(title, Icons.Rounded.ConfirmationNumber, value = code ?: "—") {
+                            if (code != null) {
+                                CircleIconButton(Icons.Rounded.Share, title, { shareText(context, title, Links.referral(code)) }, size = 32.dp)
+                            }
                         }
                     }
                 }
@@ -156,10 +173,10 @@ fun MeScreen(vm: AppViewModel, nav: NavHostController) {
                     Divider()
                     MenuRow(stringResource(R.string.me_appearance), Icons.Rounded.Contrast, value = stringResource(vm.appearance.title), onClick = { showAppearance = true })
                     Divider()
-                    MenuRow(stringResource(R.string.me_notifications), Icons.Rounded.Notifications, onClick = { vm.notificationsEnabled = !vm.notificationsEnabled }) {
+                    MenuRow(stringResource(R.string.me_notifications), Icons.Rounded.Notifications, onClick = { vm.setNotifications(!vm.notificationsEnabled) }) {
                         Switch(
                             checked = vm.notificationsEnabled,
-                            onCheckedChange = { vm.notificationsEnabled = it },
+                            onCheckedChange = { vm.setNotifications(it) },
                             colors = SwitchDefaults.colors(
                                 checkedTrackColor = MaterialTheme.colorScheme.primary,
                                 checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
@@ -167,13 +184,20 @@ fun MeScreen(vm: AppViewModel, nav: NavHostController) {
                         )
                     }
                     Divider()
-                    MenuRow(stringResource(R.string.me_help), Icons.AutoMirrored.Rounded.Help, onClick = { nav.navigate(Routes.comingSoon(R.string.me_help)) })
+                    MenuRow(stringResource(R.string.me_help), Icons.AutoMirrored.Rounded.Help, onClick = { sendEmail(context, Links.SUPPORT_EMAIL) })
                 }
             }
 
+            // App Store / Google Play: legal links, support contact and the operating entity.
             item {
-                Group(null) {
-                    MenuRow(stringResource(R.string.me_switch_role), Icons.Rounded.SwapHoriz, value = stringResource(vm.currentRole.title), onClick = { showRole = true })
+                Group(stringResource(R.string.me_legal), footer = stringResource(R.string.me_company)) {
+                    MenuRow(stringResource(R.string.me_privacy), Icons.Rounded.Shield, onClick = { openUrl(context, Links.PRIVACY) })
+                    Divider()
+                    MenuRow(stringResource(R.string.me_terms), Icons.Rounded.Description, onClick = { openUrl(context, Links.TERMS) })
+                    Divider()
+                    MenuRow(stringResource(R.string.me_deletion_info), Icons.Rounded.Info, onClick = { openUrl(context, Links.ACCOUNT_DELETION) })
+                    Divider()
+                    MenuRow(stringResource(R.string.me_contact_support), Icons.Rounded.Email, value = Links.SUPPORT_EMAIL, onClick = { sendEmail(context, Links.SUPPORT_EMAIL) })
                 }
             }
 
@@ -190,6 +214,12 @@ fun MeScreen(vm: AppViewModel, nav: NavHostController) {
                     Icon(Icons.AutoMirrored.Rounded.Logout, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.me_logout), style = MaterialTheme.typography.labelLarge)
+                }
+            }
+
+            item {
+                TextButton(onClick = { showDelete = true }, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.me_delete_account), color = MaterialTheme.colorScheme.error)
                 }
             }
 
@@ -216,13 +246,39 @@ fun MeScreen(vm: AppViewModel, nav: NavHostController) {
             onDismiss = { showAppearance = false },
         )
     }
-    if (showRole) {
-        ChoiceDialog(
-            title = stringResource(R.string.me_switch_role),
-            options = Role.entries.map { stringResource(it.title) },
-            selectedIndex = vm.currentRole.ordinal,
-            onSelect = { vm.signIn(Role.entries[it]); showRole = false },
-            onDismiss = { showRole = false },
+    if (showDelete) {
+        AlertDialog(
+            onDismissRequest = { if (!deleting) showDelete = false },
+            title = { Text(stringResource(R.string.delete_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.delete_message))
+                    deleteError?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !deleting,
+                    onClick = {
+                        deleting = true
+                        deleteError = null
+                        scope.launch {
+                            when (vm.deleteAccount()) {
+                                Backend.DeleteResult.Deleted -> showDelete = false
+                                Backend.DeleteResult.AgentHasUnsettledCommissions -> deleteError = R.string.delete_agent_unsettled
+                                Backend.DeleteResult.Failed -> deleteError = R.string.common_error
+                            }
+                            deleting = false
+                        }
+                    },
+                ) { Text(stringResource(R.string.delete_confirm), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = {
+                TextButton(enabled = !deleting, onClick = { showDelete = false }) {
+                    Text(stringResource(R.string.common_cancel), color = MaterialTheme.colorScheme.onSurface)
+                }
+            },
+            containerColor = MaterialTheme.colorScheme.background,
         )
     }
 }

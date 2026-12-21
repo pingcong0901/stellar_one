@@ -24,8 +24,11 @@ struct CartView: View {
                                         .background(Circle().fill(Palette.background))
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(verbatim: line.product.name).font(.subheadline.weight(.semibold))
-                                        Text(verbatim: Format.money(line.product.price))
+                                        Text(verbatim: Format.sen(line.product.priceSen))
                                             .font(.footnote.monospacedDigit())
+                                            .foregroundStyle(.secondary)
+                                        Text(key: line.product.isDeposit ? "shop.pay_deposit" : "shop.pay_full")
+                                            .font(.caption2)
                                             .foregroundStyle(.secondary)
                                     }
                                     Spacer()
@@ -55,9 +58,21 @@ struct CartView: View {
                         HStack {
                             Text("shop.total").foregroundStyle(.secondary)
                             Spacer()
-                            Text(verbatim: Format.money(app.cartTotal))
-                                .font(.title3.weight(.bold).monospacedDigit())
+                            Text(verbatim: Format.sen(app.cartTotalSen))
+                                .font(.headline.monospacedDigit())
                         }
+                        if app.cartDueNowSen != app.cartTotalSen {
+                            HStack {
+                                Text("shop.due_now").foregroundStyle(.secondary)
+                                Spacer()
+                                Text(verbatim: Format.sen(app.cartDueNowSen))
+                                    .font(.title3.weight(.bold).monospacedDigit())
+                            }
+                        }
+                        Text("shop.tax_note")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         Button {
                             Task { await pay() }
                         } label: {
@@ -100,7 +115,7 @@ extension CartView {
         preparing = true
         defer { preparing = false }
         do {
-            let session = try await Payments.createSession(lines: app.cartLines, email: app.profile.email)
+            let session = try await Payments.createSession(api: app.api, lines: app.cartLines)
             guard let presenter = UIApplication.shared.topViewController else { return }
             // Stripe's native payment sheet (cards, FPX, GrabPay… as enabled in the Dashboard).
             Payments.paymentSheet(for: session).present(from: presenter) { result in

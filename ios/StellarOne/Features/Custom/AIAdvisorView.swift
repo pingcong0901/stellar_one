@@ -43,6 +43,7 @@ struct AIAdvisorView: View {
     @State private var input = ""
     @State private var loading = false
     @State private var errorKey: String?
+    @State private var consultationId: String?
     @FocusState private var focused: Bool
 
     private let starters = ["ai.starter1", "ai.starter2", "ai.starter3"]
@@ -51,6 +52,17 @@ struct AIAdvisorView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(spacing: 12) {
+                    // Third-party AI notice, always visible at the top of the conversation.
+                    HStack(alignment: .top, spacing: 8) {
+                        Image(systemName: "info.circle")
+                        Text("ai.disclaimer")
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .padding(12)
+                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Palette.surface))
+
                     ForEach(turns) { turn in
                         Bubble(turn: turn)
                     }
@@ -84,6 +96,7 @@ struct AIAdvisorView: View {
                     if ready, let brief {
                         BriefCard(brief: brief) {
                             app.customDraft = brief
+                            app.customDraftConsultation = consultationId
                             dismiss()
                         }
                         .transition(.move(edge: .bottom).combined(with: .opacity))
@@ -148,7 +161,8 @@ struct AIAdvisorView: View {
         loading = true
         Task {
             do {
-                let reply = try await AIAdvisor.send(turns)
+                let reply = try await AIAdvisor.send(api: app.api, turns, consultationId: consultationId)
+                consultationId = reply.consultationId ?? consultationId
                 turns.append(.init(speaker: .assistant, text: reply.reply))
                 brief = reply.brief
                 ready = reply.ready
@@ -164,6 +178,7 @@ struct AIAdvisorView: View {
 
     private func restart() {
         turns = [AIAdvisor.Turn(speaker: .assistant, text: L("ai.greeting"))]
+        consultationId = nil
         brief = nil
         ready = false
         errorKey = nil

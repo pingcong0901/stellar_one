@@ -1,9 +1,18 @@
 import Foundation
 
 enum AppConfig {
-    // TODO: replace with the production domain once it is live.
-    static let catalogURL = URL(string: "https://example.com/stellar-one/catalog")!
-    static let referralBase = "https://example.com/stellar-one/join?ref="
+    /// Official site; agents share it as the catalog link.
+    static let catalogURL = URL(string: "https://www.stellartechstudio.com")!
+    static let referralBase = "https://www.stellartechstudio.com/?ref="
+
+    // Legal pages and support (App Store 5.1.1 / account deletion).
+    static let privacyURL = URL(string: "https://www.stellartechstudio.com/legal/privacy")!
+    static let termsURL = URL(string: "https://www.stellartechstudio.com/legal/terms")!
+    static let accountDeletionURL = URL(string: "https://www.stellartechstudio.com/account-deletion")!
+    static let supportEmail = "support@stellartechstudio.com"
+    static let supportMailURL = URL(string: "mailto:support@stellartechstudio.com")!
+    static let companyName = "STELLAR TECH STUDIO"
+    static let companySSM = "202603215560"
 
     /// Supabase project (the anon key is public; Stripe secrets stay on the server).
     static let supabaseURL = URL(string: "https://ujmetvuyevkcutzkxhuw.supabase.co")!

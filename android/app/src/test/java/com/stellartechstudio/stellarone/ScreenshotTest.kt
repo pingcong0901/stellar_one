@@ -11,6 +11,7 @@ import app.cash.paparazzi.Paparazzi
 import com.android.resources.NightMode
 import com.stellartechstudio.stellarone.data.AppTab
 import com.stellartechstudio.stellarone.data.AppViewModel
+import com.stellartechstudio.stellarone.data.CommissionBalance
 import com.stellartechstudio.stellarone.data.Role
 import com.stellartechstudio.stellarone.ui.StellarApp
 import com.stellartechstudio.stellarone.ui.custom.AIAdvisorScreen
@@ -57,7 +58,23 @@ class ScreenshotTest(private val night: Boolean, private val locale: String) {
         val ctx = paparazzi.context
         val app = object : Application() { init { attachBaseContext(ctx) } }
         return AppViewModel(app).apply {
-            if (role == null) signOut() else signIn(role)
+            if (role == null) {
+                clearForPreview()
+            } else {
+                loadPreview(
+                    role = role,
+                    profile = PreviewData.profile(role),
+                    products = PreviewData.products,
+                    projects = PreviewData.projects,
+                    requests = PreviewData.requests,
+                    orders = PreviewData.orders,
+                    leads = if (role == Role.AGENT) PreviewData.leads else emptyList(),
+                    approvals = if (role == Role.ADMIN) PreviewData.approvals else emptyList(),
+                    commissions = if (role == Role.AGENT) PreviewData.commissions else emptyList(),
+                    balance = CommissionBalance(pendingSen = 15_000, availableSen = 14_500, canRequestPayout = true),
+                    referralCode = if (role == Role.AGENT) "DANIEL88" else null,
+                )
+            }
             selectedTab = tab
         }
     }
@@ -107,6 +124,9 @@ class ScreenshotTest(private val night: Boolean, private val locale: String) {
         paparazzi.snapshot(name = "notifications") { Page(vm) { NotificationsScreen(vm, onBack = {}) } }
         paparazzi.snapshot(name = "requests") { Page(vm) { RequestsScreen(vm, onBack = {}) } }
         paparazzi.snapshot(name = "ai_advisor") { Page(vm) { AIAdvisorScreen(vm, onBack = {}) } }
+        paparazzi.snapshot(name = "orders") { Page(vm) { com.stellartechstudio.stellarone.ui.me.OrdersScreen(vm, onBack = {}) } }
+        val agent = app(Role.AGENT)
+        paparazzi.snapshot(name = "wallet") { Page(agent) { com.stellartechstudio.stellarone.ui.me.WalletScreen(agent, onBack = {}) } }
     }
 
     @Test fun login() = paparazzi.snapshot { Host(app(null)) }

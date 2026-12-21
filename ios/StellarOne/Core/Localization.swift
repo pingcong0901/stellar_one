@@ -24,6 +24,12 @@ enum Format {
         "RM " + amount.formatted(.number.precision(.fractionLength(0)))
     }
 
+    /// Integer sen → "RM 1,888" (or "RM 1,888.50" when there are cents).
+    static func sen(_ amount: Int) -> String {
+        let value = Double(amount) / 100
+        return "RM " + value.formatted(.number.precision(.fractionLength(amount % 100 == 0 ? 0 : 2)))
+    }
+
     static func compactMoney(_ amount: Double) -> String {
         "RM " + amount.formatted(.number.notation(.compactName).precision(.fractionLength(0...1)))
     }

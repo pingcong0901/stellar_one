@@ -20,7 +20,7 @@ struct ProjectDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) {
             if app.currentRole != .admin && project.status != .completed {
-                Button { } label: {
+                Link(destination: AppConfig.supportMailURL) {
                     Label(LocalizedStringKey("projects.contact_pm"), systemImage: "message")
                 }
                 .buttonStyle(.primaryCapsule)
@@ -38,14 +38,14 @@ struct ProjectDetailView: View {
             VStack(alignment: .leading, spacing: 8) {
                 StatusBadge(titleKey: project.status.titleKey, color: project.status.color)
                 Label {
-                    Text(verbatim: L("projects.start", Format.date(project.start)))
+                    Text(verbatim: L("projects.start", project.start.map(Format.date) ?? "—"))
                 } icon: {
                     Image(systemName: "play.circle")
                 }
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 Label {
-                    Text(verbatim: L("projects.due", Format.date(project.due)))
+                    Text(verbatim: L("projects.due", project.due.map(Format.date) ?? "—"))
                 } icon: {
                     Image(systemName: "flag.checkered")
                 }
@@ -58,9 +58,11 @@ struct ProjectDetailView: View {
 
     private var infoCard: some View {
         VStack(spacing: 0) {
-            InfoRow(titleKey: "projects.client", value: project.client)
-            Divider()
-            InfoRow(titleKey: "projects.manager", value: project.manager)
+            if let client = project.client {
+                InfoRow(titleKey: "projects.client", value: client)
+                Divider()
+            }
+            InfoRow(titleKey: "projects.manager", value: project.manager ?? project.developer)
             if app.currentRole != .customer, let agent = project.agent {
                 Divider()
                 InfoRow(titleKey: "role.agent", value: agent)
@@ -69,7 +71,7 @@ struct ProjectDetailView: View {
             InfoRow(titleKey: "projects.value", value: Format.money(project.value))
             if app.currentRole == .agent {
                 Divider()
-                InfoRow(titleKey: "projects.commission", value: Format.money(project.commission))
+                InfoRow(titleKey: "projects.commission", value: project.commission.map(Format.money) ?? "—")
             }
         }
         .card(padding: 4)

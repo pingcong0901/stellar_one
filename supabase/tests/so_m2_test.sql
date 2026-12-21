@@ -33,4 +33,29 @@ select so_test.expect_count('anon 能读 16 个标准 SKU', $q$select 1 from pub
 select so_test.expect_blocked('anon 读佣金比例', $q$select * from public.so_product_commissions$q$);
 reset role;
 
+-- 客户提交定制需求：不填 agent_id 时服务端补上归属代理
+-- （M1 测试结束时已没有客户角色的演示账号，这里新建一个归属 agent2 的客户）
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('a0000000-0000-4000-8000-000000000006', 'customer3@example.com', '{"full_name":"Demo Customer Three","locale":"en"}');
+insert into public.so_agent_customers (customer_id, agent_id, source) values
+  ('a0000000-0000-4000-8000-000000000006', 'a0000000-0000-4000-8000-000000000003', 'admin');
+set role authenticated;
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-000000000006', false);
+select so_test.expect_ok('有归属代理的客户不填 agent_id 也能提交需求',
+  $q$insert into public.so_custom_requests (submitted_by, customer_id, title, service_type, budget_range, timeline)
+     values (auth.uid(), auth.uid(), 'M2 app request', 'app', 'RM 5k–20k', '3m')$q$);
+select so_test.expect_blocked('客户显式冒挂其他代理仍被拒绝',
+  $q$insert into public.so_custom_requests (submitted_by, customer_id, agent_id, title, service_type)
+     values (auth.uid(), auth.uid(), 'a0000000-0000-4000-8000-000000000002', 'x', 'web')$q$);
+reset role;
+select so_test.check('服务端补上的是该客户的归属代理',
+  (select agent_id = 'a0000000-0000-4000-8000-000000000003' from public.so_custom_requests where title = 'M2 app request'));
+
+-- 代理可读名下客户的姓名（App 里代理选客户用）
+set role authenticated;
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-000000000003', false);
+select so_test.expect_count('代理读名下客户姓名', $q$select full_name from public.so_profiles where id = 'a0000000-0000-4000-8000-000000000006'$q$, 1);
+select so_test.expect_count('代理读不到非名下客户', $q$select full_name from public.so_profiles where id = 'a0000000-0000-4000-8000-000000000001'$q$, 0);
+reset role;
+
 \echo 'SO-M2 tests: ALL PASSED'

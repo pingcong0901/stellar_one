@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountCircle
@@ -68,6 +69,10 @@ object Routes {
     const val PASSWORD = "password"
     const val REQUESTS = "requests"
     const val AI_ADVISOR = "ai-advisor"
+    const val ORDERS = "orders"
+    const val INVOICES = "invoices"
+    const val FAVORITES = "favorites"
+    const val WALLET = "wallet"
     fun product(id: String) = "product/$id"
     fun project(id: String) = "project/$id"
     fun comingSoon(titleRes: Int) = "soon/$titleRes"
@@ -80,11 +85,22 @@ fun StellarApp(vm: AppViewModel = viewModel()) {
     remember(locale) { java.util.Locale.setDefault(locale) }
     Surface(color = MaterialTheme.colorScheme.background) {
         AnimatedContent(
-            targetState = vm.role == null,
+            targetState = when {
+                vm.restoring -> 0
+                vm.role == null -> 1
+                else -> 2
+            },
             transitionSpec = { fadeIn() togetherWith fadeOut() },
             label = "session",
-        ) { signedOut ->
-            if (signedOut) LoginScreen(vm) else SignedInApp(vm)
+        ) { state ->
+            when (state) {
+                0 -> androidx.compose.foundation.layout.Box(
+                    androidx.compose.ui.Modifier.fillMaxSize(),
+                    contentAlignment = androidx.compose.ui.Alignment.Center,
+                ) { com.stellartechstudio.stellarone.ui.components.BrandMark(64.dp) }
+                1 -> LoginScreen(vm)
+                else -> SignedInApp(vm)
+            }
         }
     }
 }
@@ -106,6 +122,10 @@ private fun SignedInApp(vm: AppViewModel) {
         composable(Routes.PASSWORD) { ChangePasswordScreen(vm, onBack = nav::popBackStack) }
         composable(Routes.AI_ADVISOR) { AIAdvisorScreen(vm, onBack = nav::popBackStack) }
         composable(Routes.REQUESTS) { RequestsScreen(vm, onBack = nav::popBackStack) }
+        composable(Routes.ORDERS) { com.stellartechstudio.stellarone.ui.me.OrdersScreen(vm, onBack = nav::popBackStack) }
+        composable(Routes.INVOICES) { com.stellartechstudio.stellarone.ui.me.InvoicesScreen(vm, onBack = nav::popBackStack) }
+        composable(Routes.FAVORITES) { com.stellartechstudio.stellarone.ui.me.FavoritesScreen(vm, nav, onBack = nav::popBackStack) }
+        composable(Routes.WALLET) { com.stellartechstudio.stellarone.ui.me.WalletScreen(vm, onBack = nav::popBackStack) }
         composable("soon/{title}") { entry ->
             val title = entry.arguments?.getString("title")?.toIntOrNull() ?: R.string.common_coming_soon
             ComingSoonScreen(title, onBack = nav::popBackStack)
@@ -161,6 +181,22 @@ private fun MainTabs(vm: AppViewModel, nav: NavHostController) {
                 AppTab.CUSTOM -> CustomScreen(vm, nav)
                 AppTab.PROJECTS -> ProjectsScreen(vm, nav)
                 AppTab.ME -> MeScreen(vm, nav)
+            }
+            if (vm.loadFailed) {
+                // Data could not be loaded (offline / server error): offer a retry instead of showing stale demo data.
+                androidx.compose.material3.Surface(
+                    onClick = vm::refresh,
+                    shape = androidx.compose.foundation.shape.CircleShape,
+                    color = MaterialTheme.colorScheme.inverseSurface,
+                    contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+                    modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter).padding(16.dp),
+                ) {
+                    Text(
+                        stringResource(R.string.common_network) + "  ·  " + stringResource(R.string.common_retry),
+                        style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+                    )
+                }
             }
         }
     }

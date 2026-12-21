@@ -21,7 +21,7 @@ struct ProjectProgressCard: View {
             }
 
             HStack(spacing: 16) {
-                person(titleKey: "projects.manager", name: project.manager)
+                person(titleKey: "projects.manager", name: project.manager ?? project.developer)
                 if let agent = project.agent {
                     person(titleKey: "role.agent", name: agent)
                 }
@@ -36,7 +36,7 @@ struct ProjectProgressCard: View {
                 Spacer()
                 Image(systemName: "calendar")
                     .foregroundStyle(.secondary)
-                Text(verbatim: L("projects.due", Format.date(project.due)))
+                Text(verbatim: L("projects.due", project.due.map(Format.date) ?? "—"))
                     .foregroundStyle(.secondary)
             }
             .font(.caption)

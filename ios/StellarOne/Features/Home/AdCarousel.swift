@@ -48,51 +48,53 @@ struct AdCarousel: View {
         case .tab(let tab):
             Button { app.selectedTab = tab } label: { AdBannerView(ad: ad) }
                 .buttonStyle(.plain)
+        case .link(let url):
+            Link(destination: url) { AdBannerView(ad: ad) }
+                .buttonStyle(.plain)
+        case nil:
+            AdBannerView(ad: ad)
         }
     }
 }
 
+/// A so_banners row: remote image with the localized title over a scrim.
 struct AdBannerView: View {
     let ad: AdBanner
 
     var body: some View {
-        ZStack(alignment: .leading) {
-            LinearGradient(
-                colors: ad.colors.map(Color.init(hex:)),
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
+        ZStack(alignment: .bottomLeading) {
+            LinearGradient(colors: [Color(hex: 0x05060F), Color(hex: 0x1B1446)], startPoint: .topLeading, endPoint: .bottomTrailing)
 
-            Image(systemName: ad.symbol)
-                .font(.system(size: 120, weight: .ultraLight))
-                .foregroundStyle(.white.opacity(0.14))
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
-                .padding(.trailing, 12)
-                .offset(y: 18)
-
-            VStack(alignment: .leading, spacing: 10) {
-                Text(key: ad.badgeKey)
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(Color(hex: 0x1A1300))
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 4)
-                    .background(Capsule().fill(Color(hex: 0xF2C14E)))
-                Text(key: ad.titleKey)
-                    .font(.title2.weight(.bold))
-                    .foregroundStyle(.white)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.8)
-                HStack(spacing: 6) {
-                    Text("ad.cta")
-                    Image(systemName: "arrow.right")
-                }
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.black)
-                .padding(.horizontal, 16)
-                .frame(height: 36)
-                .background(Capsule().fill(.white))
+            AsyncImage(url: ad.imageURL) { image in
+                image.resizable().scaledToFill()
+            } placeholder: {
+                Color.clear
             }
-            .padding(22)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .clipped()
+
+            if !ad.title.isEmpty {
+                LinearGradient(colors: [.clear, .black.opacity(0.55)], startPoint: .top, endPoint: .bottom)
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(verbatim: ad.title)
+                        .font(.title2.weight(.bold))
+                        .foregroundStyle(.white)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
+                    if ad.target != nil {
+                        HStack(spacing: 6) {
+                            Text("ad.cta")
+                            Image(systemName: "arrow.right")
+                        }
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.black)
+                        .padding(.horizontal, 16)
+                        .frame(height: 36)
+                        .background(Capsule().fill(.white))
+                    }
+                }
+                .padding(22)
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))

@@ -72,6 +72,9 @@ fun ProfileScreen(vm: AppViewModel, nav: NavHostController, onBack: () -> Unit) 
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
     val savedText = stringResource(R.string.profile_saved)
+    val confirmText = stringResource(R.string.profile_email_confirm)
+    val errorText = stringResource(R.string.common_error)
+    var saving by remember { mutableStateOf(false) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) vm.setAvatar(uri)
     }
@@ -84,10 +87,18 @@ fun ProfileScreen(vm: AppViewModel, nav: NavHostController, onBack: () -> Unit) 
                 stringResource(R.string.common_save),
                 onClick = {
                     focus.clearFocus()
-                    vm.saveProfile(draft)
-                    scope.launch { snackbar.showSnackbar(savedText) }
+                    saving = true
+                    scope.launch {
+                        val message = when (vm.saveProfile(draft)) {
+                            AppViewModel.ProfileResult.Saved -> savedText
+                            AppViewModel.ProfileResult.EmailConfirmationSent -> confirmText
+                            AppViewModel.ProfileResult.Failed -> errorText
+                        }
+                        saving = false
+                        snackbar.showSnackbar(message)
+                    }
                 },
-                enabled = changed && valid,
+                enabled = changed && valid && !saving,
                 compact = true,
                 modifier = Modifier.padding(end = 8.dp),
             )
@@ -157,6 +168,8 @@ fun ChangePasswordScreen(vm: AppViewModel, onBack: () -> Unit) {
     var confirm by rememberSaveable { mutableStateOf("") }
     var error by remember { mutableStateOf<AppViewModel.PasswordError?>(null) }
     var done by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
     DetailScaffold(title = stringResource(R.string.profile_change_password), onBack = onBack) { padding ->
         Column(
@@ -170,7 +183,14 @@ fun ChangePasswordScreen(vm: AppViewModel, onBack: () -> Unit) {
             CapsuleField(new, { new = it; error = null }, stringResource(R.string.password_new), password = true)
             CapsuleField(confirm, { confirm = it; error = null }, stringResource(R.string.password_confirm), password = true)
             Text(
-                stringResource(if (error == AppViewModel.PasswordError.MISMATCH) R.string.password_mismatch else R.string.password_rule),
+                stringResource(
+                    when (error) {
+                        AppViewModel.PasswordError.MISMATCH -> R.string.password_mismatch
+                        AppViewModel.PasswordError.WRONG_CURRENT -> R.string.password_wrong_current
+                        AppViewModel.PasswordError.FAILED -> R.string.common_error
+                        else -> R.string.password_rule
+                    },
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = if (error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp),
@@ -179,10 +199,14 @@ fun ChangePasswordScreen(vm: AppViewModel, onBack: () -> Unit) {
             PrimaryButton(
                 stringResource(R.string.common_save),
                 onClick = {
-                    error = vm.changePassword(current, new, confirm)
-                    done = error == null
+                    busy = true
+                    scope.launch {
+                        error = vm.changePassword(current, new, confirm)
+                        done = error == null
+                        busy = false
+                    }
                 },
-                enabled = current.isNotEmpty() && new.isNotEmpty() && confirm.isNotEmpty(),
+                enabled = !busy && current.isNotEmpty() && new.isNotEmpty() && confirm.isNotEmpty(),
                 modifier = Modifier.fillMaxWidth(),
             )
         }

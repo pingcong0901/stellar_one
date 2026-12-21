@@ -218,4 +218,81 @@ ai.error	Something went wrong. Please try again.	出了点问题，请重试。	
 ai.thinking	Thinking…	思考中…	Sedang berfikir…
 ai.restart	New Chat	重新开始	Sembang Baharu
 ai.send	Send	发送	Hantar
-ai.disclaimer	AI suggestions are for reference. The studio confirms the final quote.	AI 建议仅供参考，最终报价以工作室确认为准。	Cadangan AI hanya sebagai rujukan. Studio akan mengesahkan sebut harga akhir.
+login.signup	Create account	注册	Daftar
+login.name	Name	姓名	Nama
+login.no_account	New here? Create an account	还没有账号？立即注册	Belum ada akaun? Daftar
+login.have_account	Already have an account? Sign in	已有账号？去登录	Sudah ada akaun? Log masuk
+login.forgot	Forgot password?	忘记密码？	Lupa kata laluan?
+login.reset_sent	If this email is registered, a reset link has been sent.	如果该邮箱已注册，重置链接已发送。	Jika e-mel ini berdaftar, pautan tetapan semula telah dihantar.
+login.check_email	Check your inbox to confirm your email, then sign in.	请前往邮箱完成验证，然后登录。	Semak peti masuk untuk mengesahkan e-mel, kemudian log masuk.
+login.invalid	Incorrect email or password.	邮箱或密码不正确。	E-mel atau kata laluan salah.
+login.unconfirmed	Please confirm your email first.	请先完成邮箱验证。	Sila sahkan e-mel anda dahulu.
+login.exists	This email is already registered.	该邮箱已注册。	E-mel ini sudah berdaftar.
+login.agree	By continuing you agree to the Terms of Service and Privacy Policy.	继续即表示你同意《服务条款》和《隐私政策》。	Dengan meneruskan, anda bersetuju dengan Terma Perkhidmatan dan Dasar Privasi.
+common.error	Something went wrong. Please try again.	出错了，请稍后再试。	Ralat berlaku. Sila cuba lagi.
+common.network	Network error. Please check your connection.	网络异常，请检查网络连接。	Ralat rangkaian. Sila semak sambungan anda.
+common.retry	Retry	重试	Cuba lagi
+common.loading	Loading…	加载中…	Memuatkan…
+shop.cat.website	Websites	网站	Laman Web
+shop.cat.system	Systems & Apps	系统与应用	Sistem & Aplikasi
+shop.cat.ai	AI Solutions	AI 方案	Penyelesaian AI
+shop.tax_note	Price includes tax (no SST currently)	价格已含税（目前不收 SST）	Harga termasuk cukai (tiada SST buat masa ini)
+shop.pay_full	Full payment at checkout	下单时全款支付	Bayaran penuh semasa pembayaran
+shop.pay_deposit	50% deposit to start, balance by milestones	50% 订金启动，余款按里程碑支付	Deposit 50% untuk bermula, baki mengikut pencapaian
+shop.delivery	Delivery	交付周期	Tempoh penghantaran
+shop.per_year	/ year	/ 年	/ tahun
+shop.due_now	Due now	本次应付	Perlu dibayar sekarang
+shop.listed	Listed	上架	Disenaraikan
+shop.unlisted	Unlisted	已下架	Tidak disenaraikan
+shop.commission_rate	Commission rate (%)	佣金比例（%）	Kadar komisen (%)
+shop.stock_field	Stock	库存	Stok
+shop.sku	SKU	SKU	SKU
+shop.services_note	Software development and technical services are delivered outside the app.	软件开发与技术服务在 App 外交付。	Pembangunan perisian dan perkhidmatan teknikal disampaikan di luar aplikasi.
+orders.empty	No orders yet	暂无订单	Tiada pesanan lagi
+order.status.pending_payment	Awaiting payment	待支付	Menunggu bayaran
+order.status.paid	Paid	已付款	Dibayar
+order.status.partially_paid	Deposit paid	已付订金	Deposit dibayar
+order.status.failed	Payment failed	支付失败	Bayaran gagal
+order.status.cancelled	Cancelled	已取消	Dibatalkan
+order.status.refunded	Refunded	已退款	Dikembalikan
+order.paid	Paid %1$s	已付 %1$s	Dibayar %1$s
+order.contract	Contract total %1$s	合同总额 %1$s	Jumlah kontrak %1$s
+invoices.empty	No invoices yet	暂无发票	Tiada invois lagi
+wallet.pending	Cooling-off	冷静期中	Tempoh bertenang
+wallet.available	Withdrawable	可提现	Boleh dikeluarkan
+wallet.approved	Approved	已审批	Diluluskan
+wallet.paid	Paid out	已打款	Telah dibayar
+wallet.reversed	Reversed	已冲回	Dibatalkan
+wallet.rules	Commission is based on the net amount received (excluding tax and payment fees). Each commission unlocks 14 days after payment. Payouts open from RM100 and are paid by bank transfer after finance approval.	佣金按实收净额计算（不含税、扣除支付手续费），每笔在付款 14 天冷静期后解锁；满 RM100 可申请提现，经财务审批后银行转账。	Komisen dikira daripada jumlah bersih yang diterima (tanpa cukai dan caj pembayaran). Setiap komisen dibuka 14 hari selepas bayaran. Pengeluaran bermula RM100 dan dibayar melalui pindahan bank selepas kelulusan kewangan.
+wallet.can_request	You have reached the payout threshold. Email support@stellartechstudio.com to request a payout.	已达到提现门槛，请发邮件至 support@stellartechstudio.com 申请提现。	Anda telah mencapai ambang pengeluaran. E-mel support@stellartechstudio.com untuk memohon pengeluaran.
+wallet.threshold	Payout threshold %1$s	提现门槛 %1$s	Ambang pengeluaran %1$s
+wallet.unlocks	Unlocks %1$s	%1$s 解锁	Dibuka %1$s
+wallet.empty	No commissions yet	暂无佣金记录	Tiada komisen lagi
+me.legal	Legal & support	法律与支持	Undang-undang & sokongan
+me.privacy	Privacy Policy	隐私政策	Dasar Privasi
+me.terms	Terms of Service	服务条款	Terma Perkhidmatan
+me.deletion_info	About account deletion	账号删除说明	Mengenai pemadaman akaun
+me.contact_support	Contact support	联系客服	Hubungi sokongan
+me.company	STELLAR TECH STUDIO · SSM 202603215560	STELLAR TECH STUDIO · SSM 202603215560	STELLAR TECH STUDIO · SSM 202603215560
+me.delete_account	Delete account	删除账号	Padam akaun
+delete.title	Delete your account?	确定删除账号？	Padam akaun anda?
+delete.message	Your profile, cart, favourites, addresses, AI chats and notifications will be permanently deleted and you will be signed out. Orders and invoices are kept without your personal details, as required for accounting. This cannot be undone.	将永久删除你的个人资料、购物车、收藏、地址、AI 对话和通知，并退出登录。订单和发票按财务要求保留，但不再关联你的个人信息。此操作无法撤销。	Profil, troli, kegemaran, alamat, sembang AI dan pemberitahuan anda akan dipadam secara kekal dan anda akan dilog keluar. Pesanan dan invois disimpan tanpa butiran peribadi anda, seperti yang dikehendaki untuk perakaunan. Tindakan ini tidak boleh dibuat asal.
+delete.confirm	Delete	删除	Padam
+delete.agent_unsettled	You still have unsettled commissions. Please contact finance before deleting your account.	你还有未结算的佣金，请先联系财务结算后再删除账号。	Anda masih mempunyai komisen yang belum diselesaikan. Sila hubungi kewangan sebelum memadam akaun.
+delete.done	Your account has been deleted.	账号已删除。	Akaun anda telah dipadam.
+profile.email_confirm	We sent a confirmation link to your new email address.	确认链接已发送到新邮箱。	Pautan pengesahan telah dihantar ke alamat e-mel baharu anda.
+password.wrong_current	Current password is incorrect	当前密码不正确	Kata laluan semasa salah
+ai.disclaimer	AI suggestions are for reference only and are generated by a third-party AI (Anthropic Claude). They are not a quotation or commitment; final scope, price and timeline follow our formal quotation. Please don't share sensitive personal information.	AI 建议仅供参考，由第三方 AI（Anthropic Claude）生成，不构成报价或承诺；最终范围、价格和工期以正式报价为准。请勿输入敏感个人信息。	Cadangan AI hanya untuk rujukan dan dijana oleh AI pihak ketiga (Anthropic Claude). Ia bukan sebut harga atau komitmen; skop, harga dan tempoh akhir mengikut sebut harga rasmi kami. Jangan kongsi maklumat peribadi yang sensitif.
+lead.converted	Converted	已转化	Ditukar
+lead.lost	Lost	已流失	Hilang
+approval.payout	Payout request	提现申请	Permohonan pengeluaran
+approval.role	Role change	角色变更	Tukar peranan
+approval.other	Other	其他	Lain-lain
+notif_order_paid_title	Payment received	付款成功	Bayaran diterima
+notif_order_paid_body	Order %1$s has been paid: %2$s.	订单 %1$s 已付款 %2$s。	Pesanan %1$s telah dibayar: %2$s.
+notif_payment_failed_title	Payment failed	支付失败	Bayaran gagal
+notif_payment_failed_body	Payment for order %1$s failed. Please try again.	订单 %1$s 支付失败，请重试。	Bayaran untuk pesanan %1$s gagal. Sila cuba lagi.
+notif_order_refunded_title	Refund processed	已退款	Bayaran balik diproses
+notif_order_refunded_body	Order %1$s has been refunded: %2$s.	订单 %1$s 已退款 %2$s。	Pesanan %1$s telah dikembalikan: %2$s.
+notif_commission_pending_title	New commission	新佣金	Komisen baharu
+notif_commission_pending_body	The commission from order %1$s is in its 14-day cooling-off period.	订单 %1$s 的佣金已进入 14 天冷静期。	Komisen daripada pesanan %1$s berada dalam tempoh bertenang 14 hari.

@@ -32,7 +32,10 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.stellartechstudio.stellarone.R
 import com.stellartechstudio.stellarone.data.AppViewModel
-import com.stellartechstudio.stellarone.data.MockData
+import com.stellartechstudio.stellarone.data.Links
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.height
 import com.stellartechstudio.stellarone.data.Role
 import com.stellartechstudio.stellarone.ui.Routes
 import com.stellartechstudio.stellarone.ui.components.CircleIconButton
@@ -97,10 +100,10 @@ fun ProductDetailScreen(vm: AppViewModel, productId: String, nav: NavHostControl
                     }
                     Role.AGENT -> {
                         val title = stringResource(R.string.shop_share_with_client)
-                        val desc = stringResource(product.description)
+                        val price = Format.sen(product.priceSen)
                         PrimaryButton(
                             title,
-                            onClick = { shareText(context, title, "${product.name} — $desc\n${MockData.CATALOG_URL}") },
+                            onClick = { shareText(context, title, "${product.name} — $price\n${Links.CATALOG}") },
                             icon = Icons.Rounded.Share,
                             modifier = Modifier.fillMaxWidth(),
                         )
@@ -128,20 +131,56 @@ fun ProductDetailScreen(vm: AppViewModel, productId: String, nav: NavHostControl
                 .padding(horizontal = Dimens.screenPadding, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
-            ProductArtwork(product.icon, height = 280.dp, radius = 28.dp, container = MaterialTheme.colorScheme.surfaceContainer)
+            Box {
+                ProductArtwork(product.icon, height = 280.dp, radius = 28.dp, container = MaterialTheme.colorScheme.surfaceContainer)
+                product.coverUrl?.let {
+                    com.stellartechstudio.stellarone.ui.components.RemoteImage(
+                        it,
+                        Modifier.fillMaxWidth().height(280.dp).clip(RoundedCornerShape(28.dp)),
+                    )
+                }
+            }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatusBadge(stringResource(product.category.title))
-                Text(Format.money(product.price), style = MaterialTheme.typography.headlineMedium)
+                Text(
+                    Format.sen(product.priceSen) + if (product.yearly) " " + stringResource(R.string.shop_per_year) else "",
+                    style = MaterialTheme.typography.headlineMedium,
+                )
+                Text(stringResource(R.string.shop_tax_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    stringResource(if (product.isDeposit) R.string.shop_pay_deposit else R.string.shop_pay_full),
+                    style = MaterialTheme.typography.titleSmall,
+                )
                 if (vm.currentRole == Role.AGENT) {
-                    Text(stringResource(R.string.shop_commission, Format.money(product.commission)), style = MaterialTheme.typography.titleSmall, color = status.green)
+                    Text(
+                        stringResource(R.string.shop_commission, product.commission?.let { Format.money(it) } ?: "—"),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = status.green,
+                    )
                 }
                 if (vm.currentRole == Role.ADMIN) {
-                    Text(stringResource(R.string.shop_stock, product.stock), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        listOfNotNull(
+                            stringResource(R.string.shop_sku) + " " + product.id,
+                            product.stock?.let { stringResource(R.string.shop_stock, it) },
+                            stringResource(if (product.active) R.string.shop_listed else R.string.shop_unlisted),
+                        ).joinToString(" · "),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            if (product.delivery.isNotBlank()) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.shop_delivery), style = MaterialTheme.typography.titleMedium)
+                    Text(product.delivery, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
                 }
             }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.shop_details), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(product.description), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
+                if (product.summary.isNotBlank()) {
+                    Text(product.summary, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
+                }
+                Text(stringResource(R.string.shop_services_note), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
             }
         }
     }

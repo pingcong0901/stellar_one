@@ -83,7 +83,15 @@ fun NotificationsScreen(vm: AppViewModel, onBack: () -> Unit) {
 
 @Composable
 private fun NotificationRow(item: AppNotification, onClick: () -> Unit) {
-    val args = item.args.map { if (it is Int) stringResource(it) else it }.toTypedArray()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    // Notifications store i18n keys (shared/i18n/strings.tsv); unknown keys fall back to the raw key.
+    fun text(key: String, vararg args: Any): String {
+        @Suppress("DiscouragedApi")
+        val id = context.resources.getIdentifier(key.replace('.', '_'), "string", context.packageName)
+        return if (id == 0) key else context.getString(id, *args)
+    }
+    val title = text(item.titleKey)
+    val body = item.bodyKey?.let { text(it, *item.args.toTypedArray()) }
     Row(
         Modifier
             .fillMaxWidth()
@@ -96,10 +104,11 @@ private fun NotificationRow(item: AppNotification, onClick: () -> Unit) {
         IconCircle(item.icon, size = 40.dp)
         Column(Modifier.weight(1f).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
-                stringResource(item.text, *args),
+                title,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = if (item.read) FontWeight.Normal else FontWeight.SemiBold,
             )
+            body?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
             Text(Format.relative(item.time), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (!item.read) Box(Modifier.size(8.dp).clip(CircleShape).background(Color(0xFFFF3B30)))

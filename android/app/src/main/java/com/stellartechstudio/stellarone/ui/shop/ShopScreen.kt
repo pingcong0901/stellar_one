@@ -55,7 +55,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.stellartechstudio.stellarone.R
 import com.stellartechstudio.stellarone.data.AppViewModel
-import com.stellartechstudio.stellarone.data.MockData
+import com.stellartechstudio.stellarone.data.Links
 import com.stellartechstudio.stellarone.data.Product
 import com.stellartechstudio.stellarone.data.ProductCategory
 import com.stellartechstudio.stellarone.data.Role
@@ -94,7 +94,7 @@ fun ShopScreen(vm: AppViewModel, nav: NavHostController) {
                         Icon(Icons.Rounded.ShoppingBag, stringResource(R.string.shop_cart))
                     }
                 }
-                Role.AGENT -> IconButton(onClick = { shareText(context, shareTitle, MockData.CATALOG_URL) }) {
+                Role.AGENT -> IconButton(onClick = { shareText(context, shareTitle, Links.CATALOG) }) {
                     Icon(Icons.Rounded.Share, shareTitle)
                 }
                 Role.ADMIN -> IconButton(onClick = { showEditor = true }) {
@@ -189,17 +189,21 @@ fun ProductCard(product: Product, role: Role, modifier: Modifier = Modifier, onC
         Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(stringResource(product.category.title), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(product.name, style = MaterialTheme.typography.titleSmall, maxLines = 1)
-            Text(Format.money(product.price), style = MaterialTheme.typography.bodyMedium)
+            Text(
+                Format.sen(product.priceSen) + if (product.yearly) " " + stringResource(R.string.shop_per_year) else "",
+                style = MaterialTheme.typography.bodyMedium,
+            )
             when (role) {
                 Role.AGENT -> Text(
-                    stringResource(R.string.shop_commission, Format.money(product.commission)),
+                    product.commission?.let { stringResource(R.string.shop_commission, Format.money(it)) } ?: stringResource(R.string.shop_commission, "—"),
                     style = MaterialTheme.typography.labelMedium,
                     color = status.green,
                 )
                 Role.ADMIN -> Text(
-                    stringResource(R.string.shop_stock, product.stock),
+                    if (!product.active) stringResource(R.string.shop_unlisted)
+                    else product.stock?.let { stringResource(R.string.shop_stock, it) } ?: stringResource(R.string.shop_listed),
                     style = MaterialTheme.typography.labelMedium,
-                    color = if (product.stock < 30) status.orange else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (!product.active || (product.stock ?: Int.MAX_VALUE) < 30) status.orange else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Role.CUSTOMER -> Text(
                     stringResource(R.string.shop_sold, product.sold),
