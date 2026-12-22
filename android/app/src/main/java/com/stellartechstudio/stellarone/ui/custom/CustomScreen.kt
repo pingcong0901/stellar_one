@@ -2,9 +2,7 @@ package com.stellartechstudio.stellarone.ui.custom
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.runtime.LaunchedEffect
 import com.stellartechstudio.stellarone.ui.components.SegmentedBar
 import com.stellartechstudio.stellarone.ui.components.SegmentedFilter
 import androidx.compose.animation.animateColorAsState
@@ -54,14 +52,13 @@ import androidx.compose.ui.unit.dp
 import com.stellartechstudio.stellarone.R
 import com.stellartechstudio.stellarone.data.AppViewModel
 import com.stellartechstudio.stellarone.data.CustomRequest
-import com.stellartechstudio.stellarone.data.BUDGETS
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.remember
 import com.stellartechstudio.stellarone.data.RequestStatus
 import com.stellartechstudio.stellarone.data.Role
-import com.stellartechstudio.stellarone.data.ServiceType
 import com.stellartechstudio.stellarone.data.Timeline
+import com.stellartechstudio.stellarone.data.FeatureGroup
 import com.stellartechstudio.stellarone.ui.components.AppCard
 import com.stellartechstudio.stellarone.ui.components.Chip
 import com.stellartechstudio.stellarone.ui.components.CircleIconButton
@@ -106,8 +103,7 @@ fun CustomScreen(vm: AppViewModel, nav: NavHostController) {
         ) {
             when (vm.currentRole) {
                 Role.CUSTOMER, Role.AGENT -> {
-                    item { AIAdvisorEntry { nav.navigate(Routes.AI_ADVISOR) } }
-                    item { RequestForm(vm, forAgent = vm.currentRole == Role.AGENT) }
+                    item { RequestForm(vm, forAgent = vm.currentRole == Role.AGENT) { nav.navigate(Routes.featureGroup(it.code)) } }
                 }
                 Role.ADMIN -> {
                     item {
@@ -158,60 +154,25 @@ private fun LazyListScope.requestItems(vm: AppViewModel, list: List<CustomReques
 }
 
 @Composable
-private fun RequestForm(vm: AppViewModel, forAgent: Boolean) {
-    var type by rememberSaveable { mutableStateOf(ServiceType.APP) }
-    var budget by rememberSaveable { mutableStateOf(BUDGETS[1]) }
+private fun RequestForm(vm: AppViewModel, forAgent: Boolean, onOpenGroup: (FeatureGroup) -> Unit) {
     var timeline by rememberSaveable { mutableStateOf(Timeline.THREE_MONTHS) }
     var client by rememberSaveable { mutableStateOf("") }
     var details by rememberSaveable { mutableStateOf("") }
     var submitted by rememberSaveable { mutableStateOf(false) }
-    var filledByAI by rememberSaveable { mutableStateOf(false) }
     val focus = LocalFocusManager.current
-    val mustLabel = stringResource(R.string.ai_must)
-    val niceLabel = stringResource(R.string.ai_nice)
-
-    // Take the brief from the AI advisor into the form fields.
-    LaunchedEffect(vm.customDraft) {
-        val draft = vm.customDraft ?: return@LaunchedEffect
-        type = draft.service
-        if (draft.budget in BUDGETS) budget = draft.budget
-        timeline = draft.timeline
-        details = draft.details(mustLabel, niceLabel)
-        filledByAI = true
-        vm.customDraft = null
-    }
     val haptics = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
     var sending by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
-    val canSubmit = !sending && details.isNotBlank() && (!forAgent || client.isNotBlank())
+    val canSubmit = !sending && (vm.featureSelection.isNotEmpty() || details.isNotBlank()) && (!forAgent || client.isNotBlank())
 
     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
-        if (filledByAI) {
-            Row(
-                Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest).padding(horizontal = 14.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(Icons.Rounded.AutoAwesome, null, Modifier.size(14.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.ai_applied), style = MaterialTheme.typography.labelMedium)
-            }
-        }
-        Field(stringResource(R.string.custom_type)) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                ServiceType.entries.chunked(2).forEach { row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        row.forEach { item ->
-                            ServiceTile(item, type == item, Modifier.weight(1f)) { type = item }
-                        }
-                    }
-                }
-            }
+        Field(stringResource(R.string.custom_pick)) {
+            Text(stringResource(R.string.custom_pick_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            FeatureGroupGrid(vm, onOpenGroup)
         }
 
-        Field(stringResource(R.string.custom_budget)) {
-            SegmentedBar(BUDGETS, budget, { budget = it }) { it }
-        }
+        SelectedFeaturesCard(vm)
 
         Field(stringResource(R.string.custom_timeline)) {
             SegmentedBar(Timeline.entries, timeline, { timeline = it }) { stringResource(it.title) }
@@ -232,11 +193,11 @@ private fun RequestForm(vm: AppViewModel, forAgent: Boolean) {
             }
         }
 
-        Field(stringResource(R.string.custom_details)) {
+        Field(stringResource(R.string.custom_notes)) {
             TextField(
                 value = details,
                 onValueChange = { details = it },
-                placeholder = { Text(stringResource(R.string.custom_details_placeholder)) },
+                placeholder = { Text(stringResource(R.string.custom_notes_placeholder)) },
                 minLines = 4,
                 maxLines = 8,
                 shape = RoundedCornerShape(Dimens.cardRadius),
@@ -258,10 +219,9 @@ private fun RequestForm(vm: AppViewModel, forAgent: Boolean) {
                 sending = true
                 failed = false
                 scope.launch {
-                    val ok = vm.submitRequest(type, budget, timeline, details, if (forAgent) client else null)
+                    val ok = vm.submitRequest(timeline, details, if (forAgent) client else null)
                     sending = false
                     if (ok) {
-                        filledByAI = false
                         details = ""
                         client = ""
                         submitted = true
@@ -296,29 +256,6 @@ private fun Field(title: String, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun ServiceTile(type: ServiceType, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val scheme = MaterialTheme.colorScheme
-    val container by animateColorAsState(if (selected) scheme.primary else scheme.surfaceContainer, label = "tile")
-    val content = if (selected) scheme.onPrimary else scheme.onSurface
-    Column(
-        modifier
-            .clip(RoundedCornerShape(Dimens.cardRadius))
-            .background(container)
-            .clickable(onClick = onClick)
-            .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        IconCircle(
-            type.icon,
-            size = 40.dp,
-            container = if (selected) scheme.onPrimary.copy(alpha = 0.15f) else scheme.background,
-            tint = content,
-        )
-        Text(stringResource(type.title), style = MaterialTheme.typography.titleSmall, color = content, maxLines = 1)
-    }
-}
-
-@Composable
 private fun RequestCard(vm: AppViewModel, request: CustomRequest, admin: Boolean) {
     AppCard {
         Row(verticalAlignment = Alignment.Top) {
@@ -326,6 +263,16 @@ private fun RequestCard(vm: AppViewModel, request: CustomRequest, admin: Boolean
             Column(Modifier.weight(1f).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(request.title, style = MaterialTheme.typography.titleSmall)
                 Text(listOfNotNull(request.client, request.budget.ifBlank { null }).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (request.items.isNotEmpty()) {
+                    val names = request.items.take(3).joinToString(" · ") { item -> item.name.current + if (item.qty > 1) " ×${item.qty}" else "" }
+                    val more = request.items.size - 3
+                    Text(
+                        if (more > 0) names + " " + stringResource(R.string.custom_items_more, more) else names,
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 2,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    )
+                }
                 Text(Format.date(request.date), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f))
             }
             StatusBadge(stringResource(request.status.title), request.status.color())

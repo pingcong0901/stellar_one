@@ -1,0 +1,43 @@
+name: iOS build check
+
+# Compiles the iOS app on feature branches (no signing, no upload), so a PR's Swift
+# is checked before it is merged — merging into the default branch uploads to TestFlight.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths:
+      - "ios/**"
+      - "shared/i18n/**"
+      - ".github/workflows/ios-build.yml"
+
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # The default branch already builds in ios-testflight.yml.
+    if: github.ref != format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Select latest Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Build (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project ios/StellarOne.xcodeproj -scheme StellarOne -configuration Debug \
+            -destination "generic/platform=iOS" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            > "$RUNNER_TEMP/build.log" 2>&1 || { ios/ci/annotate.sh "$RUNNER_TEMP/build.log"; exit 1; }
+          grep -E "\*\* BUILD" "$RUNNER_TEMP/build.log"

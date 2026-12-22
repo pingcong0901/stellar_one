@@ -1,6 +1,6 @@
 package com.stellartechstudio.stellarone.ui
 
-import com.stellartechstudio.stellarone.ui.custom.AIAdvisorScreen
+import com.stellartechstudio.stellarone.ui.custom.FeatureGroupScreen
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -68,13 +68,13 @@ object Routes {
     const val PROFILE = "profile"
     const val PASSWORD = "password"
     const val REQUESTS = "requests"
-    const val AI_ADVISOR = "ai-advisor"
     const val ORDERS = "orders"
     const val INVOICES = "invoices"
     const val FAVORITES = "favorites"
     const val WALLET = "wallet"
     fun product(id: String) = "product/$id"
     fun project(id: String) = "project/$id"
+    fun featureGroup(code: String) = "features/$code"
     fun comingSoon(titleRes: Int) = "soon/$titleRes"
 }
 
@@ -120,7 +120,9 @@ private fun SignedInApp(vm: AppViewModel) {
         composable(Routes.NOTIFICATIONS) { NotificationsScreen(vm, onBack = nav::popBackStack) }
         composable(Routes.PROFILE) { ProfileScreen(vm, nav, onBack = nav::popBackStack) }
         composable(Routes.PASSWORD) { ChangePasswordScreen(vm, onBack = nav::popBackStack) }
-        composable(Routes.AI_ADVISOR) { AIAdvisorScreen(vm, onBack = nav::popBackStack) }
+        composable("features/{code}") { entry ->
+            FeatureGroupScreen(vm, entry.arguments?.getString("code").orEmpty(), onBack = nav::popBackStack)
+        }
         composable(Routes.REQUESTS) { RequestsScreen(vm, onBack = nav::popBackStack) }
         composable(Routes.ORDERS) { com.stellartechstudio.stellarone.ui.me.OrdersScreen(vm, onBack = nav::popBackStack) }
         composable(Routes.INVOICES) { com.stellartechstudio.stellarone.ui.me.InvoicesScreen(vm, onBack = nav::popBackStack) }

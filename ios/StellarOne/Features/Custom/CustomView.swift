@@ -9,10 +9,8 @@ struct CustomView: View {
                 VStack(alignment: .leading, spacing: Metrics.sectionSpacing) {
                     switch app.currentRole {
                     case .customer:
-                        AIAdvisorEntry()
                         RequestForm(forAgent: false)
                     case .agent:
-                        AIAdvisorEntry()
                         RequestForm(forAgent: true)
                     case .admin:
                         AdminInbox()
@@ -51,47 +49,30 @@ private struct RequestForm: View {
     @Environment(AppState.self) private var app
     let forAgent: Bool
 
-    @State private var type: ServiceType = .app
-    @State private var budget = RequestForm.budgets[1]
     @State private var timeline: Timeline = .threeMonths
     @State private var client = ""
     @State private var details = ""
     @State private var submitted = false
-    @State private var filledByAI = false
     @State private var sending = false
     @State private var failed = false
     @FocusState private var focused: Bool
 
-    static let budgets = budgetOptions
-    private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
-
     private var canSubmit: Bool {
-        !sending && !details.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+        !sending &&
+        (!app.featureSelection.isEmpty || !details.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) &&
         (!forAgent || !client.isEmpty)
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
-            if filledByAI {
-                Label { Text("ai.applied") } icon: { Image(systemName: "sparkles") }
-                    .font(.footnote.weight(.medium))
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 8)
-                    .background(Capsule().fill(Palette.control))
-                    .transition(.opacity)
+            field("custom.pick") {
+                Text("custom.pick_hint")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                FeatureGroupGrid()
             }
 
-            field("custom.type") {
-                LazyVGrid(columns: columns, spacing: 12) {
-                    ForEach(ServiceType.allCases) { item in
-                        ServiceTile(type: item, isSelected: type == item) { type = item }
-                    }
-                }
-            }
-
-            field("custom.budget") {
-                SegmentedBar(selection: $budget, options: Self.budgets) { $0 }
-            }
+            SelectedFeaturesCard()
 
             field("custom.timeline") {
                 SegmentedBar(selection: $timeline, options: Timeline.allCases) { L($0.titleKey) }
@@ -115,8 +96,8 @@ private struct RequestForm: View {
                 }
             }
 
-            field("custom.details") {
-                TextField("custom.details_placeholder", text: $details, axis: .vertical)
+            field("custom.notes") {
+                TextField("custom.notes_placeholder", text: $details, axis: .vertical)
                     .lineLimit(4...8)
                     .focused($focused)
                     .padding(18)
@@ -135,8 +116,6 @@ private struct RequestForm: View {
                 Text("common.error").font(.footnote).foregroundStyle(.red)
             }
         }
-        .onAppear(perform: applyDraft)
-        .onChange(of: app.customDraft) { applyDraft() }
         .sensoryFeedback(.success, trigger: submitted)
         .alert(Text("custom.submitted"), isPresented: $submitted) {
             Button { } label: { Text("common.done") }
@@ -154,29 +133,14 @@ private struct RequestForm: View {
         }
     }
 
-    /// Takes the brief from the AI advisor into the form fields.
-    private func applyDraft() {
-        guard let draft = app.customDraft else { return }
-        withAnimation(.snappy) {
-            type = draft.serviceType
-            if Self.budgets.contains(draft.budget) { budget = draft.budget }
-            timeline = draft.timelineValue
-            details = draft.details
-            filledByAI = true
-        }
-        app.customDraft = nil
-    }
-
     private func submit() {
         focused = false
         sending = true
         failed = false
         Task {
-            let ok = await app.submitRequest(type: type, budget: budget, timeline: timeline, details: details,
-                                             customerId: forAgent ? client : nil)
+            let ok = await app.submitRequest(timeline: timeline, details: details, customerId: forAgent ? client : nil)
             sending = false
             if ok {
-                filledByAI = false
                 details = ""
                 client = ""
                 submitted = true
@@ -184,38 +148,6 @@ private struct RequestForm: View {
                 failed = true
             }
         }
-    }
-}
-
-private struct ServiceTile: View {
-    let type: ServiceType
-    let isSelected: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            VStack(alignment: .leading, spacing: 14) {
-                Image(systemName: type.symbol)
-                    .font(.title3)
-                    .frame(width: 40, height: 40)
-                    .background(Circle().fill(isSelected ? Palette.inkContrast.opacity(0.15) : Palette.background))
-                Text(key: type.titleKey)
-                    .font(.subheadline.weight(.semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-            .foregroundStyle(isSelected ? Palette.inkContrast : Palette.ink)
-            .padding(14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-                    .fill(isSelected ? Palette.ink : Palette.surface)
-            )
-            .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .animation(.snappy(duration: 0.2), value: isSelected)
-        .sensoryFeedback(.selection, trigger: isSelected)
     }
 }
 
@@ -273,6 +205,12 @@ private struct RequestCard: View {
     let request: CustomRequest
     var showsAdminActions = false
 
+    private var itemsLine: String {
+        let names = request.items.prefix(3).map { $0.name.current + ($0.qty > 1 ? " ×\($0.qty)" : "") }.joined(separator: " · ")
+        let more = request.items.count - 3
+        return more > 0 ? names + " " + L("custom.items_more", more) : names
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .top, spacing: 12) {
@@ -285,6 +223,11 @@ private struct RequestCard: View {
                     Text(verbatim: [request.client, request.budget.isEmpty ? nil : request.budget].compactMap { $0 }.joined(separator: " · "))
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                    if !request.items.isEmpty {
+                        Text(verbatim: itemsLine)
+                            .font(.caption)
+                            .lineLimit(2)
+                    }
                     Text(verbatim: Format.date(request.date))
                         .font(.caption2)
                         .foregroundStyle(.tertiary)

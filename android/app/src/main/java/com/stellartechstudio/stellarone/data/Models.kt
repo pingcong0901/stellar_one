@@ -133,7 +133,6 @@ enum class ProductSort(@StringRes val title: Int) {
 data class CartLine(val product: Product, val quantity: Int)
 
 /** Budget ranges offered on the request form (also the values the AI advisor returns). */
-val BUDGETS = listOf("< RM 5k", "RM 5k–20k", "RM 20k–50k", "RM 50k+")
 
 // ---- Custom requests ----
 
@@ -167,7 +166,67 @@ data class CustomRequest(
     val budget: String,
     val status: RequestStatus,
     val date: LocalDate,
+    /** Feature snapshot priced by the server (so_price_custom_request). */
+    val items: List<RequestItem> = emptyList(),
 )
+
+// ---- Custom feature price list (so_custom_features) ----
+
+enum class FeatureUnit(val code: String, @StringRes val suffix: Int?) {
+    ONCE("once", null),
+    PAGE("page", R.string.unit_page),
+    SCREEN("screen", R.string.unit_screen),
+    VIDEO("video", R.string.unit_video),
+    HOUR("hour", R.string.unit_hour),
+    MONTH("month", R.string.unit_month),
+    YEAR("year", R.string.unit_year);
+
+    /** Priced per piece: the customer chooses a quantity. */
+    val countable: Boolean get() = this == PAGE || this == SCREEN || this == VIDEO || this == HOUR
+
+    companion object {
+        fun from(code: String) = entries.firstOrNull { it.code == code } ?: ONCE
+    }
+}
+
+data class FeatureGroup(
+    val code: String,
+    val serviceType: ServiceType,
+    val name: Localized,
+)
+
+data class CustomFeature(
+    val code: String,
+    val groupCode: String,
+    val serviceType: ServiceType,
+    val unit: FeatureUnit,
+    val isFrom: Boolean,
+    val priceSen: Long,
+    val name: Localized,
+    val description: Localized,
+)
+
+data class RequestItem(val code: String, val qty: Int, val name: Localized)
+
+/** Reference totals of a selection; the server recomputes the same numbers on submit. */
+data class FeatureEstimate(val onceSen: Long = 0, val monthlySen: Long = 0, val yearlySen: Long = 0) {
+    companion object {
+        fun of(features: List<CustomFeature>, selection: Map<String, Int>): FeatureEstimate {
+            var once = 0L
+            var monthly = 0L
+            var yearly = 0L
+            features.forEach { f ->
+                val qty = selection[f.code] ?: return@forEach
+                when (f.unit) {
+                    FeatureUnit.MONTH -> monthly += f.priceSen
+                    FeatureUnit.YEAR -> yearly += f.priceSen
+                    else -> once += f.priceSen * (if (f.unit.countable) qty else 1)
+                }
+            }
+            return FeatureEstimate(once, monthly, yearly)
+        }
+    }
+}
 
 // ---- Projects ----
 

@@ -22,10 +22,6 @@ enable_confirmations = true
 [functions.stripe-payment-sheet]
 verify_jwt = true
 
-# AI 需求顾问：必须登录
-[functions.custom-ai]
-verify_jwt = true
-
 # Stripe 回调：Stripe 不带 Supabase JWT，只信任 Stripe 签名（STRIPE_WEBHOOK_SECRET）
 [functions.stripe-webhook]
 verify_jwt = false

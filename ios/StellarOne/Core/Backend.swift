@@ -257,7 +257,48 @@ struct Backend {
 
     // MARK: Custom requests
 
+    func featureGroups() async throws -> [FeatureGroup] {
+        struct Row: Decodable {
+            let code: String
+            let service_type: String
+            let symbol: String?
+            let name_zh: String, name_en: String, name_ms: String
+        }
+        let query = ["select": "code,service_type,symbol,name_zh,name_en,name_ms", "is_active": "eq.true", "order": "rank.asc"]
+        return try await rows(Row.self, "so_custom_feature_groups", query).map {
+            FeatureGroup(code: $0.code, serviceType: ServiceType(rawValue: $0.service_type) ?? .system,
+                         symbol: $0.symbol ?? "square.grid.2x2",
+                         name: Localized(zh: $0.name_zh, en: $0.name_en, ms: $0.name_ms))
+        }
+    }
+
+    func features() async throws -> [CustomFeature] {
+        struct Row: Decodable {
+            let code: String
+            let group_code: String
+            let service_type: String
+            let unit: String
+            let is_from: Bool
+            let price_sen: Int
+            let name_zh: String, name_en: String, name_ms: String
+            let desc_zh: String, desc_en: String, desc_ms: String
+        }
+        let query = ["select": "*", "is_active": "eq.true", "order": "group_code.asc,rank.asc"]
+        return try await rows(Row.self, "so_custom_features", query).map {
+            CustomFeature(code: $0.code, groupCode: $0.group_code,
+                          serviceType: ServiceType(rawValue: $0.service_type) ?? .system,
+                          unit: FeatureUnit(rawValue: $0.unit) ?? .once, isFrom: $0.is_from, priceSen: $0.price_sen,
+                          name: Localized(zh: $0.name_zh, en: $0.name_en, ms: $0.name_ms),
+                          description: Localized(zh: $0.desc_zh, en: $0.desc_en, ms: $0.desc_ms))
+        }
+    }
+
     func requests() async throws -> [CustomRequest] {
+        struct Item: Decodable {
+            let code: String
+            let qty: Int?
+            let name_zh: String?, name_en: String?, name_ms: String?
+        }
         struct Row: Decodable {
             let id: String
             let title: String
@@ -265,31 +306,37 @@ struct Backend {
             let budget_range: String?
             let status: String
             let created_at: Date
+            let items: [Item]?
         }
-        let query = ["select": "id,title,service_type,budget_range,status,created_at", "order": "created_at.desc", "limit": "200"]
-        return try await rows(Row.self, "so_custom_requests", query).map {
-            CustomRequest(id: $0.id, title: $0.title, client: nil, agent: nil,
-                          type: ServiceType(rawValue: $0.service_type) ?? .app, budget: $0.budget_range ?? "",
-                          status: RequestStatus(rawValue: $0.status) ?? .new, date: $0.created_at)
+        let query = ["select": "id,title,service_type,budget_range,status,created_at,items", "order": "created_at.desc", "limit": "200"]
+        return try await rows(Row.self, "so_custom_requests", query).map { row in
+            CustomRequest(id: row.id, title: row.title, client: nil, agent: nil,
+                          type: ServiceType(rawValue: row.service_type) ?? .app, budget: row.budget_range ?? "",
+                          status: RequestStatus(rawValue: row.status) ?? .new, date: row.created_at,
+                          items: (row.items ?? []).map {
+                              RequestItem(code: $0.code, qty: $0.qty ?? 1,
+                                          name: Localized(zh: $0.name_zh ?? "", en: $0.name_en ?? "", ms: $0.name_ms ?? ""))
+                          })
         }
     }
 
     /// Customers submit for themselves (agent_id left empty: the so_custom_requests_fill_agent trigger
     /// attaches their assigned agent); agents submit for an assigned customer. The insert policy enforces both.
+    /// Only feature codes and quantities are sent: the so_custom_requests_price trigger rebuilds the snapshot,
+    /// service type and reference prices from so_custom_features.
     func submitRequest(userId: String, role: Role, customerId: String?, title: String,
-                       type: ServiceType, budget: String, timeline: Timeline?, details: String, consultationId: String?) async throws {
+                       type: ServiceType, items: [(code: String, qty: Int)], timeline: Timeline?, details: String) async throws {
         var body: [String: Any] = [
             "submitted_by": userId,
             "customer_id": (role == .agent ? customerId : userId).map { $0 as Any } ?? NSNull(),
             "agent_id": role == .agent ? (userId as Any) : (NSNull() as Any),
             "title": String(title.prefix(200)),
             "service_type": type.rawValue,
-            "budget_range": String(budget.prefix(40)),
             "description": String(details.prefix(8000)),
-            "source": consultationId == nil ? "form" : "ai",
+            "source": "form",
+            "items": items.map { ["code": $0.code, "qty": $0.qty] as [String: Any] },
         ]
         if let timeline { body["timeline"] = timeline.rawValue }
-        if let consultationId { body["consultation_id"] = consultationId }
         try await api.insert("so_custom_requests", body)
     }
 

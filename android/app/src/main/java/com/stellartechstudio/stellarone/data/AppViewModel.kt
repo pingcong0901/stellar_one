@@ -86,10 +86,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var avatar by mutableStateOf<ImageBitmap?>(null)
         private set
     val notifications = mutableStateListOf<AppNotification>()
-    /** Brief handed from the AI advisor to the request form. */
-    var customDraft by mutableStateOf<AIBrief?>(null)
-    /** AI consultation the current draft came from (linked to the submitted request). */
-    var customDraftConsultation: String? = null
+    /** Custom page price list (public, so_custom_features) and the customer's current pick: code → quantity. */
+    val featureGroups = mutableStateListOf<FeatureGroup>()
+    val features = mutableStateListOf<CustomFeature>()
+    val featureSelection = mutableStateMapOf<String, Int>()
     val unreadCount: Int get() = notifications.count { !it.read }
 
     val currentRole: Role get() = role ?: Role.CUSTOMER
@@ -169,8 +169,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         customerNames.clear()
         profile = UserProfile("", "", "")
         avatar = null
-        customDraft = null
-        customDraftConsultation = null
+        featureSelection.clear()
         loadFailed = false
     }
 
@@ -214,6 +213,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     async { load({ backend.banners() }) { banners.replaceWith(it) } },
                     async { load({ backend.projects() }) { projects.replaceWith(it) } },
                     async { load({ backend.requests() }) { requests.replaceWith(it) } },
+                    async { load({ backend.featureGroups() }) { featureGroups.replaceWith(it) } },
+                    async { load({ backend.features() }) { features.replaceWith(it) } },
                     async { load({ backend.notifications() }) { notifications.replaceWith(it) } },
                     async { load({ backend.orders() }) { orders.replaceWith(it) } },
                     async {
@@ -451,13 +452,33 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     // ---- Custom requests ----
 
+    // ---- Feature picker ----
+
+    fun toggleFeature(code: String) {
+        if (featureSelection.remove(code) == null) featureSelection[code] = 1
+    }
+
+    fun setFeatureQty(code: String, qty: Int) {
+        if (code in featureSelection) featureSelection[code] = qty.coerceIn(1, 999)
+    }
+
+    /** Selected features in price-list order. */
+    val selectedFeatures: List<CustomFeature> get() = features.filter { it.code in featureSelection }
+
+    val featureEstimate: FeatureEstimate get() = FeatureEstimate.of(features, featureSelection)
+
     /** [customerId] is required for agents (one of [agentCustomers]). Returns false when the server rejects it. */
-    suspend fun submitRequest(type: ServiceType, budget: String, timeline: Timeline?, details: String, customerId: String?): Boolean {
+    suspend fun submitRequest(timeline: Timeline?, details: String, customerId: String?): Boolean {
         val uid = userId ?: return false
-        val title = details.lineSequence().firstOrNull { it.isNotBlank() }.orEmpty().take(80).ifBlank { "—" }
+        val picked = selectedFeatures
+        val title = picked.firstOrNull()?.let { first ->
+            if (picked.size == 1) first.name.current else "${first.name.current} +${picked.size - 1}"
+        } ?: details.lineSequence().firstOrNull { it.isNotBlank() }.orEmpty().take(80).ifBlank { "—" }
+        val items = picked.associate { it.code to (featureSelection[it.code] ?: 1) }
         return try {
-            backend.submitRequest(uid, currentRole, customerId, title, type, budget, timeline, details, customDraftConsultation)
-            customDraftConsultation = null
+            backend.submitRequest(uid, currentRole, customerId, title, picked.firstOrNull()?.serviceType ?: ServiceType.SYSTEM,
+                items, timeline, details)
+            featureSelection.clear()
             requests.replaceWith(backend.requests())
             true
         } catch (e: Exception) {
@@ -481,7 +502,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         commissions: List<Commission> = emptyList(),
         balance: CommissionBalance = CommissionBalance(),
         referralCode: String? = null,
+        featureGroups: List<FeatureGroup> = emptyList(),
+        features: List<CustomFeature> = emptyList(),
+        selection: Map<String, Int> = emptyMap(),
     ) {
+        this.featureGroups.replaceWith(featureGroups)
+        this.features.replaceWith(features)
+        this.featureSelection.clear()
+        this.featureSelection.putAll(selection)
         this.role = role
         this.profile = profile
         this.products.replaceWith(products)

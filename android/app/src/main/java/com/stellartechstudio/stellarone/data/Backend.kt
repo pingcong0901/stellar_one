@@ -159,24 +159,57 @@ class Backend(val api: SupabaseApi) {
 
     // ---- Custom requests ----
 
+    suspend fun featureGroups(): List<FeatureGroup> =
+        api.select("so_custom_feature_groups?select=code,service_type,name_zh,name_en,name_ms&is_active=eq.true&order=rank.asc")
+            .objects().map { row ->
+                FeatureGroup(
+                    code = row.getString("code"),
+                    serviceType = serviceType(row.optString("service_type")),
+                    name = Localized(row.str("name_zh"), row.str("name_en"), row.str("name_ms")),
+                )
+            }
+
+    suspend fun features(): List<CustomFeature> =
+        api.select("so_custom_features?select=*&is_active=eq.true&order=group_code.asc,rank.asc")
+            .objects().map { row ->
+                CustomFeature(
+                    code = row.getString("code"),
+                    groupCode = row.getString("group_code"),
+                    serviceType = serviceType(row.optString("service_type")),
+                    unit = FeatureUnit.from(row.optString("unit")),
+                    isFrom = row.optBoolean("is_from", true),
+                    priceSen = row.optLong("price_sen"),
+                    name = Localized(row.str("name_zh"), row.str("name_en"), row.str("name_ms")),
+                    description = Localized(row.str("desc_zh"), row.str("desc_en"), row.str("desc_ms")),
+                )
+            }
+
     suspend fun requests(): List<CustomRequest> =
-        api.select("so_custom_requests?select=id,title,service_type,budget_range,status,created_at,customer_id,agent_id&order=created_at.desc&limit=200")
+        api.select("so_custom_requests?select=id,title,service_type,budget_range,status,created_at,items&order=created_at.desc&limit=200")
             .objects().map { row ->
                 CustomRequest(
                     id = row.getString("id"),
                     title = row.getString("title"),
                     client = null,
                     agent = null,
-                    type = ServiceType.entries.firstOrNull { it.name.equals(row.optString("service_type"), true) } ?: ServiceType.APP,
+                    type = serviceType(row.optString("service_type")),
                     budget = row.str("budget_range"),
                     status = RequestStatus.entries.firstOrNull { it.name.equals(row.optString("status"), true) } ?: RequestStatus.NEW,
                     date = row.instant("created_at")?.let { LocalDate.ofInstant(it, java.time.ZoneId.systemDefault()) } ?: LocalDate.now(),
+                    items = (row.optJSONArray("items") ?: JSONArray()).objects().map {
+                        RequestItem(it.str("code"), it.optInt("qty", 1), Localized(it.str("name_zh"), it.str("name_en"), it.str("name_ms")))
+                    },
                 )
             }
+
+    private fun serviceType(code: String) =
+        ServiceType.entries.firstOrNull { it.name.equals(code, true) } ?: ServiceType.APP
 
     /**
      * Customers submit for themselves (agent_id left empty: the so_custom_requests_fill_agent trigger attaches
      * their assigned agent); agents submit for a customer assigned to them. The insert policy enforces both.
+     * Only feature codes and quantities are sent: the so_custom_requests_price trigger rebuilds the snapshot,
+     * service type and reference prices from so_custom_features.
      */
     suspend fun submitRequest(
         userId: String,
@@ -184,22 +217,22 @@ class Backend(val api: SupabaseApi) {
         customerId: String?,
         title: String,
         type: ServiceType,
-        budget: String,
+        items: Map<String, Int>,
         timeline: Timeline?,
         details: String,
-        consultationId: String?,
     ) {
+        val list = JSONArray()
+        items.forEach { (code, qty) -> list.put(JSONObject().put("code", code).put("qty", qty)) }
         val body = JSONObject()
             .put("submitted_by", userId)
             .put("customer_id", if (role == Role.AGENT) customerId else userId)
             .put("agent_id", if (role == Role.AGENT) userId else JSONObject.NULL)
             .put("title", title.take(200))
             .put("service_type", type.name.lowercase())
-            .put("budget_range", budget.take(40))
             .put("description", details.take(8000))
-            .put("source", if (consultationId != null) "ai" else "form")
+            .put("source", "form")
+            .put("items", list)
         timeline?.let { body.put("timeline", timelineCode(it)) }
-        consultationId?.let { body.put("consultation_id", it) }
         api.insert("so_custom_requests", body)
     }
 

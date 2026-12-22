@@ -14,7 +14,7 @@ import com.stellartechstudio.stellarone.data.AppViewModel
 import com.stellartechstudio.stellarone.data.CommissionBalance
 import com.stellartechstudio.stellarone.data.Role
 import com.stellartechstudio.stellarone.ui.StellarApp
-import com.stellartechstudio.stellarone.ui.custom.AIAdvisorScreen
+import com.stellartechstudio.stellarone.ui.custom.FeatureGroupScreen
 import com.stellartechstudio.stellarone.ui.custom.RequestsScreen
 import com.stellartechstudio.stellarone.ui.home.NotificationsScreen
 import com.stellartechstudio.stellarone.ui.me.ChangePasswordScreen
@@ -25,6 +25,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.Parameterized
+import com.stellartechstudio.stellarone.ui.custom.SelectedFeaturesCard
+import com.stellartechstudio.stellarone.ui.theme.Dimens
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Box
 
 /**
  * Renders every role × tab in light/dark and zh/en/ms without an emulator.
@@ -73,6 +78,9 @@ class ScreenshotTest(private val night: Boolean, private val locale: String) {
                     commissions = if (role == Role.AGENT) PreviewData.commissions else emptyList(),
                     balance = CommissionBalance(pendingSen = 15_000, availableSen = 14_500, canRequestPayout = true),
                     referralCode = if (role == Role.AGENT) "DANIEL88" else null,
+                    featureGroups = PreviewData.featureGroups,
+                    features = PreviewData.features,
+                    selection = if (role == Role.CUSTOMER) PreviewData.selection else emptyMap(),
                 )
             }
             selectedTab = tab
@@ -123,7 +131,14 @@ class ScreenshotTest(private val night: Boolean, private val locale: String) {
         paparazzi.snapshot(name = "password") { Page(vm) { ChangePasswordScreen(vm, onBack = {}) } }
         paparazzi.snapshot(name = "notifications") { Page(vm) { NotificationsScreen(vm, onBack = {}) } }
         paparazzi.snapshot(name = "requests") { Page(vm) { RequestsScreen(vm, onBack = {}) } }
-        paparazzi.snapshot(name = "ai_advisor") { Page(vm) { AIAdvisorScreen(vm, onBack = {}) } }
+        paparazzi.snapshot(name = "feature_group") { Page(vm) { FeatureGroupScreen(vm, "app", onBack = {}) } }
+        paparazzi.snapshot(name = "feature_selection") {
+            Page(vm) {
+                Box(Modifier.padding(Dimens.screenPadding)) {
+                    SelectedFeaturesCard(vm)
+                }
+            }
+        }
         paparazzi.snapshot(name = "orders") { Page(vm) { com.stellartechstudio.stellarone.ui.me.OrdersScreen(vm, onBack = {}) } }
         val agent = app(Role.AGENT)
         paparazzi.snapshot(name = "wallet") { Page(agent) { com.stellartechstudio.stellarone.ui.me.WalletScreen(agent, onBack = {}) } }

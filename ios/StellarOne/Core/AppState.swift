@@ -43,10 +43,10 @@ final class AppState {
     var profile = UserProfile(name: "", email: "", phone: "")
     var avatar: UIImage?
     var notifications: [AppNotification] = []
-    /// Brief handed from the AI advisor to the request form.
-    var customDraft: AIBrief?
-    /// AI consultation the current draft came from (linked to the submitted request).
-    var customDraftConsultation: String?
+    /// Custom page price list (public, so_custom_features) and the customer's current pick: code → quantity.
+    var featureGroups: [FeatureGroup] = []
+    var features: [CustomFeature] = []
+    var featureSelection: [String: Int] = [:]
 
     init() {
         restoring = api.session != nil
@@ -130,8 +130,7 @@ final class AppState {
         customerNames = [:]
         profile = UserProfile(name: "", email: "", phone: "")
         avatar = nil
-        customDraft = nil
-        customDraftConsultation = nil
+        featureSelection = [:]
         loadFailed = false
     }
 
@@ -170,6 +169,8 @@ final class AppState {
         if let value = await load({ try await backend.banners() }) { banners = value }
         if let value = await load({ try await backend.projects() }) { projects = value }
         if let value = await load({ try await backend.requests() }) { requests = value }
+        if let value = await load({ try await backend.featureGroups() }) { featureGroups = value }
+        if let value = await load({ try await backend.features() }) { features = value }
         if let value = await load({ try await backend.notifications() }) { notifications = value }
         if let value = await load({ try await backend.orders() }) { orders = value }
 
@@ -395,16 +396,39 @@ final class AppState {
 
     // MARK: Custom requests
 
+    // MARK: Feature picker
+
+    func toggleFeature(_ code: String) {
+        if featureSelection.removeValue(forKey: code) == nil { featureSelection[code] = 1 }
+    }
+
+    func setFeatureQuantity(_ code: String, _ qty: Int) {
+        guard featureSelection[code] != nil else { return }
+        featureSelection[code] = min(max(qty, 1), 999)
+    }
+
+    /// Selected features in price-list order.
+    var selectedFeatures: [CustomFeature] { features.filter { featureSelection[$0.code] != nil } }
+
+    var featureEstimate: FeatureEstimate { FeatureEstimate(features: features, selection: featureSelection) }
+
     /// `customerId` is required for agents (one of `agentCustomers`). Returns false when the server rejects it.
-    func submitRequest(type: ServiceType, budget: String, timeline: Timeline?, details: String, customerId: String?) async -> Bool {
+    func submitRequest(timeline: Timeline?, details: String, customerId: String?) async -> Bool {
         guard let uid = userId else { return false }
-        let firstLine = details.split(whereSeparator: \.isNewline).first.map(String.init) ?? details
-        let title = String(firstLine.prefix(80))
+        let picked = selectedFeatures
+        let title: String
+        if let first = picked.first {
+            title = picked.count == 1 ? first.name.current : "\(first.name.current) +\(picked.count - 1)"
+        } else {
+            let firstLine = details.split(whereSeparator: \.isNewline).first.map(String.init) ?? details
+            title = String(firstLine.prefix(80))
+        }
+        let items = picked.map { (code: $0.code, qty: featureSelection[$0.code] ?? 1) }
         do {
             try await backend.submitRequest(userId: uid, role: currentRole, customerId: customerId,
-                                            title: title.isEmpty ? "—" : title, type: type, budget: budget, timeline: timeline,
-                                            details: details, consultationId: customDraftConsultation)
-            customDraftConsultation = nil
+                                            title: title.isEmpty ? "—" : title, type: picked.first?.serviceType ?? .system,
+                                            items: items, timeline: timeline, details: details)
+            featureSelection = [:]
             if let value = try? await backend.requests() { requests = value }
             return true
         } catch {

@@ -147,7 +147,6 @@ struct CartLine: Identifiable {
 }
 
 /// Budget ranges offered on the request form (also the values the AI advisor returns).
-let budgetOptions = ["< RM 5k", "RM 5k–20k", "RM 20k–50k", "RM 50k+"]
 
 // MARK: - Custom requests
 
@@ -189,6 +188,70 @@ struct CustomRequest: Identifiable, Hashable {
     var budget: String
     var status: RequestStatus
     var date: Date
+    /// Feature snapshot priced by the server (so_price_custom_request).
+    var items: [RequestItem] = []
+}
+
+// MARK: - Custom feature price list (so_custom_features)
+
+enum FeatureUnit: String {
+    case once, page, screen, video, hour, month, year
+
+    /// Priced per piece: the customer chooses a quantity.
+    var countable: Bool { self == .page || self == .screen || self == .video || self == .hour }
+    /// Localized "%@ / page" format, nil for one-off prices.
+    var suffixKey: String? { self == .once ? nil : "unit.\(rawValue)" }
+}
+
+struct FeatureGroup: Identifiable, Hashable {
+    let code: String
+    var serviceType: ServiceType
+    var symbol: String
+    var name: Localized
+    var id: String { code }
+}
+
+struct CustomFeature: Identifiable, Hashable {
+    let code: String
+    var groupCode: String
+    var serviceType: ServiceType
+    var unit: FeatureUnit
+    var isFrom: Bool
+    var priceSen: Int
+    var name: Localized
+    var description: Localized
+    var id: String { code }
+
+    /// "RM 888 起" / "From RM 150 / page".
+    var priceLabel: String {
+        let amount = Format.sen(priceSen)
+        let withUnit = unit.suffixKey.map { L($0, amount) } ?? amount
+        return isFrom ? L("price.from", withUnit) : withUnit
+    }
+}
+
+struct RequestItem: Hashable {
+    let code: String
+    var qty: Int
+    var name: Localized
+}
+
+/// Reference totals of a selection; the server recomputes the same numbers on submit.
+struct FeatureEstimate: Equatable {
+    var onceSen = 0
+    var monthlySen = 0
+    var yearlySen = 0
+
+    init(features: [CustomFeature], selection: [String: Int]) {
+        for feature in features {
+            guard let qty = selection[feature.code] else { continue }
+            switch feature.unit {
+            case .month: monthlySen += feature.priceSen
+            case .year: yearlySen += feature.priceSen
+            default: onceSen += feature.priceSen * (feature.unit.countable ? qty : 1)
+            }
+        }
+    }
 }
 
 // MARK: - Projects
