@@ -31,6 +31,8 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Stellar One
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.business
+        # Stripe PaymentSheet 含相机扫卡；缺少此项 Apple 处理构建版本会失败（ITMS-90683）
+        INFOPLIST_KEY_NSCameraUsageDescription: Stellar One uses the camera only to scan your card when you pay.
         INFOPLIST_FILE: StellarOne-Info.plist
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
