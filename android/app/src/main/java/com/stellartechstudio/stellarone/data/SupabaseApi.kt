@@ -1,7 +1,5 @@
 package com.stellartechstudio.stellarone.data
 
-import android.content.SharedPreferences
-import androidx.core.content.edit
 import com.stellartechstudio.stellarone.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -22,7 +20,7 @@ import java.net.URLEncoder
  * Anthropic secrets stay in Supabase Edge Function secrets.
  */
 class SupabaseApi(
-    private val prefs: SharedPreferences,
+    private val store: SessionStore,
     private val baseUrl: String = BuildConfig.SUPABASE_URL,
     private val anonKey: String = BuildConfig.SUPABASE_ANON_KEY,
 ) {
@@ -97,7 +95,7 @@ class SupabaseApi(
 
     fun clearSession() {
         session = null
-        prefs.edit { remove(KEY_SESSION) }
+        store.clear()
     }
 
     // ---- PostgREST ----
@@ -240,22 +238,19 @@ class SupabaseApi(
 
     private fun storeSession(value: Session): Session {
         session = value
-        prefs.edit {
-            putString(
-                KEY_SESSION,
-                JSONObject()
-                    .put("access_token", value.accessToken)
-                    .put("refresh_token", value.refreshToken)
-                    .put("expires_at", value.expiresAt)
-                    .put("user_id", value.userId)
-                    .put("email", value.email)
-                    .toString(),
-            )
-        }
+        store.write(
+            JSONObject()
+                .put("access_token", value.accessToken)
+                .put("refresh_token", value.refreshToken)
+                .put("expires_at", value.expiresAt)
+                .put("user_id", value.userId)
+                .put("email", value.email)
+                .toString(),
+        )
         return value
     }
 
-    private fun loadSession(): Session? = prefs.getString(KEY_SESSION, null)?.let { raw ->
+    private fun loadSession(): Session? = store.read()?.let { raw ->
         runCatching {
             val json = JSONObject(raw)
             Session(
@@ -269,8 +264,6 @@ class SupabaseApi(
     }
 
     companion object {
-        private const val KEY_SESSION = "session"
-
         fun encode(value: String): String = URLEncoder.encode(value, "UTF-8")
     }
 }

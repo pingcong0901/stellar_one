@@ -29,7 +29,7 @@ import java.time.ZoneId
  */
 class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val prefs = application.getSharedPreferences("stellar", Context.MODE_PRIVATE)
-    val api = SupabaseApi(application.getSharedPreferences("stellar.auth", Context.MODE_PRIVATE))
+    val api = SupabaseApi(KeystoreSessionStore(application.getSharedPreferences("stellar.auth", Context.MODE_PRIVATE)))
     private val backend = Backend(api)
 
     /** null = signed out. */
