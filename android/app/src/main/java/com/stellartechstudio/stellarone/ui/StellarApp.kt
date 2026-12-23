@@ -87,7 +87,7 @@ object Routes {
 fun StellarApp(vm: AppViewModel = viewModel()) {
     // Keep java.util formatting (dates, numbers) in step with the per-app language.
     val locale = LocalConfiguration.current.locales[0]
-    remember(locale) { java.util.Locale.setDefault(locale) }
+    remember(locale) { java.util.Locale.setDefault(locale); locale }
     Surface(color = MaterialTheme.colorScheme.background) {
         AnimatedContent(
             targetState = when {

@@ -195,7 +195,7 @@ class Backend(val api: SupabaseApi) {
                     type = serviceType(row.optString("service_type")),
                     budget = row.str("budget_range"),
                     status = RequestStatus.entries.firstOrNull { it.name.equals(row.optString("status"), true) } ?: RequestStatus.NEW,
-                    date = row.instant("created_at")?.let { LocalDate.ofInstant(it, java.time.ZoneId.systemDefault()) } ?: LocalDate.now(),
+                    date = row.instant("created_at")?.let { it.atZone(java.time.ZoneId.systemDefault()).toLocalDate() } ?: LocalDate.now(),
                     items = (row.optJSONArray("items") ?: JSONArray()).objects().map {
                         RequestItem(it.str("code"), it.optInt("qty", 1), Localized(it.str("name_zh"), it.str("name_en"), it.str("name_ms")))
                     },
@@ -408,7 +408,7 @@ class Backend(val api: SupabaseApi) {
         deliveries = Localized(row.str("delivery_zh"), row.str("delivery_en"), row.str("delivery_ms")),
         stock = if (row.isNull("stock")) null else row.optInt("stock"),
         sold = row.optInt("sold_count"),
-        listedAt = row.instant("published_at")?.let { LocalDate.ofInstant(it, java.time.ZoneId.systemDefault()) } ?: LocalDate.now(),
+        listedAt = row.instant("published_at")?.let { it.atZone(java.time.ZoneId.systemDefault()).toLocalDate() } ?: LocalDate.now(),
         rank = row.optInt("rank", 100),
         active = row.optBoolean("is_active", true),
         coverUrl = row.str("cover_url").ifBlank { null },

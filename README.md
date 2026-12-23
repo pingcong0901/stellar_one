@@ -29,7 +29,7 @@ Stellar Tech Studio 官方商业 App · iOS + Android 原生双端
 
 > 数据全部来自 Supabase 的 `so_*` 表（RLS 按角色隔离），生产代码里没有演示数据。
 > 客户端是轻量 REST 封装，没有引入新依赖：iOS `Core/Supabase.swift` + `Core/Backend.swift`（会话存 Keychain），
-> Android `data/SupabaseApi.kt` + `data/Backend.kt`（会话存私有 SharedPreferences，已排除备份）。
+> Android `data/SupabaseApi.kt` + `data/Backend.kt`（会话经 Android Keystore 加密后存私有 SharedPreferences，已排除备份）。
 > `AppState`（iOS）/ `AppViewModel`（Android）持有页面状态。Android 截图测试用的假数据只在 `src/test`（`PreviewData.kt`）。
 
 ## 目录
@@ -51,7 +51,7 @@ docs/screenshots/           Android 截图（Paparazzi 渲染）
 cd ios && xcodegen
 ```
 
-**Android**（Android Studio 或命令行）：
+**Android**（Android Studio 或命令行；首次用命令行时需在 `android/local.properties` 写 `sdk.dir=<Android SDK 路径>`，或设置 `ANDROID_HOME`，Android Studio 会自动生成）：
 
 ```bash
 cd android && ./gradlew assembleDebug
