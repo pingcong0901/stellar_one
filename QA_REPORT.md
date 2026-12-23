@@ -5,7 +5,7 @@
 - 执行人：Claude Code（开发自测，不代替 STS 团队测试）
 
 ## 结论
-数据库测试、Android 构建、单元测试、截图测试、lint 都已通过，没有发现密钥泄露。自测中发现并修复 1 个严重 bug：Android 8–13 加载商品时崩溃。iOS 只做了编译检查，**没有在真机或模拟器上走查**；线上接口权限没有实测（本会话网络不允许访问 Supabase 地址）。
+数据库测试、Android 构建、单元测试、截图测试、lint 都已通过，没有发现密钥泄露。自测中发现并修复 1 个严重 bug：Android 8–13 加载商品时崩溃。iOS 编译检查已通过，但，**没有在真机或模拟器上走查**；线上接口权限没有实测（本会话网络不允许访问 Supabase 地址）。
 
 ## 检查项
 
@@ -16,7 +16,7 @@
 | 3 | Android lint | `lintDebug` | ✅ 修复后 0 错误；73 条警告（41 条未用资源等，不影响功能，见遗留问题） |
 | 4 | Android 单元测试 | `testDebugUnitTest` | ✅ 通过 |
 | 5 | Android 截图测试（三语 × 深浅色） | `verifyPaparazziDebug`；人工查看新增的 feature_detail、product_editor | ✅ 通过 |
-| 6 | iOS 编译 | GitHub Actions `iOS build check` | ⏳ UI-001 的检查运行中，结果见 PR #9；SO-M3 已通过并上传 TestFlight build 9.1 |
+| 6 | iOS 编译 | GitHub Actions `iOS build check` | ✅ UI-001（e22817a）编译通过；SO-M3 已通过并上传 TestFlight build 9.1 |
 | 7 | 三语文案一致 | 重新运行 `gen_i18n.py`，确认生成文件无差异 | ✅ 无差异 |
 | 8 | 数据库迁移 + RLS | `scripts/test_supabase_local.sh`（本地 PostgreSQL，从零执行全部迁移） | ✅ 193 项全部通过，含「新表都开了 RLS」、跨角色读写隔离、佣金冷静期、价格校验 |
 | 9 | 线上迁移记录 | Supabase `list_migrations`（之前上线时） | ✅ 14 个 so_ 迁移已执行 |
