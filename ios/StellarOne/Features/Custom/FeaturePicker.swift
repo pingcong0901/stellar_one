@@ -83,7 +83,7 @@ struct SelectedFeaturesCard: View {
                         }
                         Spacer(minLength: 8)
                         if feature.unit.countable {
-                            QuantityStepper(value: app.featureSelection[feature.code] ?? 1) {
+                            FeatureQuantityStepper(value: app.featureSelection[feature.code] ?? 1) {
                                 app.setFeatureQuantity(feature.code, $0)
                             }
                         }
@@ -134,7 +134,7 @@ private struct EstimateBox: View {
 }
 
 /// Capsule − n + control for features priced per page / screen / video / hour.
-struct QuantityStepper: View {
+struct FeatureQuantityStepper: View {
     let value: Int
     let onChange: (Int) -> Void
 
@@ -284,7 +284,7 @@ private struct FeatureDetailSheet: View {
                 HStack {
                     Text("custom.quantity")
                     Spacer()
-                    QuantityStepper(value: app.featureSelection[feature.code] ?? 1) {
+                    FeatureQuantityStepper(value: app.featureSelection[feature.code] ?? 1) {
                         app.setFeatureQuantity(feature.code, $0)
                     }
                 }
