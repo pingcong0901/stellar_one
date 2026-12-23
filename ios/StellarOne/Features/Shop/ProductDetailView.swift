@@ -90,7 +90,7 @@ struct ProductDetailView: View {
                 .padding(.vertical, 12)
                 .background(.bar)
         }
-        .sheet(isPresented: $showEditor) { ProductEditor(original: product) }
+        .navigationDestination(isPresented: $showEditor) { ProductEditor(original: product) }
         .sensoryFeedback(.success, trigger: addedTrigger)
     }
 

@@ -74,7 +74,6 @@ fun ShopScreen(vm: AppViewModel, nav: NavHostController) {
     var query by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf<ProductCategory?>(null) }
     var sort by rememberSaveable { mutableStateOf(ProductSort.FEATURED) }
-    var showEditor by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val shareTitle = stringResource(R.string.home_share_catalog)
 
@@ -97,7 +96,7 @@ fun ShopScreen(vm: AppViewModel, nav: NavHostController) {
                 Role.AGENT -> IconButton(onClick = { shareText(context, shareTitle, Links.CATALOG) }) {
                     Icon(Icons.Rounded.Share, shareTitle)
                 }
-                Role.ADMIN -> IconButton(onClick = { showEditor = true }) {
+                Role.ADMIN -> IconButton(onClick = { nav.navigate(Routes.NEW_PRODUCT) }) {
                     Icon(Icons.Rounded.Add, stringResource(R.string.shop_new_product))
                 }
             }
@@ -148,9 +147,6 @@ fun ShopScreen(vm: AppViewModel, nav: NavHostController) {
         }
     }
 
-    if (showEditor) {
-        ProductEditorSheet(vm, original = null, onDismiss = { showEditor = false })
-    }
 }
 
 /** Circle filter button opening the sort options; filled while a non-default sort is active. */

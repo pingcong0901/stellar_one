@@ -31,57 +31,51 @@ struct ProductEditor: View {
     private var canSave: Bool { !saving && skuOK && namesOK && priceOK && rateOK }
 
     var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    if original == nil {
-                        TextField("shop.sku", text: $sku)
-                            .textInputAutocapitalization(.never)
-                            .autocorrectionDisabled()
-                    }
-                    TextField(text: $nameZh) { Text(verbatim: L("shop.name") + " · 中文") }
-                    TextField(text: $nameEn) { Text(verbatim: L("shop.name") + " · English") }
-                    TextField(text: $nameMs) { Text(verbatim: L("shop.name") + " · Melayu") }
-                    Picker("shop.category", selection: $category) {
-                        ForEach(ProductCategory.allCases) { item in
-                            Label(LocalizedStringKey(item.titleKey), systemImage: item.symbol).tag(item)
-                        }
-                    }
-                } footer: {
-                    if failed { Text("common.error").foregroundStyle(.red) }
+        Form {
+            Section {
+                if original == nil {
+                    TextField("shop.sku", text: $sku)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
                 }
-                .listRowBackground(Palette.surface)
+                TextField(text: $nameZh) { Text(verbatim: L("shop.name") + " · 中文") }
+                TextField(text: $nameEn) { Text(verbatim: L("shop.name") + " · English") }
+                TextField(text: $nameMs) { Text(verbatim: L("shop.name") + " · Melayu") }
+                Picker("shop.category", selection: $category) {
+                    ForEach(ProductCategory.allCases) { item in
+                        Label(LocalizedStringKey(item.titleKey), systemImage: item.symbol).tag(item)
+                    }
+                }
+            } footer: {
+                if failed { Text("common.error").foregroundStyle(.red) }
+            }
+            .listRowBackground(Palette.surface)
 
-                Section {
-                    TextField("shop.price", text: $priceRM)
-                        .keyboardType(.numberPad)
-                    TextField("shop.commission_rate", text: $ratePercent)
-                        .keyboardType(.decimalPad)
-                    TextField("shop.stock_field", text: $stock)
-                        .keyboardType(.numberPad)
-                    Toggle(isOn: $isActive) { Text(key: isActive ? "shop.listed" : "shop.unlisted") }
-                } footer: {
-                    if let sen = priceSen, priceOK {
-                        Text(key: sen >= 388_800 ? "shop.pay_deposit" : "shop.pay_full")
-                    }
-                }
-                .listRowBackground(Palette.surface)
-            }
-            .monochromeList()
-            .navigationTitle(Text(key: original == nil ? "shop.new_product" : "shop.edit_product"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button { dismiss() } label: { Text("common.cancel") }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(action: save) { Text("common.save").bold() }
-                        .disabled(!canSave)
+            Section {
+                TextField("shop.price", text: $priceRM)
+                    .keyboardType(.numberPad)
+                TextField("shop.commission_rate", text: $ratePercent)
+                    .keyboardType(.decimalPad)
+                TextField("shop.stock_field", text: $stock)
+                    .keyboardType(.numberPad)
+                Toggle(isOn: $isActive) { Text(key: isActive ? "shop.listed" : "shop.unlisted") }
+            } footer: {
+                if let sen = priceSen, priceOK {
+                    Text(key: sen >= 388_800 ? "shop.pay_deposit" : "shop.pay_full")
                 }
             }
-            .onAppear(perform: load)
+            .listRowBackground(Palette.surface)
         }
-        .presentationDetents([.large])
+        .monochromeList()
+        .navigationTitle(Text(key: original == nil ? "shop.new_product" : "shop.edit_product"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button(action: save) { Text("common.save").bold() }
+                    .disabled(!canSave)
+            }
+        }
+        .onAppear(perform: load)
     }
 
     private func load() {

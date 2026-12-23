@@ -10,101 +10,93 @@ struct CartView: View {
     @State private var errorKey: String?
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if app.cartLines.isEmpty {
-                    ContentUnavailableView(LocalizedStringKey("shop.cart_empty"), systemImage: "bag")
-                } else {
-                    List {
-                        Section {
-                            ForEach(app.cartLines) { line in
-                                HStack(spacing: 12) {
-                                    Image(systemName: line.product.symbol)
-                                        .frame(width: 48, height: 48)
-                                        .background(Circle().fill(Palette.background))
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(verbatim: line.product.name).font(.subheadline.weight(.semibold))
-                                        Text(verbatim: Format.sen(line.product.priceSen))
-                                            .font(.footnote.monospacedDigit())
-                                            .foregroundStyle(.secondary)
-                                        Text(key: line.product.isDeposit ? "shop.pay_deposit" : "shop.pay_full")
-                                            .font(.caption2)
-                                            .foregroundStyle(.secondary)
-                                    }
-                                    Spacer()
-                                    QuantityStepper(quantity: line.quantity) { newValue in
-                                        withAnimation { app.setQuantity(newValue, for: line.product) }
-                                    }
+        Group {
+            if app.cartLines.isEmpty {
+                ContentUnavailableView(LocalizedStringKey("shop.cart_empty"), systemImage: "bag")
+            } else {
+                List {
+                    Section {
+                        ForEach(app.cartLines) { line in
+                            HStack(spacing: 12) {
+                                Image(systemName: line.product.symbol)
+                                    .frame(width: 48, height: 48)
+                                    .background(Circle().fill(Palette.background))
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(verbatim: line.product.name).font(.subheadline.weight(.semibold))
+                                    Text(verbatim: Format.sen(line.product.priceSen))
+                                        .font(.footnote.monospacedDigit())
+                                        .foregroundStyle(.secondary)
+                                    Text(key: line.product.isDeposit ? "shop.pay_deposit" : "shop.pay_full")
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary)
                                 }
-                            }
-                        }
-                        .listRowBackground(Palette.surface)
-                    }
-                    .monochromeList()
-                }
-            }
-            .pageBackground()
-            .navigationTitle(Text("shop.cart"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button { dismiss() } label: { Image(systemName: "xmark") }
-                        .accessibilityLabel(Text("common.close"))
-                }
-            }
-            .safeAreaInset(edge: .bottom) {
-                if !app.cartLines.isEmpty {
-                    VStack(spacing: 12) {
-                        HStack {
-                            Text("shop.total").foregroundStyle(.secondary)
-                            Spacer()
-                            Text(verbatim: Format.sen(app.cartTotalSen))
-                                .font(.headline.monospacedDigit())
-                        }
-                        if app.cartDueNowSen != app.cartTotalSen {
-                            HStack {
-                                Text("shop.due_now").foregroundStyle(.secondary)
                                 Spacer()
-                                Text(verbatim: Format.sen(app.cartDueNowSen))
-                                    .font(.title3.weight(.bold).monospacedDigit())
-                            }
-                        }
-                        Text("shop.tax_note")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        Button {
-                            Task { await pay() }
-                        } label: {
-                            HStack(spacing: 8) {
-                                if preparing {
-                                    ProgressView().tint(Palette.inkContrast)
-                                } else {
-                                    Image(systemName: "lock.fill")
+                                QuantityStepper(quantity: line.quantity) { newValue in
+                                    withAnimation { app.setQuantity(newValue, for: line.product) }
                                 }
-                                Text(key: preparing ? "pay.preparing" : "shop.checkout")
                             }
                         }
-                        .buttonStyle(.primaryCapsule)
-                        .disabled(preparing)
-                        Text("pay.secure")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
                     }
-                    .padding(Metrics.screenPadding)
-                    .background(.bar)
+                    .listRowBackground(Palette.surface)
                 }
+                .monochromeList()
             }
-            .alert(
-                Text(verbatim: errorKey.map { L($0) } ?? ""),
-                isPresented: Binding(get: { errorKey != nil }, set: { if !$0 { errorKey = nil } })
-            ) {
-                Button { errorKey = nil } label: { Text("common.done") }
+        }
+        .pageBackground()
+        .navigationTitle(Text("shop.cart"))
+        .navigationBarTitleDisplayMode(.inline)
+        .safeAreaInset(edge: .bottom) {
+            if !app.cartLines.isEmpty {
+                VStack(spacing: 12) {
+                    HStack {
+                        Text("shop.total").foregroundStyle(.secondary)
+                        Spacer()
+                        Text(verbatim: Format.sen(app.cartTotalSen))
+                            .font(.headline.monospacedDigit())
+                    }
+                    if app.cartDueNowSen != app.cartTotalSen {
+                        HStack {
+                            Text("shop.due_now").foregroundStyle(.secondary)
+                            Spacer()
+                            Text(verbatim: Format.sen(app.cartDueNowSen))
+                                .font(.title3.weight(.bold).monospacedDigit())
+                        }
+                    }
+                    Text("shop.tax_note")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Button {
+                        Task { await pay() }
+                    } label: {
+                        HStack(spacing: 8) {
+                            if preparing {
+                                ProgressView().tint(Palette.inkContrast)
+                            } else {
+                                Image(systemName: "lock.fill")
+                            }
+                            Text(key: preparing ? "pay.preparing" : "shop.checkout")
+                        }
+                    }
+                    .buttonStyle(.primaryCapsule)
+                    .disabled(preparing)
+                    Text("pay.secure")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+                .padding(Metrics.screenPadding)
+                .background(.bar)
             }
-            .sensoryFeedback(.success, trigger: orderPlaced)
-            .alert(Text("shop.order_placed"), isPresented: $orderPlaced) {
-                Button { dismiss() } label: { Text("common.done") }
-            }
+        }
+        .alert(
+            Text(verbatim: errorKey.map { L($0) } ?? ""),
+            isPresented: Binding(get: { errorKey != nil }, set: { if !$0 { errorKey = nil } })
+        ) {
+            Button { errorKey = nil } label: { Text("common.done") }
+        }
+        .sensoryFeedback(.success, trigger: orderPlaced)
+        .alert(Text("shop.order_placed"), isPresented: $orderPlaced) {
+            Button { dismiss() } label: { Text("common.done") }
         }
     }
 }

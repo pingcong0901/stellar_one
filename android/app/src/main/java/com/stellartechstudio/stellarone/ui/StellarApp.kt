@@ -1,5 +1,6 @@
 package com.stellartechstudio.stellarone.ui
 
+import com.stellartechstudio.stellarone.ui.custom.FeatureDetailScreen
 import com.stellartechstudio.stellarone.ui.custom.FeatureGroupScreen
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -58,6 +59,7 @@ import com.stellartechstudio.stellarone.ui.projects.ProjectDetailScreen
 import com.stellartechstudio.stellarone.ui.projects.ProjectsScreen
 import com.stellartechstudio.stellarone.ui.shop.CartScreen
 import com.stellartechstudio.stellarone.ui.shop.ProductDetailScreen
+import com.stellartechstudio.stellarone.ui.shop.ProductEditorScreen
 import com.stellartechstudio.stellarone.ui.shop.ShopScreen
 
 /** Routes pushed on top of the tab shell. */
@@ -75,6 +77,9 @@ object Routes {
     fun product(id: String) = "product/$id"
     fun project(id: String) = "project/$id"
     fun featureGroup(code: String) = "features/$code"
+    fun feature(code: String) = "feature/$code"
+    const val NEW_PRODUCT = "product-editor"
+    fun editProduct(id: String) = "product-editor/$id"
     fun comingSoon(titleRes: Int) = "soon/$titleRes"
 }
 
@@ -121,7 +126,14 @@ private fun SignedInApp(vm: AppViewModel) {
         composable(Routes.PROFILE) { ProfileScreen(vm, nav, onBack = nav::popBackStack) }
         composable(Routes.PASSWORD) { ChangePasswordScreen(vm, onBack = nav::popBackStack) }
         composable("features/{code}") { entry ->
-            FeatureGroupScreen(vm, entry.arguments?.getString("code").orEmpty(), onBack = nav::popBackStack)
+            FeatureGroupScreen(vm, entry.arguments?.getString("code").orEmpty(), onOpen = { nav.navigate(Routes.feature(it)) }, onBack = nav::popBackStack)
+        }
+        composable("feature/{code}") { entry ->
+            FeatureDetailScreen(vm, entry.arguments?.getString("code").orEmpty(), onBack = nav::popBackStack)
+        }
+        composable(Routes.NEW_PRODUCT) { ProductEditorScreen(vm, productId = null, onBack = nav::popBackStack) }
+        composable("product-editor/{id}") { entry ->
+            ProductEditorScreen(vm, productId = entry.arguments?.getString("id"), onBack = nav::popBackStack)
         }
         composable(Routes.REQUESTS) { RequestsScreen(vm, onBack = nav::popBackStack) }
         composable(Routes.ORDERS) { com.stellartechstudio.stellarone.ui.me.OrdersScreen(vm, onBack = nav::popBackStack) }
