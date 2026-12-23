@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -12,11 +12,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Remove
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
@@ -38,19 +35,20 @@ import com.stellartechstudio.stellarone.data.AppViewModel
 import com.stellartechstudio.stellarone.data.Product
 import com.stellartechstudio.stellarone.data.ProductCategory
 import com.stellartechstudio.stellarone.ui.components.Chip
+import com.stellartechstudio.stellarone.ui.components.DetailScaffold
 import com.stellartechstudio.stellarone.ui.components.CircleIconButton
 import com.stellartechstudio.stellarone.ui.components.PrimaryButton
 import com.stellartechstudio.stellarone.ui.login.CapsuleField
 import com.stellartechstudio.stellarone.ui.theme.Dimens
 
 /**
- * Admin-only bottom sheet to create or edit a so_products row (RLS: admin only).
+ * Admin-only page to create or edit a so_products row (RLS: admin only).
  * Collection rule follows the catalog policy: RM3,000 and below = full payment,
  * RM3,888 and above = 50% deposit; prices in between are rejected.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ProductEditorSheet(vm: AppViewModel, original: Product?, onDismiss: () -> Unit) {
+fun ProductEditorScreen(vm: AppViewModel, productId: String?, onBack: () -> Unit) {
+    val original = productId?.let { vm.product(it) }
     var sku by remember { mutableStateOf(original?.id.orEmpty()) }
     var nameZh by remember { mutableStateOf(original?.names?.zh.orEmpty()) }
     var nameEn by remember { mutableStateOf(original?.names?.en.orEmpty()) }
@@ -72,23 +70,19 @@ fun ProductEditorSheet(vm: AppViewModel, original: Product?, onDismiss: () -> Un
     val namesOk = listOf(nameZh, nameEn, nameMs).all { it.isNotBlank() && !it.contains("起") }
     val canSave = !saving && skuOk && namesOk && priceOk && rateOk
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = MaterialTheme.colorScheme.background,
-    ) {
+    DetailScaffold(
+        title = stringResource(if (original == null) R.string.shop_new_product else R.string.shop_edit_product),
+        onBack = onBack,
+    ) { padding ->
         Column(
             Modifier
-                .padding(horizontal = Dimens.screenPadding)
-                .navigationBarsPadding()
+                .padding(padding)
+                .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(bottom = 16.dp),
+                .padding(horizontal = Dimens.screenPadding)
+                .padding(top = 8.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text(
-                stringResource(if (original == null) R.string.shop_new_product else R.string.shop_edit_product),
-                style = MaterialTheme.typography.titleLarge,
-            )
             if (original == null) CapsuleField(sku, { sku = it.trim().take(40) }, stringResource(R.string.shop_sku))
             CapsuleField(nameZh, { nameZh = it.take(120) }, stringResource(R.string.shop_name) + " · 中文")
             CapsuleField(nameEn, { nameEn = it.take(120) }, stringResource(R.string.shop_name) + " · English")
@@ -148,7 +142,7 @@ fun ProductEditorSheet(vm: AppViewModel, original: Product?, onDismiss: () -> Un
                     scope.launch {
                         val ok = vm.saveProduct(product, isNew = original == null)
                         saving = false
-                        if (ok) onDismiss() else failed = true
+                        if (ok) onBack() else failed = true
                     }
                 },
                 modifier = Modifier.fillMaxWidth(),

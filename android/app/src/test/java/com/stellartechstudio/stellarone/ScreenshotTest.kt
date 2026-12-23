@@ -131,7 +131,8 @@ class ScreenshotTest(private val night: Boolean, private val locale: String) {
         paparazzi.snapshot(name = "password") { Page(vm) { ChangePasswordScreen(vm, onBack = {}) } }
         paparazzi.snapshot(name = "notifications") { Page(vm) { NotificationsScreen(vm, onBack = {}) } }
         paparazzi.snapshot(name = "requests") { Page(vm) { RequestsScreen(vm, onBack = {}) } }
-        paparazzi.snapshot(name = "feature_group") { Page(vm) { FeatureGroupScreen(vm, "app", onBack = {}) } }
+        paparazzi.snapshot(name = "feature_group") { Page(vm) { FeatureGroupScreen(vm, "app", onOpen = {}, onBack = {}) } }
+        paparazzi.snapshot(name = "feature_detail") { Page(vm) { com.stellartechstudio.stellarone.ui.custom.FeatureDetailScreen(vm, "des-app-ui", onBack = {}) } }
         paparazzi.snapshot(name = "feature_selection") {
             Page(vm) {
                 Box(Modifier.padding(Dimens.screenPadding)) {
@@ -140,6 +141,8 @@ class ScreenshotTest(private val night: Boolean, private val locale: String) {
             }
         }
         paparazzi.snapshot(name = "orders") { Page(vm) { com.stellartechstudio.stellarone.ui.me.OrdersScreen(vm, onBack = {}) } }
+        val admin = app(Role.ADMIN)
+        paparazzi.snapshot(name = "product_editor") { Page(admin) { com.stellartechstudio.stellarone.ui.shop.ProductEditorScreen(admin, productId = admin.products.first().id, onBack = {}) } }
         val agent = app(Role.AGENT)
         paparazzi.snapshot(name = "wallet") { Page(agent) { com.stellartechstudio.stellarone.ui.me.WalletScreen(agent, onBack = {}) } }
     }

@@ -2,6 +2,8 @@ package com.stellartechstudio.stellarone.ui.custom
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -45,9 +47,7 @@ import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -232,10 +232,9 @@ private fun StepButton(icon: ImageVector, enabled: Boolean, onClick: () -> Unit)
 /** One price-list category: tap a card for the full description, tap the circle to add or remove. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FeatureGroupScreen(vm: AppViewModel, code: String, onBack: () -> Unit) {
+fun FeatureGroupScreen(vm: AppViewModel, code: String, onOpen: (String) -> Unit, onBack: () -> Unit) {
     val group = vm.featureGroups.firstOrNull { it.code == code }
     val list = vm.features.filter { it.groupCode == code }
-    var detail by rememberSaveable { mutableStateOf<String?>(null) }
     val haptics = LocalHapticFeedback.current
 
     DetailScaffold(
@@ -259,22 +258,11 @@ fun FeatureGroupScreen(vm: AppViewModel, code: String, onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             items(list, key = { it.code }) { feature ->
-                FeatureRow(feature, feature.code in vm.featureSelection, onOpen = { detail = feature.code }) {
+                FeatureRow(feature, feature.code in vm.featureSelection, onOpen = { onOpen(feature.code) }) {
                     vm.toggleFeature(feature.code)
                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 }
             }
-        }
-    }
-
-    val open = list.firstOrNull { it.code == detail }
-    if (open != null) {
-        ModalBottomSheet(
-            onDismissRequest = { detail = null },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            containerColor = MaterialTheme.colorScheme.background,
-        ) {
-            FeatureDetail(vm, open) { detail = null }
         }
     }
 }
@@ -312,27 +300,51 @@ private fun FeatureRow(feature: CustomFeature, selected: Boolean, onOpen: () -> 
     }
 }
 
+/** Full page for one price-list item: description, price, quantity and add / remove. */
 @Composable
-private fun FeatureDetail(vm: AppViewModel, feature: CustomFeature, onClose: () -> Unit) {
-    val selected = feature.code in vm.featureSelection
-    Column(
-        Modifier.fillMaxWidth().padding(horizontal = Dimens.screenPadding).padding(bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Text(feature.name.current, style = MaterialTheme.typography.headlineSmall)
-        Text(priceLabel(feature), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        Text(feature.description.current, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (selected && feature.unit.countable) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.custom_quantity), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                QtyStepper(vm.featureSelection[feature.code] ?: 1) { vm.setFeatureQty(feature.code, it) }
+fun FeatureDetailScreen(vm: AppViewModel, code: String, onBack: () -> Unit) {
+    val feature = vm.features.firstOrNull { it.code == code }
+    val selected = code in vm.featureSelection
+    DetailScaffold(
+        title = feature?.name?.current.orEmpty(),
+        onBack = onBack,
+        bottomBar = {
+            if (feature != null) {
+                Box(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).navigationBarsPadding().padding(horizontal = Dimens.screenPadding, vertical = 12.dp)) {
+                    if (selected) {
+                        SecondaryButton(stringResource(R.string.custom_remove), { vm.toggleFeature(code); onBack() }, Modifier.fillMaxWidth())
+                    } else {
+                        PrimaryButton(stringResource(R.string.custom_add), { vm.toggleFeature(code); onBack() }, Modifier.fillMaxWidth(), icon = Icons.Rounded.Add)
+                    }
+                }
             }
-        }
-        Text(stringResource(R.string.custom_est_note), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (selected) {
-            SecondaryButton(stringResource(R.string.custom_remove), { vm.toggleFeature(feature.code); onClose() }, Modifier.fillMaxWidth())
-        } else {
-            PrimaryButton(stringResource(R.string.custom_add), { vm.toggleFeature(feature.code); onClose() }, Modifier.fillMaxWidth(), icon = Icons.Rounded.Add)
+        },
+    ) { padding ->
+        if (feature == null) return@DetailScaffold
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Dimens.screenPadding, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Text(priceLabel(feature), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            Text(feature.description.current, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (selected && feature.unit.countable) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(Dimens.cardRadius))
+                        .background(MaterialTheme.colorScheme.surfaceContainer)
+                        .padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(stringResource(R.string.custom_quantity), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    QtyStepper(vm.featureSelection[code] ?: 1) { vm.setFeatureQty(code, it) }
+                }
+            }
+            Text(stringResource(R.string.custom_est_note), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

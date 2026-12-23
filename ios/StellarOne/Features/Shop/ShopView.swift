@@ -49,8 +49,8 @@ struct ShopView: View {
             .animation(.snappy, value: sort)
             .animation(.snappy, value: category)
             .toolbar { toolbar }
-            .sheet(isPresented: $showCart) { CartView() }
-            .sheet(isPresented: $showNewProduct) { ProductEditor(original: nil) }
+            .navigationDestination(isPresented: $showCart) { CartView() }
+            .navigationDestination(isPresented: $showNewProduct) { ProductEditor(original: nil) }
             .appDestinations()
         }
     }

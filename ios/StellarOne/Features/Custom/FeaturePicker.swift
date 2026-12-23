@@ -214,8 +214,8 @@ struct FeatureGroupView: View {
                 .background(.bar)
             }
         }
-        .sheet(item: $detail) { feature in
-            FeatureDetailSheet(feature: feature)
+        .navigationDestination(item: $detail) { feature in
+            FeatureDetailView(feature: feature)
         }
     }
 }
@@ -263,7 +263,8 @@ private struct FeatureRow: View {
     }
 }
 
-private struct FeatureDetailSheet: View {
+/// Full page with the feature's description, price and quantity (detail views are pages, not sheets).
+private struct FeatureDetailView: View {
     @Environment(AppState.self) private var app
     @Environment(\.dismiss) private var dismiss
     let feature: CustomFeature
@@ -271,49 +272,61 @@ private struct FeatureDetailSheet: View {
     private var selected: Bool { app.featureSelection[feature.code] != nil }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text(verbatim: feature.name.current)
-                .font(.title2.weight(.semibold))
-            Text(verbatim: feature.priceLabel)
-                .font(.headline)
-            Text(verbatim: feature.description.current)
-                .font(.body)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            if selected && feature.unit.countable {
-                HStack {
-                    Text("custom.quantity")
-                    Spacer()
-                    FeatureQuantityStepper(value: app.featureSelection[feature.code] ?? 1) {
-                        app.setFeatureQuantity(feature.code, $0)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text(verbatim: feature.priceLabel)
+                    .font(.title3.weight(.semibold))
+                Text(verbatim: feature.description.current)
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if selected && feature.unit.countable {
+                    HStack {
+                        Text("custom.quantity")
+                        Spacer()
+                        FeatureQuantityStepper(value: app.featureSelection[feature.code] ?? 1) {
+                            app.setFeatureQuantity(feature.code, $0)
+                        }
                     }
+                    .padding(16)
+                    .background(
+                        RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
+                            .fill(Palette.surface)
+                    )
                 }
+                Text("custom.est_note")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
             }
-            Text("custom.est_note")
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-            Spacer(minLength: 0)
-            if selected {
-                Button {
-                    app.toggleFeature(feature.code)
-                    dismiss()
-                } label: {
-                    Text("custom.remove")
-                }
-                .buttonStyle(.secondaryCapsule)
-            } else {
-                Button {
-                    app.toggleFeature(feature.code)
-                    dismiss()
-                } label: {
-                    Label { Text("custom.add") } icon: { Image(systemName: "plus") }
-                }
-                .buttonStyle(.primaryCapsule)
-            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(Metrics.screenPadding)
         }
-        .padding(Metrics.screenPadding)
-        .padding(.top, 8)
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
+        .pageBackground()
+        .navigationTitle(Text(verbatim: feature.name.current))
+        .navigationBarTitleDisplayMode(.inline)
+        .safeAreaInset(edge: .bottom) {
+            Group {
+                if selected {
+                    Button {
+                        app.toggleFeature(feature.code)
+                        dismiss()
+                    } label: {
+                        Text("custom.remove")
+                    }
+                    .buttonStyle(.secondaryCapsule)
+                } else {
+                    Button {
+                        app.toggleFeature(feature.code)
+                        dismiss()
+                    } label: {
+                        Label { Text("custom.add") } icon: { Image(systemName: "plus") }
+                    }
+                    .buttonStyle(.primaryCapsule)
+                }
+            }
+            .padding(.horizontal, Metrics.screenPadding)
+            .padding(.vertical, 12)
+            .background(.bar)
+        }
     }
 }

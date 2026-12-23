@@ -53,7 +53,6 @@ import com.stellartechstudio.stellarone.ui.theme.LocalStatusColors
 fun ProductDetailScreen(vm: AppViewModel, productId: String, nav: NavHostController, onBack: () -> Unit) {
     val product = vm.product(productId)
     var added by remember { mutableStateOf(false) }
-    var showEditor by remember { mutableStateOf(false) }
     val haptics = LocalHapticFeedback.current
     val context = LocalContext.current
     val status = LocalStatusColors.current
@@ -110,7 +109,7 @@ fun ProductDetailScreen(vm: AppViewModel, productId: String, nav: NavHostControl
                     }
                     Role.ADMIN -> PrimaryButton(
                         stringResource(R.string.shop_edit_product),
-                        onClick = { showEditor = true },
+                        onClick = { nav.navigate(Routes.editProduct(productId)) },
                         icon = Icons.Rounded.Edit,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -185,7 +184,4 @@ fun ProductDetailScreen(vm: AppViewModel, productId: String, nav: NavHostControl
         }
     }
 
-    if (showEditor && product != null) {
-        ProductEditorSheet(vm, original = product, onDismiss = { showEditor = false })
-    }
 }
