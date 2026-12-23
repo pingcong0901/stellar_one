@@ -19,7 +19,9 @@ $$;
 grant execute on function auth.uid() to anon, authenticated, service_role;
 
 grant usage on schema public to anon, authenticated, service_role;
--- Supabase 默认：public 下新对象对 anon/authenticated/service_role 全部授权，靠 RLS 收口
-alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
-alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+-- 与线上项目 ujmetvuyevkcutzkxhuw 一致（2026-12-23 查 pg_default_acl）：
+-- postgres 建的新表只自动给 anon/authenticated/service_role TRUNCATE、REFERENCES、TRIGGER，
+-- 不给 SELECT/INSERT/UPDATE/DELETE；新序列、新函数不给这三个角色任何权限。
+-- 所以迁移必须显式 grant，不能依赖默认授权。
+alter default privileges in schema public grant truncate, references, trigger on tables to anon, authenticated, service_role;
+alter default privileges in schema public revoke execute on functions from public;
