@@ -1,6 +1,6 @@
 # SO-M3 完成记录
 
-PR: 未提交（等老板确认推送分支）
+PR: 未提交（等老板确认推送分支）；目标分支 main
 分支: claude/so-m3-custom-feature-catalog（基于 PR #7 的 claude/keen-hypatia-f38mqn）
 来源: 老板在会话中直接指定（无 Issue / 任务单）：定制页改为按价目表点选功能，每项有说明，不再需要 AI。
 

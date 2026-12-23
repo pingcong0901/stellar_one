@@ -3,7 +3,7 @@ name: iOS → TestFlight
 on:
   workflow_dispatch:
   push:
-    branches: [main, claude/sweet-cannon-7m5v0r]
+    branches: [main]
     paths:
       - "ios/**"
       - "shared/i18n/**"
