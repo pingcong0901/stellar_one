@@ -419,6 +419,14 @@ struct AdBanner: Identifiable, Hashable {
     var imageURL: URL?
     var target: AdTarget?
     var title: String { titles.current }
+
+    /// Shown in the Home ad slot until marketing adds rows to so_banners.
+    static var defaults: [AdBanner] {
+        [
+            AdBanner(id: "default-custom", titles: .same(L("home.ad_custom")), imageURL: nil, target: .tab(.custom)),
+            AdBanner(id: "default-shop", titles: .same(L("home.ad_shop")), imageURL: nil, target: .tab(.shop)),
+        ]
+    }
 }
 
 // MARK: - Account

@@ -7,6 +7,8 @@ object Links {
     const val TERMS = "https://www.stellartechstudio.com/legal/terms"
     const val ACCOUNT_DELETION = "https://www.stellartechstudio.com/account-deletion"
     const val SUPPORT_EMAIL = "support@stellartechstudio.com"
+    /** Customer service on WhatsApp, with "Stellar One" pre-filled. */
+    const val WHATSAPP = "https://wa.me/601167936058?text=Stellar%20One"
     const val COMPANY = "STELLAR TECH STUDIO"
     const val SSM = "202603215560"
 

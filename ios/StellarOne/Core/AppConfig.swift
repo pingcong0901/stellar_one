@@ -11,6 +11,8 @@ enum AppConfig {
     static let accountDeletionURL = URL(string: "https://www.stellartechstudio.com/account-deletion")!
     static let supportEmail = "support@stellartechstudio.com"
     static let supportMailURL = URL(string: "mailto:support@stellartechstudio.com")!
+    /// Customer service on WhatsApp, with "Stellar One" pre-filled.
+    static let whatsappURL = URL(string: "https://wa.me/601167936058?text=Stellar%20One")!
     static let companyName = "STELLAR TECH STUDIO"
     static let companySSM = "202603215560"
 

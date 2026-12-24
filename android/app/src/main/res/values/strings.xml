@@ -20,7 +20,11 @@
     <string name="home_featured">Featured</string>
     <string name="home_see_all">See all</string>
     <string name="home_my_project">Current project</string>
-    <string name="home_support">Support</string>
+    <string name="home_whatsapp">Chat with us on WhatsApp</string>
+    <string name="home_ad_custom">Your app, website or system, built to order</string>
+    <string name="home_ad_shop">Ready-made packages, fixed prices</string>
+    <string name="home_no_project">No project in progress yet</string>
+    <string name="home_no_project_hint">After you order or your custom request is approved, its progress shows here.</string>
     <string name="home_recent_leads">Recent leads</string>
     <string name="home_commission_month">Commission this month</string>
     <string name="home_active_clients">Active clients</string>

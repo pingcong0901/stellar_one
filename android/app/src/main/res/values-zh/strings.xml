@@ -19,7 +19,11 @@
     <string name="home_featured">精选推荐</string>
     <string name="home_see_all">查看全部</string>
     <string name="home_my_project">当前项目</string>
-    <string name="home_support">客服</string>
+    <string name="home_whatsapp">WhatsApp 联系客服</string>
+    <string name="home_ad_custom">为你量身定制 App、网站和系统</string>
+    <string name="home_ad_shop">现成方案，价格透明</string>
+    <string name="home_no_project">暂无进行中的项目</string>
+    <string name="home_no_project_hint">下单或定制需求确认后，项目进度会显示在这里。</string>
     <string name="home_recent_leads">最新线索</string>
     <string name="home_commission_month">本月佣金</string>
     <string name="home_active_clients">活跃客户</string>

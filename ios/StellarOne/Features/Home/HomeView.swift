@@ -40,16 +40,16 @@ struct HomeView: View {
 }
 
 extension HomeView {
-    /// Floating customer-service button, sitting just above the tab bar on the right.
+    /// Floating WhatsApp customer-service button, just above the tab bar on the right.
     private var supportButton: some View {
-        Link(destination: AppConfig.supportMailURL) {
-            Image(systemName: "headphones")
+        Link(destination: AppConfig.whatsappURL) {
+            Image(systemName: "phone.bubble.fill")
         }
         .buttonStyle(.circleIcon(size: 56, filled: true))
         .shadow(color: .black.opacity(0.18), radius: 12, y: 6)
         .padding(.trailing, Metrics.screenPadding)
         .padding(.bottom, 12)
-        .accessibilityLabel(Text("home.support"))
+        .accessibilityLabel(Text("home.whatsapp"))
     }
 }
 
@@ -67,15 +67,18 @@ private struct CustomerHome: View {
     @Environment(AppState.self) private var app
 
     var body: some View {
-        if !app.banners.isEmpty { AdCarousel(ads: app.banners) }
+        AdCarousel(ads: app.banners.isEmpty ? AdBanner.defaults : app.banners)
 
-        if let project = app.visibleProjects.first(where: { $0.status != .completed }) {
-            VStack(alignment: .leading, spacing: 14) {
-                SectionHeader(titleKey: "home.my_project")
+        VStack(alignment: .leading, spacing: 14) {
+            SectionHeader(titleKey: "home.my_project")
+            if let project = app.visibleProjects.first(where: { $0.status != .completed }) {
                 NavigationLink(value: project) {
                     ProjectProgressCard(project: project)
                 }
                 .buttonStyle(.plain)
+            } else {
+                Button { app.selectedTab = .shop } label: { NoProjectCard() }
+                    .buttonStyle(.plain)
             }
         }
 
@@ -101,6 +104,30 @@ private struct CustomerHome: View {
     }
 }
 
+/// Placeholder in the progress-card slot before the customer has a project.
+private struct NoProjectCard: View {
+    var body: some View {
+        HStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("home.no_project")
+                    .font(.headline)
+                    .foregroundStyle(Palette.ink)
+                Text("home.no_project_hint")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.tertiary)
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous).fill(Palette.surface))
+    }
+}
+
 // MARK: - Agent
 
 private struct AgentHome: View {
@@ -109,7 +136,7 @@ private struct AgentHome: View {
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
     var body: some View {
-        if !app.banners.isEmpty { AdCarousel(ads: app.banners) }
+        AdCarousel(ads: app.banners.isEmpty ? AdBanner.defaults : app.banners)
 
         LazyVGrid(columns: columns, spacing: 12) {
             StatTile(titleKey: "home.commission_month", value: Format.money(app.commissionThisMonth), symbol: "banknote")
@@ -180,7 +207,7 @@ private struct AdminHome: View {
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
     var body: some View {
-        if !app.banners.isEmpty { AdCarousel(ads: app.banners) }
+        AdCarousel(ads: app.banners.isEmpty ? AdBanner.defaults : app.banners)
 
         LazyVGrid(columns: columns, spacing: 12) {
             StatTile(titleKey: "home.revenue", value: Format.compactMoney(Double(app.paidOrders.reduce(0) { $0 + $1.amountPaidSen }) / 100), symbol: "chart.bar")

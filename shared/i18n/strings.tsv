@@ -18,7 +18,11 @@ login.demo_hint	Demo mode — choose a role to preview its pages	演示模式 �
 home.featured	Featured	精选推荐	Pilihan
 home.see_all	See all	查看全部	Lihat semua
 home.my_project	Current project	当前项目	Projek semasa
-home.support	Support	客服	Sokongan
+home.whatsapp	Chat with us on WhatsApp	WhatsApp 联系客服	Hubungi kami di WhatsApp
+home.ad_custom	Your app, website or system, built to order	为你量身定制 App、网站和系统	App, laman web dan sistem anda, dibina khas
+home.ad_shop	Ready-made packages, fixed prices	现成方案，价格透明	Pakej sedia ada, harga tetap
+home.no_project	No project in progress yet	暂无进行中的项目	Belum ada projek sedang berjalan
+home.no_project_hint	After you order or your custom request is approved, its progress shows here.	下单或定制需求确认后，项目进度会显示在这里。	Selepas anda membuat pesanan atau permintaan khas diluluskan, kemajuan projek dipaparkan di sini.
 home.recent_leads	Recent leads	最新线索	Prospek terkini
 home.commission_month	Commission this month	本月佣金	Komisen bulan ini
 home.active_clients	Active clients	活跃客户	Pelanggan aktif

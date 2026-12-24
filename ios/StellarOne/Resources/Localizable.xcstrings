@@ -1795,6 +1795,52 @@
         }
       }
     },
+    "home.ad_custom": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your app, website or system, built to order"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App, laman web dan sistem anda, dibina khas"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为你量身定制 App、网站和系统"
+          }
+        }
+      }
+    },
+    "home.ad_shop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ready-made packages, fixed prices"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pakej sedia ada, harga tetap"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "现成方案，价格透明"
+          }
+        }
+      }
+    },
     "home.add_product": {
       "extractionState": "manual",
       "localizations": {
@@ -2025,6 +2071,52 @@
         }
       }
     },
+    "home.no_project": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No project in progress yet"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belum ada projek sedang berjalan"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无进行中的项目"
+          }
+        }
+      }
+    },
+    "home.no_project_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After you order or your custom request is approved, its progress shows here."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selepas anda membuat pesanan atau permintaan khas diluluskan, kemajuan projek dipaparkan di sini."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下单或定制需求确认后，项目进度会显示在这里。"
+          }
+        }
+      }
+    },
     "home.orders": {
       "extractionState": "manual",
       "localizations": {
@@ -2209,25 +2301,25 @@
         }
       }
     },
-    "home.support": {
+    "home.whatsapp": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Support"
+            "value": "Chat with us on WhatsApp"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sokongan"
+            "value": "Hubungi kami di WhatsApp"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "客服"
+            "value": "WhatsApp 联系客服"
           }
         }
       }

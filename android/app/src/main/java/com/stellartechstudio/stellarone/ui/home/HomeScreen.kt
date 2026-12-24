@@ -2,6 +2,7 @@ package com.stellartechstudio.stellarone.ui.home
 
 import android.content.Intent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,7 +36,8 @@ import androidx.compose.material.icons.rounded.PieChart
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.ShoppingBag
-import androidx.compose.material.icons.rounded.SupportAgent
+import androidx.compose.material.icons.automirrored.rounded.Chat
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.TrackChanges
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -48,6 +50,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -57,7 +60,9 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.stellartechstudio.stellarone.R
 import com.stellartechstudio.stellarone.data.AdTarget
+import com.stellartechstudio.stellarone.data.AdBanner
 import com.stellartechstudio.stellarone.data.AppTab
+import com.stellartechstudio.stellarone.data.Localized
 import com.stellartechstudio.stellarone.data.AppViewModel
 import com.stellartechstudio.stellarone.data.Links
 import com.stellartechstudio.stellarone.data.Project
@@ -83,6 +88,15 @@ import com.stellartechstudio.stellarone.ui.theme.LocalStatusColors
 @Composable
 fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
     val context = LocalContext.current
+    // Shown in the ad slot until marketing adds rows to so_banners.
+    val adCustom = stringResource(R.string.home_ad_custom)
+    val adShop = stringResource(R.string.home_ad_shop)
+    val defaultBanners = remember(adCustom, adShop) {
+        listOf(
+            AdBanner("default-custom", Localized.same(adCustom), "", AdTarget.Tab(AppTab.CUSTOM)),
+            AdBanner("default-shop", Localized.same(adShop), "", AdTarget.Tab(AppTab.SHOP)),
+        )
+    }
     TabScaffold(
         title = stringResource(R.string.tab_home),
         actions = {
@@ -92,15 +106,15 @@ fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
                 }
             }
         },
-        // Customer service: floating circle at the top-right edge of the bottom bar.
+        // Customer service on WhatsApp: floating circle at the top-right edge of the bottom bar.
         floatingActionButton = {
             FloatingActionButton(
-                onClick = { com.stellartechstudio.stellarone.ui.login.sendEmail(context, Links.SUPPORT_EMAIL) },
+                onClick = { com.stellartechstudio.stellarone.ui.login.openUrl(context, Links.WHATSAPP) },
                 shape = CircleShape,
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
             ) {
-                Icon(Icons.Rounded.SupportAgent, stringResource(R.string.home_support))
+                Icon(Icons.AutoMirrored.Rounded.Chat, stringResource(R.string.home_whatsapp))
             }
         },
     ) { padding ->
@@ -113,9 +127,8 @@ fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
             ),
             verticalArrangement = Arrangement.spacedBy(Dimens.sectionSpacing),
         ) {
-            if (vm.banners.isNotEmpty()) {
-                item {
-                    AdCarousel(vm.banners) { ad ->
+            item {
+                    AdCarousel(vm.banners.ifEmpty { defaultBanners }) { ad ->
                         when (val target = ad.target) {
                             is AdTarget.ProductPage -> if (vm.product(target.productId) != null) nav.navigate(Routes.product(target.productId))
                             is AdTarget.Tab -> vm.selectedTab = target.tab
@@ -123,7 +136,6 @@ fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
                             null -> Unit
                         }
                     }
-                }
             }
             when (vm.currentRole) {
                 Role.CUSTOMER -> customerHome(vm, nav)
@@ -137,11 +149,14 @@ fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
 // ---------------- Customer ----------------
 
 private fun androidx.compose.foundation.lazy.LazyListScope.customerHome(vm: AppViewModel, nav: NavHostController) {
-    vm.visibleProjects.firstOrNull { it.status != ProjectStatus.COMPLETED }?.let { project ->
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                SectionHeader(stringResource(R.string.home_my_project))
+    item {
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            SectionHeader(stringResource(R.string.home_my_project))
+            val project = vm.visibleProjects.firstOrNull { it.status != ProjectStatus.COMPLETED }
+            if (project != null) {
                 ProjectProgressCard(project) { nav.navigate(Routes.project(project.id)) }
+            } else {
+                NoProjectCard { vm.selectedTab = AppTab.SHOP }
             }
         }
     }
@@ -154,6 +169,26 @@ private fun androidx.compose.foundation.lazy.LazyListScope.customerHome(vm: AppV
                 }
             }
         }
+    }
+}
+
+/** Placeholder in the progress-card slot before the customer has a project. */
+@Composable
+private fun NoProjectCard(onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(Dimens.cardRadius))
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .clickable(onClick = onClick)
+            .padding(18.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(stringResource(R.string.home_no_project), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.home_no_project_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

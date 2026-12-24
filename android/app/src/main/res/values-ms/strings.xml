@@ -19,7 +19,11 @@
     <string name="home_featured">Pilihan</string>
     <string name="home_see_all">Lihat semua</string>
     <string name="home_my_project">Projek semasa</string>
-    <string name="home_support">Sokongan</string>
+    <string name="home_whatsapp">Hubungi kami di WhatsApp</string>
+    <string name="home_ad_custom">App, laman web dan sistem anda, dibina khas</string>
+    <string name="home_ad_shop">Pakej sedia ada, harga tetap</string>
+    <string name="home_no_project">Belum ada projek sedang berjalan</string>
+    <string name="home_no_project_hint">Selepas anda membuat pesanan atau permintaan khas diluluskan, kemajuan projek dipaparkan di sini.</string>
     <string name="home_recent_leads">Prospek terkini</string>
     <string name="home_commission_month">Komisen bulan ini</string>
     <string name="home_active_clients">Pelanggan aktif</string>
