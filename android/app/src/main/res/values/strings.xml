@@ -88,6 +88,9 @@
     <string name="custom_type_system">Business System</string>
     <string name="custom_type_design">UI/UX Design</string>
     <string name="custom_budget">Budget</string>
+    <string name="custom_budget_min">Min</string>
+    <string name="custom_budget_max">Max</string>
+    <string name="custom_budget_invalid">The minimum can\'t be higher than the maximum.</string>
     <string name="custom_timeline">Timeline</string>
     <string name="custom_timeline_1m">Within 1 month</string>
     <string name="custom_timeline_3m">1–3 months</string>

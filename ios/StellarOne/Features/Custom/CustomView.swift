@@ -50,6 +50,8 @@ private struct RequestForm: View {
     let forAgent: Bool
 
     @State private var timeline: Timeline = .threeMonths
+    @State private var budgetMin = ""
+    @State private var budgetMax = ""
     @State private var client = ""
     @State private var details = ""
     @State private var submitted = false
@@ -57,8 +59,15 @@ private struct RequestForm: View {
     @State private var failed = false
     @FocusState private var focused: Bool
 
+    private var minRM: Int? { Int(budgetMin) }
+    private var maxRM: Int? { Int(budgetMax) }
+    private var budgetValid: Bool {
+        guard let minRM, let maxRM else { return true }
+        return minRM <= maxRM
+    }
+
     private var canSubmit: Bool {
-        !sending &&
+        !sending && budgetValid &&
         (!app.featureSelection.isEmpty || !details.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) &&
         (!forAgent || !client.isEmpty)
     }
@@ -73,6 +82,17 @@ private struct RequestForm: View {
             }
 
             SelectedFeaturesCard()
+
+            field("custom.budget") {
+                HStack(spacing: 10) {
+                    budgetField("custom.budget_min", text: $budgetMin)
+                    Text(verbatim: "–").foregroundStyle(.secondary)
+                    budgetField("custom.budget_max", text: $budgetMax)
+                }
+                if !budgetValid {
+                    Text("custom.budget_invalid").font(.footnote).foregroundStyle(.red)
+                }
+            }
 
             field("custom.timeline") {
                 SegmentedBar(selection: $timeline, options: Timeline.allCases) { L($0.titleKey) }
@@ -124,6 +144,23 @@ private struct RequestForm: View {
         }
     }
 
+    /// "RM ____" capsule taking whole ringgit only.
+    private func budgetField(_ placeholderKey: String, text: Binding<String>) -> some View {
+        HStack(spacing: 6) {
+            Text(verbatim: "RM").foregroundStyle(.secondary)
+            TextField(LocalizedStringKey(placeholderKey), text: text)
+                .keyboardType(.numberPad)
+                .focused($focused)
+                .onChange(of: text.wrappedValue) { _, value in
+                    let digits = String(value.filter(\.isNumber).prefix(9))
+                    if digits != value { text.wrappedValue = digits }
+                }
+        }
+        .padding(.horizontal, 18)
+        .frame(height: 50)
+        .background(Capsule().fill(Palette.surface))
+    }
+
     private func field<Content: View>(_ titleKey: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(key: titleKey)
@@ -138,11 +175,14 @@ private struct RequestForm: View {
         sending = true
         failed = false
         Task {
-            let ok = await app.submitRequest(timeline: timeline, details: details, customerId: forAgent ? client : nil)
+            let ok = await app.submitRequest(timeline: timeline, budgetMin: minRM, budgetMax: maxRM,
+                                             details: details, customerId: forAgent ? client : nil)
             sending = false
             if ok {
                 details = ""
                 client = ""
+                budgetMin = ""
+                budgetMax = ""
                 submitted = true
             } else {
                 failed = true

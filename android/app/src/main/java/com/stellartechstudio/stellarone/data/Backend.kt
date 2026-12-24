@@ -185,7 +185,7 @@ class Backend(val api: SupabaseApi) {
             }
 
     suspend fun requests(): List<CustomRequest> =
-        api.select("so_custom_requests?select=id,title,service_type,budget_range,status,created_at,items&order=created_at.desc&limit=200")
+        api.select("so_custom_requests?select=id,title,service_type,budget_range,budget_min_sen,budget_max_sen,status,created_at,items&order=created_at.desc&limit=200")
             .objects().map { row ->
                 CustomRequest(
                     id = row.getString("id"),
@@ -193,7 +193,7 @@ class Backend(val api: SupabaseApi) {
                     client = null,
                     agent = null,
                     type = serviceType(row.optString("service_type")),
-                    budget = row.str("budget_range"),
+                    budget = budgetText(row.optLongOrNull("budget_min_sen"), row.optLongOrNull("budget_max_sen")) ?: row.str("budget_range"),
                     status = RequestStatus.entries.firstOrNull { it.name.equals(row.optString("status"), true) } ?: RequestStatus.NEW,
                     date = row.instant("created_at")?.let { it.atZone(java.time.ZoneId.systemDefault()).toLocalDate() } ?: LocalDate.now(),
                     items = (row.optJSONArray("items") ?: JSONArray()).objects().map {
@@ -211,6 +211,19 @@ class Backend(val api: SupabaseApi) {
      * Only feature codes and quantities are sent: the so_custom_requests_price trigger rebuilds the snapshot,
      * service type and reference prices from so_custom_features.
      */
+    /** "RM 5,000 – RM 15,000"; one-sided ranges show "≥" / "≤". */
+    private fun budgetText(min: Long?, max: Long?): String? {
+        fun fmt(sen: Long) = com.stellartechstudio.stellarone.ui.components.Format.money(sen / 100.0)
+        return when {
+            min != null && max != null -> "${fmt(min)} – ${fmt(max)}"
+            min != null -> "≥ ${fmt(min)}"
+            max != null -> "≤ ${fmt(max)}"
+            else -> null
+        }
+    }
+
+    private fun JSONObject.optLongOrNull(key: String): Long? = if (isNull(key) || !has(key)) null else optLong(key)
+
     suspend fun submitRequest(
         userId: String,
         role: Role,
@@ -220,6 +233,8 @@ class Backend(val api: SupabaseApi) {
         items: Map<String, Int>,
         timeline: Timeline?,
         details: String,
+        budgetMin: Long? = null,
+        budgetMax: Long? = null,
     ) {
         val list = JSONArray()
         items.forEach { (code, qty) -> list.put(JSONObject().put("code", code).put("qty", qty)) }
@@ -233,6 +248,8 @@ class Backend(val api: SupabaseApi) {
             .put("source", "form")
             .put("items", list)
         timeline?.let { body.put("timeline", timelineCode(it)) }
+        budgetMin?.let { body.put("budget_min_sen", it * 100) }
+        budgetMax?.let { body.put("budget_max_sen", it * 100) }
         api.insert("so_custom_requests", body)
     }
 

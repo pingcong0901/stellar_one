@@ -304,14 +304,16 @@ struct Backend {
             let title: String
             let service_type: String
             let budget_range: String?
+            let budget_min_sen: Int64?
+            let budget_max_sen: Int64?
             let status: String
             let created_at: Date
             let items: [Item]?
         }
-        let query = ["select": "id,title,service_type,budget_range,status,created_at,items", "order": "created_at.desc", "limit": "200"]
+        let query = ["select": "id,title,service_type,budget_range,budget_min_sen,budget_max_sen,status,created_at,items", "order": "created_at.desc", "limit": "200"]
         return try await rows(Row.self, "so_custom_requests", query).map { row in
             CustomRequest(id: row.id, title: row.title, client: nil, agent: nil,
-                          type: ServiceType(rawValue: row.service_type) ?? .app, budget: row.budget_range ?? "",
+                          type: ServiceType(rawValue: row.service_type) ?? .app, budget: Self.budgetText(min: row.budget_min_sen, max: row.budget_max_sen) ?? row.budget_range ?? "",
                           status: RequestStatus(rawValue: row.status) ?? .new, date: row.created_at,
                           items: (row.items ?? []).map {
                               RequestItem(code: $0.code, qty: $0.qty ?? 1,
@@ -320,12 +322,24 @@ struct Backend {
         }
     }
 
+    /// "RM 5,000 – RM 15,000"; one-sided ranges show "≥" / "≤".
+    static func budgetText(min: Int64?, max: Int64?) -> String? {
+        let fmt = { (sen: Int64) in Format.money(Double(sen) / 100) }
+        switch (min, max) {
+        case let (lo?, hi?): return "\(fmt(lo)) – \(fmt(hi))"
+        case let (lo?, nil): return "≥ \(fmt(lo))"
+        case let (nil, hi?): return "≤ \(fmt(hi))"
+        default: return nil
+        }
+    }
+
     /// Customers submit for themselves (agent_id left empty: the so_custom_requests_fill_agent trigger
     /// attaches their assigned agent); agents submit for an assigned customer. The insert policy enforces both.
     /// Only feature codes and quantities are sent: the so_custom_requests_price trigger rebuilds the snapshot,
     /// service type and reference prices from so_custom_features.
     func submitRequest(userId: String, role: Role, customerId: String?, title: String,
-                       type: ServiceType, items: [(code: String, qty: Int)], timeline: Timeline?, details: String) async throws {
+                       type: ServiceType, items: [(code: String, qty: Int)], timeline: Timeline?,
+                       budgetMin: Int? = nil, budgetMax: Int? = nil, details: String) async throws {
         var body: [String: Any] = [
             "submitted_by": userId,
             "customer_id": (role == .agent ? customerId : userId).map { $0 as Any } ?? NSNull(),
@@ -337,6 +351,8 @@ struct Backend {
             "items": items.map { ["code": $0.code, "qty": $0.qty] as [String: Any] },
         ]
         if let timeline { body["timeline"] = timeline.rawValue }
+        if let budgetMin { body["budget_min_sen"] = Int64(budgetMin) * 100 }
+        if let budgetMax { body["budget_max_sen"] = Int64(budgetMax) * 100 }
         try await api.insert("so_custom_requests", body)
     }
 

@@ -87,6 +87,9 @@
     <string name="custom_type_system">Sistem Perniagaan</string>
     <string name="custom_type_design">Reka Bentuk UI/UX</string>
     <string name="custom_budget">Bajet</string>
+    <string name="custom_budget_min">Min</string>
+    <string name="custom_budget_max">Maks</string>
+    <string name="custom_budget_invalid">Bajet minimum tidak boleh melebihi maksimum.</string>
     <string name="custom_timeline">Tempoh masa</string>
     <string name="custom_timeline_1m">Dalam 1 bulan</string>
     <string name="custom_timeline_3m">1–3 bulan</string>

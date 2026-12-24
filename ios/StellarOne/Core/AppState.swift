@@ -413,7 +413,8 @@ final class AppState {
     var featureEstimate: FeatureEstimate { FeatureEstimate(features: features, selection: featureSelection) }
 
     /// `customerId` is required for agents (one of `agentCustomers`). Returns false when the server rejects it.
-    func submitRequest(timeline: Timeline?, details: String, customerId: String?) async -> Bool {
+    func submitRequest(timeline: Timeline?, budgetMin: Int? = nil, budgetMax: Int? = nil,
+                       details: String, customerId: String?) async -> Bool {
         guard let uid = userId else { return false }
         let picked = selectedFeatures
         let title: String
@@ -427,7 +428,7 @@ final class AppState {
         do {
             try await backend.submitRequest(userId: uid, role: currentRole, customerId: customerId,
                                             title: title.isEmpty ? "—" : title, type: picked.first?.serviceType ?? .system,
-                                            items: items, timeline: timeline, details: details)
+                                            items: items, timeline: timeline, budgetMin: budgetMin, budgetMax: budgetMax, details: details)
             featureSelection = [:]
             if let value = try? await backend.requests() { requests = value }
             return true

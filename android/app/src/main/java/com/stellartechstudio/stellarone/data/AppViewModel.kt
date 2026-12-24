@@ -468,7 +468,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val featureEstimate: FeatureEstimate get() = FeatureEstimate.of(features, featureSelection)
 
     /** [customerId] is required for agents (one of [agentCustomers]). Returns false when the server rejects it. */
-    suspend fun submitRequest(timeline: Timeline?, details: String, customerId: String?): Boolean {
+    suspend fun submitRequest(
+        timeline: Timeline?,
+        details: String,
+        customerId: String?,
+        budgetMin: Long? = null,
+        budgetMax: Long? = null,
+    ): Boolean {
         val uid = userId ?: return false
         val picked = selectedFeatures
         val title = picked.firstOrNull()?.let { first ->
@@ -477,7 +483,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val items = picked.associate { it.code to (featureSelection[it.code] ?: 1) }
         return try {
             backend.submitRequest(uid, currentRole, customerId, title, picked.firstOrNull()?.serviceType ?: ServiceType.SYSTEM,
-                items, timeline, details)
+                items, timeline, details, budgetMin, budgetMax)
             featureSelection.clear()
             requests.replaceWith(backend.requests())
             true

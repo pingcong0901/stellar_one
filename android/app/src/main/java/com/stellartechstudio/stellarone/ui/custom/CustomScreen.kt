@@ -1,5 +1,7 @@
 package com.stellartechstudio.stellarone.ui.custom
 
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.shape.CircleShape
@@ -156,6 +158,11 @@ private fun LazyListScope.requestItems(vm: AppViewModel, list: List<CustomReques
 @Composable
 private fun RequestForm(vm: AppViewModel, forAgent: Boolean, onOpenGroup: (FeatureGroup) -> Unit) {
     var timeline by rememberSaveable { mutableStateOf(Timeline.THREE_MONTHS) }
+    var budgetMin by rememberSaveable { mutableStateOf("") }
+    var budgetMax by rememberSaveable { mutableStateOf("") }
+    val minRM = budgetMin.toLongOrNull()
+    val maxRM = budgetMax.toLongOrNull()
+    val budgetValid = minRM == null || maxRM == null || minRM <= maxRM
     var client by rememberSaveable { mutableStateOf("") }
     var details by rememberSaveable { mutableStateOf("") }
     var submitted by rememberSaveable { mutableStateOf(false) }
@@ -164,7 +171,7 @@ private fun RequestForm(vm: AppViewModel, forAgent: Boolean, onOpenGroup: (Featu
     val scope = rememberCoroutineScope()
     var sending by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
-    val canSubmit = !sending && (vm.featureSelection.isNotEmpty() || details.isNotBlank()) && (!forAgent || client.isNotBlank())
+    val canSubmit = !sending && budgetValid && (vm.featureSelection.isNotEmpty() || details.isNotBlank()) && (!forAgent || client.isNotBlank())
 
     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
         Field(stringResource(R.string.custom_pick)) {
@@ -173,6 +180,29 @@ private fun RequestForm(vm: AppViewModel, forAgent: Boolean, onOpenGroup: (Featu
         }
 
         SelectedFeaturesCard(vm)
+
+        Field(stringResource(R.string.custom_budget)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                CapsuleField(
+                    budgetMin,
+                    { budgetMin = it.filter(Char::isDigit).take(9) },
+                    "RM · " + stringResource(R.string.custom_budget_min),
+                    modifier = Modifier.weight(1f),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                )
+                Text("–", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                CapsuleField(
+                    budgetMax,
+                    { budgetMax = it.filter(Char::isDigit).take(9) },
+                    "RM · " + stringResource(R.string.custom_budget_max),
+                    modifier = Modifier.weight(1f),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                )
+            }
+            if (!budgetValid) {
+                Text(stringResource(R.string.custom_budget_invalid), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            }
+        }
 
         Field(stringResource(R.string.custom_timeline)) {
             SegmentedBar(Timeline.entries, timeline, { timeline = it }) { stringResource(it.title) }
@@ -219,11 +249,13 @@ private fun RequestForm(vm: AppViewModel, forAgent: Boolean, onOpenGroup: (Featu
                 sending = true
                 failed = false
                 scope.launch {
-                    val ok = vm.submitRequest(timeline, details, if (forAgent) client else null)
+                    val ok = vm.submitRequest(timeline, details, if (forAgent) client else null, minRM, maxRM)
                     sending = false
                     if (ok) {
                         details = ""
                         client = ""
+                        budgetMin = ""
+                        budgetMax = ""
                         submitted = true
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     } else {
