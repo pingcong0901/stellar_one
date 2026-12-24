@@ -17,7 +17,6 @@
     <string name="login_role">Sign in as</string>
     <string name="login_signin">Sign In</string>
     <string name="login_demo_hint">Demo mode — choose a role to preview its pages</string>
-    <string name="home_greeting">Hi, %1$s</string>
     <string name="home_featured">Featured</string>
     <string name="home_see_all">See all</string>
     <string name="home_my_project">Current project</string>

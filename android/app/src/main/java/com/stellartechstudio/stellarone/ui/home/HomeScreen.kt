@@ -84,10 +84,7 @@ import com.stellartechstudio.stellarone.ui.theme.LocalStatusColors
 fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
     val context = LocalContext.current
     TabScaffold(
-        title = stringResource(
-            R.string.home_greeting,
-            if (vm.currentRole == Role.ADMIN) stringResource(R.string.role_admin) else vm.firstName,
-        ),
+        title = stringResource(R.string.tab_home),
         actions = {
             IconButton(onClick = { nav.navigate(Routes.NOTIFICATIONS) }) {
                 BadgedBox(badge = { if (vm.unreadCount > 0) Badge { Text("${vm.unreadCount}") } }) {

@@ -1933,29 +1933,6 @@
         }
       }
     },
-    "home.greeting": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hi, %1$@"
-          }
-        },
-        "ms": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hai, %1$@"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你好，%1$@"
-          }
-        }
-      }
-    },
     "home.leads": {
       "extractionState": "manual",
       "localizations": {

@@ -19,7 +19,7 @@ struct HomeView: View {
             }
             .pageBackground()
             .overlay(alignment: .bottomTrailing) { supportButton }
-            .navigationTitle(L("home.greeting", app.currentRole == .admin ? L("role.admin") : app.firstName))
+            .navigationTitle(L("tab.home"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {

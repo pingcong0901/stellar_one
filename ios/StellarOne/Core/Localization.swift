@@ -7,7 +7,7 @@ func L(_ key: String) -> String {
     String(localized: String.LocalizationValue(key))
 }
 
-/// Localized format string, e.g. L("home.greeting", name).
+/// Localized format string, e.g. L("custom.done_selected", count).
 func L(_ key: String, _ args: CVarArg...) -> String {
     String(format: L(key), locale: .current, arguments: args)
 }

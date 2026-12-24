@@ -15,7 +15,6 @@ login.password	Password	密码	Kata laluan
 login.role	Sign in as	登录身份	Log masuk sebagai
 login.signin	Sign In	登录	Log Masuk
 login.demo_hint	Demo mode — choose a role to preview its pages	演示模式 — 选择角色预览对应页面	Mod demo — pilih peranan untuk pratonton halaman
-home.greeting	Hi, %1$s	你好，%1$s	Hai, %1$s
 home.featured	Featured	精选推荐	Pilihan
 home.see_all	See all	查看全部	Lihat semua
 home.my_project	Current project	当前项目	Projek semasa
