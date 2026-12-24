@@ -1,6 +1,6 @@
 # SO-M4 完成记录
 
-PR: （见下方）
+PR: https://github.com/pingcong0901/stellar_one/pull/12
 分支: claude/so-m4-home-invoice-budget（包含 claude/home-title 的首页标题改动）
 
 ## 做了什么
