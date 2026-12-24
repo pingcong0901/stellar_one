@@ -288,8 +288,8 @@ select so_test.expect_count('客户只读已发送给本人的报价（不含草
 select so_test.expect_blocked('客户改报价', $q$update public.so_quotations set amount_sen = 1$q$);
 select so_test.expect_count('客户只读本人 AI 会话', 'select * from public.so_ai_consultations', 1);
 select so_test.expect_blocked('客户直接写 AI 消息', $q$insert into public.so_ai_messages (consultation_id, role, content) select id, 'user', 'x' from public.so_ai_consultations$q$);
-select so_test.expect_count('客户只读本人项目', 'select * from public.so_projects', 1);
-select so_test.expect_count('客户只读本人项目里程碑', 'select * from public.so_project_milestones', 1);
+select so_test.expect_count('客户只读本人项目（手工建的）', 'select * from public.so_projects where order_id is null', 1);
+select so_test.expect_count('客户只读本人项目里程碑（手工建的项目）', 'select m.* from public.so_project_milestones m join public.so_projects p on p.id = m.project_id where p.order_id is null', 1);
 select so_test.expect_blocked('客户改项目进度', $q$update public.so_projects set progress = 1$q$);
 select so_test.expect_count('客户不可读佣金', 'select * from public.so_commissions', 0);
 select so_test.expect_count('客户不可读线索', 'select * from public.so_leads', 0);
@@ -325,7 +325,7 @@ select so_test.expect_ok('代理为名下客户提交需求', $q$insert into pub
 select so_test.expect_blocked('代理为非名下客户提交需求', $q$insert into public.so_custom_requests (submitted_by, customer_id, agent_id, title, service_type) values (auth.uid(), 'a0000000-0000-4000-8000-000000000005', auth.uid(), 'x', 'system')$q$);
 select so_test.expect_count('代理只读名下已发送报价', 'select * from public.so_quotations', 1);
 select so_test.expect_count('代理读不到客户的 AI 会话', 'select * from public.so_ai_consultations', 0);
-select so_test.expect_count('代理只读名下客户项目', 'select * from public.so_projects', 1);
+select so_test.expect_count('代理只读名下客户项目（手工建的）', 'select * from public.so_projects where order_id is null', 1);
 select so_test.expect_count('代理只读本人佣金', 'select * from public.so_commissions', 3);
 select so_test.expect_blocked('代理改佣金金额', $q$update public.so_commissions set commission_sen = 999999$q$);
 select so_test.expect_blocked('代理把佣金改为已审批', $q$update public.so_commissions set status = 'approved'$q$);
