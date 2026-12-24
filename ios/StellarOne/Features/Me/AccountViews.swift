@@ -86,25 +86,30 @@ struct InvoicesView: View {
                 ScrollView {
                     LazyVStack(spacing: 10) {
                         ForEach(app.invoices) { invoice in
-                            VStack(alignment: .leading, spacing: 8) {
-                                HStack(spacing: 12) {
-                                    Image(systemName: "doc.text")
-                                        .frame(width: 40, height: 40)
-                                        .background(Circle().fill(Palette.background))
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(verbatim: invoice.invoiceNo).font(.subheadline.weight(.semibold))
-                                        Text(verbatim: [orderNo[invoice.orderId], Format.date(invoice.issuedAt)].compactMap { $0 }.joined(separator: " · "))
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
+                            NavigationLink {
+                                InvoiceDetailView(invoice: invoice)
+                            } label: {
+                                VStack(alignment: .leading, spacing: 8) {
+                                    HStack(spacing: 12) {
+                                        Image(systemName: "doc.text")
+                                            .frame(width: 40, height: 40)
+                                            .background(Circle().fill(Palette.background))
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text(verbatim: invoice.invoiceNo).font(.subheadline.weight(.semibold))
+                                            Text(verbatim: [orderNo[invoice.orderId], Format.date(invoice.issuedAt)].compactMap { $0 }.joined(separator: " · "))
+                                                .font(.caption)
+                                                .foregroundStyle(.secondary)
+                                        }
+                                        Spacer()
+                                        Text(verbatim: Format.sen(invoice.totalPaidSen)).font(.subheadline.weight(.semibold).monospacedDigit())
                                     }
-                                    Spacer()
-                                    Text(verbatim: Format.sen(invoice.totalPaidSen)).font(.subheadline.weight(.semibold).monospacedDigit())
+                                    Text(verbatim: "\(invoice.issuerName) · SSM \(invoice.issuerRegNo)")
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary)
                                 }
-                                Text(verbatim: "\(invoice.issuerName) · SSM \(invoice.issuerRegNo)")
-                                    .font(.caption2)
-                                    .foregroundStyle(.secondary)
+                                .card()
                             }
-                            .card()
+                            .buttonStyle(.plain)
                         }
                     }
                     .padding(.horizontal, Metrics.screenPadding)

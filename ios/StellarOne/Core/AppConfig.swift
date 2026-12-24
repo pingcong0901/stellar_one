@@ -15,6 +15,11 @@ enum AppConfig {
     static let whatsappURL = URL(string: "https://wa.me/601167936058?text=Stellar%20One")!
     static let companyName = "STELLAR TECH STUDIO"
     static let companySSM = "202603215560"
+    // Printed on receipts when filled in (leave empty to hide the line).
+    static let companyTIN = ""
+    static let companyAddress = ""
+    /// SST registration number; empty prints "Not registered for SST".
+    static let companySST = ""
 
     /// Supabase project (the anon key is public; Stripe secrets stay on the server).
     static let supabaseURL = URL(string: "https://ujmetvuyevkcutzkxhuw.supabase.co")!

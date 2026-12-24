@@ -97,7 +97,7 @@ fun OrdersScreen(vm: AppViewModel, onBack: () -> Unit) {
 
 /** Invoices issued by the webhook after payment (so_invoices). */
 @Composable
-fun InvoicesScreen(vm: AppViewModel, onBack: () -> Unit) {
+fun InvoicesScreen(vm: AppViewModel, onOpen: (String) -> Unit, onBack: () -> Unit) {
     val orderNo = vm.orders.associate { it.id to it.orderNo }
     DetailScaffold(title = stringResource(R.string.me_invoices), onBack = onBack) { padding ->
         if (vm.invoices.isEmpty()) {
@@ -109,7 +109,7 @@ fun InvoicesScreen(vm: AppViewModel, onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             items(vm.invoices, key = { it.id }) { invoice ->
-                AppCard {
+                AppCard(onClick = { onOpen(invoice.id) }) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconCircle(Icons.AutoMirrored.Rounded.ReceiptLong, size = 40.dp)
                         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {

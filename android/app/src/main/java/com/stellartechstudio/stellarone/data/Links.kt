@@ -11,6 +11,11 @@ object Links {
     const val WHATSAPP = "https://wa.me/601167936058?text=Stellar%20One"
     const val COMPANY = "STELLAR TECH STUDIO"
     const val SSM = "202603215560"
+    // Printed on receipts when filled in (leave empty to hide the line).
+    const val TIN = ""
+    const val ADDRESS = ""
+    /** SST registration number; empty prints "Not registered for SST". */
+    const val SST = ""
 
     /** Catalog link agents share with customers. */
     const val CATALOG = WEBSITE

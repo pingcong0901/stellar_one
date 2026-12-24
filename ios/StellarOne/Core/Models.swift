@@ -489,6 +489,11 @@ struct Invoice: Identifiable, Hashable {
     let issuerName: String
     let issuerRegNo: String
     let issuedAt: Date
+    var issuerEmail: String = AppConfig.supportEmail
+    var subtotalExclTaxSen: Int = 0
+    var taxRate: Double = 0
+    var taxAmountSen: Int = 0
+    var isTaxInclusive: Bool = true
 }
 
 /// so_commissions.status

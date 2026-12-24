@@ -72,6 +72,8 @@ object Routes {
     const val REQUESTS = "requests"
     const val ORDERS = "orders"
     const val INVOICES = "invoices"
+    const val INVOICE = "invoice/{id}"
+    fun invoice(id: String) = "invoice/$id"
     const val FAVORITES = "favorites"
     const val WALLET = "wallet"
     fun product(id: String) = "product/$id"
@@ -137,7 +139,12 @@ private fun SignedInApp(vm: AppViewModel) {
         }
         composable(Routes.REQUESTS) { RequestsScreen(vm, onBack = nav::popBackStack) }
         composable(Routes.ORDERS) { com.stellartechstudio.stellarone.ui.me.OrdersScreen(vm, onBack = nav::popBackStack) }
-        composable(Routes.INVOICES) { com.stellartechstudio.stellarone.ui.me.InvoicesScreen(vm, onBack = nav::popBackStack) }
+        composable(Routes.INVOICES) {
+            com.stellartechstudio.stellarone.ui.me.InvoicesScreen(vm, onOpen = { nav.navigate(Routes.invoice(it)) }, onBack = nav::popBackStack)
+        }
+        composable(Routes.INVOICE) { entry ->
+            com.stellartechstudio.stellarone.ui.me.InvoiceDetailScreen(vm, entry.arguments?.getString("id").orEmpty(), onBack = nav::popBackStack)
+        }
         composable(Routes.FAVORITES) { com.stellartechstudio.stellarone.ui.me.FavoritesScreen(vm, nav, onBack = nav::popBackStack) }
         composable(Routes.WALLET) { com.stellartechstudio.stellarone.ui.me.WalletScreen(vm, onBack = nav::popBackStack) }
         composable("soon/{title}") { entry ->

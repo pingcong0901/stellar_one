@@ -154,6 +154,11 @@ class Backend(val api: SupabaseApi) {
                 issuerName = row.str("issuer_name"),
                 issuerRegNo = row.str("issuer_reg_no"),
                 issuedAt = row.instant("issued_at") ?: Instant.now(),
+                issuerEmail = row.str("issuer_email").ifBlank { Links.SUPPORT_EMAIL },
+                subtotalExclTaxSen = row.optLong("subtotal_excl_tax_sen", row.optLong("total_paid_sen")),
+                taxRate = row.optDouble("tax_rate", 0.0).let { if (it.isNaN()) 0.0 else it },
+                taxAmountSen = Math.round(row.optDouble("tax_amount_myr", 0.0).let { if (it.isNaN()) 0.0 else it } * 100),
+                isTaxInclusive = row.optBoolean("is_tax_inclusive", true),
             )
         }
 

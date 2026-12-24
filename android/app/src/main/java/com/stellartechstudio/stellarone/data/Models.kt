@@ -406,6 +406,11 @@ data class Invoice(
     val issuerName: String,
     val issuerRegNo: String,
     val issuedAt: Instant,
+    val issuerEmail: String = Links.SUPPORT_EMAIL,
+    val subtotalExclTaxSen: Long = totalPaidSen,
+    val taxRate: Double = 0.0,
+    val taxAmountSen: Long = 0,
+    val isTaxInclusive: Boolean = true,
 )
 
 /** so_commissions.status */

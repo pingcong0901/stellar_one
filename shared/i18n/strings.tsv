@@ -307,3 +307,39 @@ notif_order_refunded_title	Refund processed	已退款	Bayaran balik diproses
 notif_order_refunded_body	Order %1$s has been refunded: %2$s.	订单 %1$s 已退款 %2$s。	Pesanan %1$s telah dikembalikan: %2$s.
 notif_commission_pending_title	New commission	新佣金	Komisen baharu
 notif_commission_pending_body	The commission from order %1$s is in its 14-day cooling-off period.	订单 %1$s 的佣金已进入 14 天冷静期。	Komisen daripada pesanan %1$s berada dalam tempoh bertenang 14 hari.
+receipt.title	Official Receipt	正式收据	Resit Rasmi
+receipt.seller	Seller	卖方	Penjual
+receipt.buyer	Buyer	买方	Pembeli
+receipt.name	Name	名称	Nama
+receipt.reg	SSM Reg. No.	SSM 注册号	No. Pendaftaran SSM
+receipt.tin	TIN	税号（TIN）	TIN
+receipt.sst	SST Reg. No.	SST 注册号	No. Pendaftaran SST
+receipt.sst_none	Not registered for SST	未注册 SST	Tidak berdaftar SST
+receipt.address	Address	地址	Alamat
+receipt.email	Email	邮箱	E-mel
+receipt.date	Date issued	开具时间	Tarikh dikeluarkan
+receipt.order	Order no.	订单编号	No. pesanan
+receipt.payment_type	Payment	付款类型	Bayaran
+receipt.stage.full	Full payment	全额付款	Bayaran penuh
+receipt.stage.deposit_50	50% deposit	50% 订金	Deposit 50%
+receipt.stage.milestone_30	Milestone payment (30%)	里程碑款（30%）	Bayaran pencapaian (30%)
+receipt.stage.final_20	Final payment (20%)	尾款（20%）	Bayaran akhir (20%)
+receipt.method	Payment method	付款方式	Kaedah bayaran
+receipt.method_online	Online payment (Stripe)	在线支付（Stripe）	Bayaran dalam talian (Stripe)
+receipt.currency	Currency	币种	Mata wang
+receipt.item	Description	项目	Perihalan
+receipt.qty	Qty	数量	Kuantiti
+receipt.unit_price	Unit price	单价	Harga seunit
+receipt.amount	Amount	金额	Amaun
+receipt.contract_total	Contract total	合同总额	Jumlah kontrak
+receipt.subtotal	Subtotal (excl. tax)	小计（不含税）	Subjumlah (tanpa cukai)
+receipt.tax	SST (%1$s)	SST（%1$s）	SST (%1$s)
+receipt.total_paid	Amount paid	本次实收	Amaun dibayar
+receipt.tax_inclusive	Prices include tax	价格已含税	Harga termasuk cukai
+receipt.footer	This is a computer-generated receipt. No signature is required.	本收据由电脑生成，无需签名。	Resit ini dijana oleh komputer. Tandatangan tidak diperlukan.
+receipt.status_void	VOID	已作废	BATAL
+receipt.status_refunded	REFUNDED	已退款	DIPULANGKAN
+receipt.export	Export	导出	Eksport
+receipt.export_pdf	PDF	PDF 文件	PDF
+receipt.export_image	Image	图片	Imej
+receipt.print	Print	打印	Cetak

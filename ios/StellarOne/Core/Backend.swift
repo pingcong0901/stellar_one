@@ -247,11 +247,21 @@ struct Backend {
             let issuer_name: String
             let issuer_reg_no: String
             let issued_at: Date
+            let issuer_email: String?
+            let subtotal_excl_tax_sen: Int?
+            let tax_rate: Double?
+            let tax_amount_myr: Double?
+            let is_tax_inclusive: Bool?
         }
         return try await rows(Row.self, "so_invoices", ["select": "*", "order": "issued_at.desc", "limit": "100"]).map {
             Invoice(id: $0.id, invoiceNo: $0.invoice_no, orderId: $0.order_id, totalPaidSen: $0.total_paid_sen,
                     paymentStage: $0.payment_stage, status: $0.status, issuerName: $0.issuer_name,
-                    issuerRegNo: $0.issuer_reg_no, issuedAt: $0.issued_at)
+                    issuerRegNo: $0.issuer_reg_no, issuedAt: $0.issued_at,
+                    issuerEmail: $0.issuer_email ?? AppConfig.supportEmail,
+                    subtotalExclTaxSen: $0.subtotal_excl_tax_sen ?? $0.total_paid_sen,
+                    taxRate: $0.tax_rate ?? 0,
+                    taxAmountSen: Int((($0.tax_amount_myr ?? 0) * 100).rounded()),
+                    isTaxInclusive: $0.is_tax_inclusive ?? true)
         }
     }
 

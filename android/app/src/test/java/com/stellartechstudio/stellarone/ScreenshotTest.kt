@@ -140,6 +140,20 @@ class ScreenshotTest(private val night: Boolean, private val locale: String) {
                 }
             }
         }
+        val invoice = com.stellartechstudio.stellarone.data.Invoice(
+            "i1", "INV-20261222-0001", "o1", 194_400, "deposit_50", "issued", "STELLAR TECH STUDIO", "202603215560",
+            java.time.Instant.parse("2026-12-22T08:30:00Z"), subtotalExclTaxSen = 194_400,
+        )
+        paparazzi.snapshot(name = "receipt") {
+            Page(vm) {
+                val context = androidx.compose.ui.platform.LocalContext.current
+                Box(Modifier.padding(Dimens.screenPadding)) {
+                    com.stellartechstudio.stellarone.ui.me.ReceiptCard(
+                        com.stellartechstudio.stellarone.ui.me.buildReceipt(context, invoice, PreviewData.orders.first(), "Demo Customer", "demo@example.com"),
+                    )
+                }
+            }
+        }
         paparazzi.snapshot(name = "orders") { Page(vm) { com.stellartechstudio.stellarone.ui.me.OrdersScreen(vm, onBack = {}) } }
         val admin = app(Role.ADMIN)
         paparazzi.snapshot(name = "product_editor") { Page(admin) { com.stellartechstudio.stellarone.ui.shop.ProductEditorScreen(admin, productId = admin.products.first().id, onBack = {}) } }
